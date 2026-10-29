@@ -1,7 +1,8 @@
 "use client";
 
 import {
-  ChevronLeftIcon, CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
+  ChevronLeftIcon,
+  WorkflowIcon, CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -243,6 +244,12 @@ export function ReportView({
                 filters={engineFilters}
                 filterText={filterText}
               />
+              )}
+              {permissions.canEdit && (
+                <Button variant="outline" render={<Link href={`/app/automations?new=${dataset.id}`} />} title="Email this report on a schedule, or get alerts">
+                  <WorkflowIcon />
+                  Automate
+                </Button>
               )}
               <ExportMenu dataset={tableRef} name={dataset.name} metrics={dataset.metrics} filters={engineFilters} disabled={editing} />
               {dataset.source.kind !== "upload" && permissions.canEdit && (

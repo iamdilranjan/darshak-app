@@ -8,6 +8,7 @@ import {
   PlugZapIcon,
   SettingsIcon,
   UsersIcon,
+  WorkflowIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +20,7 @@ type NavItem = { href: string; label: string; icon: typeof LayoutGridIcon };
 const HOME: NavItem = { href: "/app", label: "Home", icon: LayoutGridIcon };
 const REPORTS: NavItem = { href: "/app/reports", label: "Reports", icon: FileBarChart2Icon };
 const MAIN: NavItem[] = [
+  { href: "/app/automations", label: "Automations", icon: WorkflowIcon },
   { href: "/app/connections", label: "Connections", icon: PlugZapIcon },
   { href: "/app/shared", label: "Shared links", icon: Link2Icon },
 ];

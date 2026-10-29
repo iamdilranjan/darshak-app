@@ -57,6 +57,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"automation_runs": {
+                  Row: {
+                    "automation_id": string,"id": string,"message": string | null,"org_id": string,"ran_at": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "automation_id": string,"id"?: string,"message"?: string | null,"org_id": string,"ran_at"?: string,"status": string
+                  }
+                  Update: {
+                    "automation_id"?: string,"id"?: string,"message"?: string | null,"org_id"?: string,"ran_at"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automation_runs_automation_id_fkey"
+      columns: ["automation_id"]
+isOneToOne: false
+      referencedRelation: "automations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_runs_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"automations": {
+                  Row: {
+                    "condition": Json | null,"created_at": string,"created_by": string | null,"dataset_id": string,"enabled": boolean,"id": string,"kind": string,"last_run_at": string | null,"last_status": string | null,"name": string,"next_run_at": string,"options": NonNullable<Json>,"org_id": string,"recipients": string[],"schedule": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "condition"?: Json | null,"created_at"?: string,"created_by"?: string | null,"dataset_id": string,"enabled"?: boolean,"id"?: string,"kind": string,"last_run_at"?: string | null,"last_status"?: string | null,"name": string,"next_run_at": string,"options"?: NonNullable<Json>,"org_id": string,"recipients": string[],"schedule": NonNullable<Json>
+                  }
+                  Update: {
+                    "condition"?: Json | null,"created_at"?: string,"created_by"?: string | null,"dataset_id"?: string,"enabled"?: boolean,"id"?: string,"kind"?: string,"last_run_at"?: string | null,"last_status"?: string | null,"name"?: string,"next_run_at"?: string,"options"?: NonNullable<Json>,"org_id"?: string,"recipients"?: string[],"schedule"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "automations_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automations_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"connections": {
                   Row: {
                     "ca_cert": string | null,"created_at": string,"created_by": string | null,"database": string,"engine": string,"host": string,"id": string,"name": string,"org_id": string,"password_encrypted": string,"port": number,"ssl_mode": string,"username": string

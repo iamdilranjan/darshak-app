@@ -35,8 +35,8 @@ export async function* streamChat({
     body: JSON.stringify({
       model,
       messages,
-      tools,
-      tool_choice: "auto",
+      // Groq rejects tool_choice without tools, so plain-text calls send neither.
+      ...(tools.length ? { tools, tool_choice: "auto" } : {}),
       temperature: 0.2,
       max_completion_tokens: 1500,
       stream: true,
