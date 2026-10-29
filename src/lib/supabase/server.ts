@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  // Supabase reads the clock (session expiry); keep all of this request-time only.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(

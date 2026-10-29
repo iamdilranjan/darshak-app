@@ -59,17 +59,23 @@ isOneToOne: false
                   ]
                 },"dashboards": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"layout": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
+                    "created_at": string,"created_by": string | null,"dataset_id": string | null,"id": string,"layout": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name": string,"org_id": string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"dataset_id"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name": string,"org_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name"?: string,"org_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"dataset_id"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name"?: string,"org_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "dashboards_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: true
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "dashboards_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false

@@ -1,0 +1,284 @@
+"use client";
+
+import { CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { WidgetEditor, type WidgetDraft } from "@/components/dashboards/widget-editor";
+import { AnalyzeButton } from "@/components/datasets/analyze-button";
+import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
+import { AddDataDialog } from "@/components/report/add-data-dialog";
+import { EMPTY_FILTERS, FilterBar, toEngineFilters, type ReportFilters } from "@/components/report/filter-bar";
+import { ReportGrid } from "@/components/report/report-grid";
+import { SummaryCard } from "@/components/report/summary-card";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import type { Dashboard, LayoutItem, Widget } from "@/lib/dashboards/types";
+import { placeNew, sameLayout, withAllWidgets } from "@/lib/dashboards/layout";
+import { formatBytes } from "@/lib/datasets/parse";
+import type { WidgetConfig } from "@/lib/query/engine";
+import { ensureReport } from "@/lib/reports/ensure";
+import type { Report } from "@/lib/reports/queries";
+import { createClient } from "@/lib/supabase/client";
+import type { Json } from "@/lib/supabase/database.types";
+
+const WIDE = "(min-width: 1280px)";
+const subscribeWide = (cb: () => void) => {
+  const mql = window.matchMedia(WIDE);
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+};
+
+export function ReportView({
+  report,
+  reports,
+  aiReady,
+  suggestions,
+  dataSection,
+}: {
+  report: Report;
+  reports: { id: string; name: string }[];
+  aiReady: boolean;
+  suggestions: string[];
+  dataSection: React.ReactNode;
+}) {
+  const router = useRouter();
+  const supabase = useMemo(() => createClient(), []);
+  const { dataset } = report;
+  const [dashboard, setDashboard] = useState<Dashboard | null>(report.dashboard);
+  const [widgets, setWidgets] = useState<Widget[]>(report.dashboard?.widgets ?? []);
+  const [layout, setLayout] = useState<LayoutItem[]>(() =>
+    report.dashboard ? withAllWidgets(report.dashboard.layout, report.dashboard.widgets) : [],
+  );
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [editor, setEditor] = useState<{ open: boolean; widget: Widget | null }>({ open: false, widget: null });
+  const [filters, setFilters] = useState<ReportFilters>(EMPTY_FILTERS);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => true);
+
+  const dateField = dataset.analysis?.dateColumn ?? null;
+  const engineFilters = useMemo(() => toEngineFilters(filters, dateField), [filters, dateField]);
+  const tableRef = useMemo(
+    () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName }),
+    [dataset],
+  );
+
+  // First visit: build the report's starter KPIs and charts.
+  useEffect(() => {
+    if (report.dashboard) return;
+    let cancelled = false;
+    ensureReport({ datasetId: dataset.id, orgId: dataset.orgId, name: dataset.name, analysis: dataset.analysis, columns: dataset.columns })
+      .then((d) => {
+        if (cancelled) return;
+        setDashboard(d);
+        setWidgets(d.widgets);
+        setLayout(withAllWidgets(d.layout, d.widgets));
+      })
+      .catch((e: unknown) => !cancelled && setSetupError(e instanceof Error ? e.message : "Couldn't build the report."));
+    return () => {
+      cancelled = true;
+    };
+  }, [report.dashboard, dataset]);
+
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+
+  async function persistLayout(next: LayoutItem[]) {
+    if (!dashboard) return;
+    setSaving(true);
+    await supabase.from("dashboards").update({ layout: next as unknown as NonNullable<Json> }).eq("id", dashboard.id);
+    setSaving(false);
+  }
+
+  function onLayoutChange(next: LayoutItem[]) {
+    if (sameLayout(next, layout)) return;
+    setLayout(next);
+    if (!editing) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => persistLayout(next), 600);
+  }
+
+  async function addWidget(config: WidgetConfig) {
+    if (!dashboard) throw new Error("The report is still being set up.");
+    const { data, error } = await supabase
+      .from("widgets")
+      .insert({ dashboard_id: dashboard.id, org_id: dataset.orgId, dataset_id: dataset.id, config: config as unknown as NonNullable<Json> })
+      .select("id")
+      .single();
+    if (error || !data) throw new Error(error?.message ?? "Couldn't add the chart.");
+    const widget: Widget = { id: data.id, datasetId: dataset.id, config };
+    const next = [...layout, placeNew(widget, layout)];
+    setWidgets((ws) => [...ws, widget]);
+    setLayout(next);
+    await persistLayout(next);
+  }
+
+  async function saveWidget(draft: WidgetDraft) {
+    const existing = editor.widget;
+    if (existing) {
+      const { error } = await supabase
+        .from("widgets")
+        .update({ config: draft.config as unknown as NonNullable<Json> })
+        .eq("id", existing.id);
+      if (error) throw new Error(error.message);
+      setWidgets((ws) => ws.map((w) => (w.id === existing.id ? { ...w, config: draft.config } : w)));
+    } else {
+      await addWidget(draft.config);
+    }
+    setEditor({ open: false, widget: null });
+  }
+
+  async function deleteWidget(id: string) {
+    await supabase.from("widgets").delete().eq("id", id);
+    const next = layout.filter((l) => l.i !== id);
+    setWidgets((ws) => ws.filter((w) => w.id !== id));
+    setLayout(next);
+    await persistLayout(next);
+  }
+
+  // On phones/tablets the chat opens in a sheet and gets its own close button.
+  const renderChat = (onClose?: () => void) => (
+    <ChatPanel
+      datasetId={dataset.id}
+      datasetName={dataset.name}
+      chats={report.chats}
+      suggestions={suggestions}
+      filters={engineFilters}
+      aiReady={aiReady}
+      onPin={addWidget}
+      onClose={onClose}
+    />
+  );
+
+  return (
+    <div className="flex h-[calc(100svh-3.5rem)] min-h-0">
+      <div className="min-w-0 flex-1 overflow-y-auto">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
+          {/* Header */}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-[#EBF2F1] text-[#0E9384]">
+                <FileSpreadsheetIcon className="size-5" />
+              </span>
+              <div className="min-w-0">
+                {reports.length > 1 ? (
+                  <NativeSelect
+                    aria-label="Switch report"
+                    className="w-64 max-w-full [&_select]:h-8 [&_select]:border-transparent [&_select]:bg-transparent [&_select]:pl-0 [&_select]:text-lg [&_select]:font-bold [&_select]:shadow-none"
+                    value={dataset.id}
+                    onChange={(e) => router.push(`/app/reports/${e.target.value}`)}
+                  >
+                    {reports.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                ) : (
+                  <h1 className="truncate text-lg font-bold tracking-tight text-foreground">{dataset.name}</h1>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns · {formatBytes(dataset.fileSize)}
+                  {saving && <Loader2Icon className="ml-2 inline size-3 animate-spin" aria-label="Saving" />}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <AddDataDialog dataset={dataset} />
+              {editing && (
+                <Button variant="outline" onClick={() => setEditor({ open: true, widget: null })} disabled={!dashboard}>
+                  <PlusIcon />
+                  Add chart
+                </Button>
+              )}
+              <Button variant={editing ? "default" : "outline"} onClick={() => setEditing((e) => !e)} disabled={!dashboard}>
+                {editing ? <CheckIcon /> : <PencilIcon />}
+                {editing ? "Done" : "Customize"}
+              </Button>
+              <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />
+            </div>
+          </div>
+
+          <FilterBar dataset={tableRef} columns={dataset.columns} dateField={dateField} value={filters} onChange={setFilters} />
+
+          {dataset.analysis ? (
+            <SummaryCard analysis={dataset.analysis} filtered={engineFilters.length > 0} />
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-5 py-4 shadow-card">
+              <p className="text-sm text-muted-foreground">This file hasn&apos;t been analyzed yet. Run it to get a summary and insights.</p>
+              <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} />
+            </div>
+          )}
+
+          {editing && (
+            <p className="text-xs text-muted-foreground">
+              Drag cards by their handle, resize from the corner, or use ⚙ to change a chart. Changes save automatically.
+            </p>
+          )}
+
+          {setupError ? (
+            <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{setupError}</p>
+          ) : !dashboard ? (
+            <div className="grid gap-4">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-28 animate-pulse rounded-md bg-muted" />
+                ))}
+              </div>
+              <div className="h-72 animate-pulse rounded-md bg-muted" />
+            </div>
+          ) : widgets.length === 0 ? (
+            <div className="rounded-md border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+              No charts yet. Click <strong>Customize → Add chart</strong>, or pin answers from the AI chat.
+            </div>
+          ) : (
+            <ReportGrid
+              widgets={widgets}
+              layout={layout}
+              dataset={dataset}
+              filters={engineFilters}
+              editing={editing}
+              onLayoutChange={onLayoutChange}
+              onEdit={(widget) => setEditor({ open: true, widget })}
+              onDelete={deleteWidget}
+            />
+          )}
+
+          {dataSection}
+        </div>
+      </div>
+
+      {wide ? (
+        <aside className="sticky top-0 hidden h-full w-[400px] shrink-0 border-l border-border xl:block">{renderChat()}</aside>
+      ) : (
+        <>
+          <Button
+            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-5 shadow-card-lg"
+            onClick={() => setChatOpen(true)}
+          >
+            <SparklesIcon />
+            Ask AI
+          </Button>
+          <Sheet open={chatOpen} onOpenChange={setChatOpen}>
+            <SheetContent side="right" showCloseButton={false} className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+              <SheetTitle className="sr-only">Ask Darshak</SheetTitle>
+              {renderChat(() => setChatOpen(false))}
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
+
+      <WidgetEditor
+        open={editor.open}
+        onOpenChange={(open) => setEditor((e) => ({ ...e, open }))}
+        datasets={[dataset]}
+        initial={editor.widget ? { datasetId: dataset.id, config: editor.widget.config } : null}
+        onSave={saveWidget}
+      />
+    </div>
+  );
+}

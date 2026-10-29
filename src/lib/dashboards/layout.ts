@@ -1,4 +1,4 @@
-import type { LayoutItem, Widget } from "@/lib/dashboards/queries";
+import type { LayoutItem, Widget } from "@/lib/dashboards/types";
 import type { WidgetConfig } from "@/lib/query/engine";
 
 export const COLS = 12;

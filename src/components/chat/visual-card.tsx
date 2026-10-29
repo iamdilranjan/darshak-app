@@ -5,28 +5,16 @@ import {
   BarChartHorizontalIcon,
   CheckIcon,
   CodeIcon,
-  LayoutDashboardIcon,
   LineChartIcon,
   Loader2Icon,
-  PlusIcon,
+  PinIcon,
   TableIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
 import { WidgetView } from "@/components/dashboards/widget-view";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import type { Visual } from "@/lib/ai/events";
-import { addWidgetToDashboard } from "@/lib/dashboards/add-widget";
 import { AGG_LABELS, type WidgetConfig, type WidgetType } from "@/lib/query/engine";
 import { cn } from "@/lib/utils";
 
@@ -37,41 +25,30 @@ const SWITCHABLE: { id: WidgetType; label: string; icon: typeof TableIcon }[] = 
   { id: "table", label: "Table", icon: TableIcon },
 ];
 
-export type DashboardOption = { id: string; name: string };
-
-export function VisualCard({
-  visual,
-  orgId,
-  dashboards,
-}: {
-  visual: Visual;
-  orgId: string;
-  dashboards: DashboardOption[];
-}) {
+export function VisualCard({ visual, onPin }: { visual: Visual; onPin?: (config: WidgetConfig) => Promise<void> }) {
   const [type, setType] = useState<WidgetType>(visual.config.type);
   const [showQuery, setShowQuery] = useState(false);
-  const [pinned, setPinned] = useState<{ id: string; name: string } | null>(null);
-  const [pinning, setPinning] = useState(false);
+  const [pin, setPin] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const config: WidgetConfig = { ...visual.config, type };
   const isKpi = visual.result.kind === "single";
 
-  async function pin(dashboard: DashboardOption) {
-    setPinning(true);
+  async function pinToReport() {
+    if (!onPin) return;
+    setPin("busy");
     setError(null);
     try {
-      await addWidgetToDashboard({ dashboardId: dashboard.id, orgId, datasetId: visual.datasetId, config });
-      setPinned(dashboard);
+      await onPin(config);
+      setPin("done");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't add to dashboard.");
-    } finally {
-      setPinning(false);
+      setPin("idle");
+      setError(e instanceof Error ? e.message : "Couldn't pin this chart.");
     }
   }
 
   return (
     <div className="animate-fade-up overflow-hidden rounded-md border border-border bg-card shadow-card">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{visual.config.title}</p>
 
         {!isKpi && (
@@ -85,7 +62,7 @@ export function VisualCard({
                 title={t.label}
                 onClick={() => setType(t.id)}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded transition-colors",
+                  "flex size-6 items-center justify-center rounded transition-colors",
                   type === t.id ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -98,7 +75,7 @@ export function VisualCard({
         <Button
           variant="ghost"
           size="icon"
-          className="size-8"
+          className="size-7"
           aria-label="Show query"
           aria-pressed={showQuery}
           title="Show query"
@@ -107,56 +84,32 @@ export function VisualCard({
           <CodeIcon className="size-4" />
         </Button>
 
-        {pinned ? (
-          <Link
-            href={`/app/dashboards/${pinned.id}`}
-            className="flex items-center gap-1 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]"
-          >
-            <CheckIcon className="size-3.5" />
-            Added to {pinned.name}
-          </Link>
-        ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="sm" disabled={pinning} />}>
-              {pinning ? <Loader2Icon className="animate-spin" /> : <PlusIcon />}
-              Add to dashboard
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Add to dashboard</DropdownMenuLabel>
-                {dashboards.length === 0 && (
-                  <DropdownMenuItem render={<Link href="/app/dashboards" />}>Create a dashboard first</DropdownMenuItem>
-                )}
-                {dashboards.map((d) => (
-                  <DropdownMenuItem key={d.id} onClick={() => pin(d)}>
-                    <LayoutDashboardIcon />
-                    <span className="truncate">{d.name}</span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-              {dashboards.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem render={<Link href="/app/dashboards" />}>Manage dashboards</DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        {onPin &&
+          (pin === "done" ? (
+            <span className="flex items-center gap-1 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]">
+              <CheckIcon className="size-3.5" />
+              Pinned
+            </span>
+          ) : (
+            <Button variant="outline" size="sm" className="h-7" disabled={pin === "busy"} onClick={pinToReport}>
+              {pin === "busy" ? <Loader2Icon className="animate-spin" /> : <PinIcon />}
+              Pin to report
+            </Button>
+          ))}
       </div>
 
       {showQuery && (
-        <div className="border-b border-border bg-muted/50 px-4 py-2.5 font-mono text-xs leading-relaxed text-muted-foreground">
+        <div className="border-b border-border bg-muted/50 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
           {describeQuery(config)}
           <span className="ml-2 text-foreground/60">· {visual.result.rows.toLocaleString("en-IN")} rows matched</span>
         </div>
       )}
 
-      <div className={cn("px-4 py-3", isKpi ? "h-28" : type === "table" ? "max-h-72 min-h-32" : "h-64")}>
+      <div className={cn("px-3 py-3", isKpi ? "h-24" : type === "table" ? "max-h-64 min-h-28" : "h-56")}>
         <WidgetView config={config} result={visual.result} />
       </div>
 
-      {error && <p className="px-4 pb-3 text-xs text-destructive">{error}</p>}
+      {error && <p className="px-3 pb-2 text-xs text-destructive">{error}</p>}
     </div>
   );
 }
@@ -174,4 +127,3 @@ export function describeQuery(config: WidgetConfig) {
   }
   return parts.join(" ");
 }
-

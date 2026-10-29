@@ -1,0 +1,51 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { DataDetails } from "@/components/report/data-details";
+import { ReportView } from "@/components/report/report-view";
+import { groqConfigured } from "@/lib/ai/groq";
+import { suggestQuestions } from "@/lib/ai/prompt";
+import { getReport, listReports } from "@/lib/reports/queries";
+
+export default function ReportPage({ params }: PageProps<"/app/reports/[id]">) {
+  return (
+    <Suspense fallback={<ReportSkeleton />}>
+      <ReportContent params={params} />
+    </Suspense>
+  );
+}
+
+export async function generateMetadata({ params }: PageProps<"/app/reports/[id]">) {
+  const { id } = await params;
+  const report = await getReport(id);
+  return { title: report ? `${report.dataset.name} — Darshak` : "Report — Darshak" };
+}
+
+async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "params">) {
+  const { id } = await params;
+  const report = await getReport(id);
+  if (!report) notFound();
+  const reports = await listReports(report.dataset.orgId);
+
+  return (
+    <ReportView
+      key={`${report.dataset.id}-${report.dataset.filePath}`}
+      report={report}
+      reports={reports.map((r) => ({ id: r.id, name: r.name }))}
+      aiReady={groqConfigured()}
+      suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
+      dataSection={<DataDetails dataset={report.dataset} />}
+    />
+  );
+}
+
+function ReportSkeleton() {
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6">
+      <div className="h-12 w-72 animate-pulse rounded-md bg-muted" />
+      <div className="h-14 animate-pulse rounded-md bg-muted" />
+      <div className="h-40 animate-pulse rounded-md bg-muted" />
+      <div className="h-72 animate-pulse rounded-md bg-muted" />
+    </div>
+  );
+}

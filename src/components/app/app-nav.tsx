@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  DatabaseIcon,
-  LayoutDashboardIcon,
-  LayoutGridIcon,
-  MessagesSquareIcon,
-  SettingsIcon,
-} from "lucide-react";
+import { LayoutGridIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -17,12 +11,7 @@ type NavItem = { href: string; label: string; icon: typeof LayoutGridIcon; soon?
 const sections: { title: string; items: NavItem[] }[] = [
   {
     title: "Main",
-    items: [
-      { href: "/app", label: "Overview", icon: LayoutGridIcon },
-      { href: "/app/datasets", label: "Datasets", icon: DatabaseIcon },
-      { href: "/app/dashboards", label: "Dashboards", icon: LayoutDashboardIcon },
-      { href: "/app/chat", label: "AI Chat", icon: MessagesSquareIcon },
-    ],
+    items: [{ href: "/app", label: "Home", icon: LayoutGridIcon }],
   },
   {
     title: "Workspace",
@@ -41,7 +30,7 @@ export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
             {section.title}
           </p>
           {section.items.map((item) => {
-            const active = item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
+            const active = item.href === "/app" ? pathname === "/app" || pathname.startsWith("/app/reports") : pathname.startsWith(item.href);
             const className = cn(
               "group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
               active

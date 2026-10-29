@@ -113,7 +113,7 @@ export function UploadDialog({
       primeTable(id, { columns: parsed.columns, rows: parsed.rows });
       setOpen(false);
       reset();
-      router.push(`/app/datasets/${id}`);
+      router.push(`/app/reports/${id}`);
       router.refresh();
     } catch (error) {
       setState({ kind: "error", message: error instanceof Error ? error.message : "Upload failed. Please try again." });

@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import type { DatasetOption } from "@/lib/dashboards/queries";
+import type { DatasetOption } from "@/lib/dashboards/types";
 import { useTable } from "@/lib/datasets/use-table";
 import {
   AGG_LABELS,

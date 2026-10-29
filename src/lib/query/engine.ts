@@ -23,12 +23,16 @@ export type WidgetConfig = {
   limit: number;
   color: number; // 1-5, a slot in the validated chart palette
   format: ValueFormat;
+  // KPIs only: show change vs the previous month and a monthly sparkline, using this date column.
+  compare?: { dateField: string };
 };
 
 export type Metric = { name: string; formula: string; format: ValueFormat };
 
+export type KpiTrend = { spark: number[]; change: number | null; current: string; previous: string | null };
+
 export type QueryResult =
-  | { kind: "single"; value: number | null; rows: number }
+  | { kind: "single"; value: number | null; rows: number; trend?: KpiTrend }
   | { kind: "series"; points: { label: string; value: number }[]; rows: number };
 
 export type Table = { columns: ColumnInfo[]; rows: Cell[][] };
@@ -63,6 +67,22 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   function matches(f: Filter, row: Cell[]) {
     const isNumeric = compiled.has(f.field) || types.get(f.field) === "integer" || types.get(f.field) === "number";
     if (f.op === "contains") return String(raw(row, f.field) ?? "").toLowerCase().includes(f.value.toLowerCase());
+    if (types.get(f.field) === "date") {
+      // Dates compare as YYYY-MM-DD strings, so "2026-03" style prefixes work too.
+      const d = toDate(raw(row, f.field));
+      if (!d) return false;
+      const v = d.toISOString().slice(0, 10);
+      const target = f.value.trim();
+      const head = v.slice(0, target.length);
+      switch (f.op) {
+        case "eq": return head === target;
+        case "neq": return head !== target;
+        case "gt": return head > target;
+        case "gte": return head >= target;
+        case "lt": return head < target;
+        case "lte": return head <= target;
+      }
+    }
     if (isNumeric && f.op !== "eq" && f.op !== "neq") {
       const v = num(row, f.field);
       const target = Number(f.value);
@@ -79,7 +99,11 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   );
 
   if (!config.groupBy || config.type === "kpi") {
-    return { kind: "single", value: aggregate(rows), rows: rows.length };
+    const single: QueryResult = { kind: "single", value: aggregate(rows), rows: rows.length };
+    if (config.type === "kpi" && config.compare && types.get(config.compare.dateField) === "date") {
+      single.trend = monthlyTrend(rows, (row) => toDate(raw(row, config.compare!.dateField)), aggregate);
+    }
+    return single;
   }
 
   const { field, grain } = config.groupBy;
@@ -112,6 +136,29 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   if (!isDate && config.limit > 0) points = points.slice(0, config.limit);
 
   return { kind: "series", points, rows: rows.length };
+}
+
+function monthlyTrend(rows: Cell[][], dateOf: (row: Cell[]) => Date | null, aggregate: (rows: Cell[][]) => number | null): KpiTrend | undefined {
+  const months = new Map<string, Cell[][]>();
+  for (const row of rows) {
+    const d = dateOf(row);
+    if (!d) continue;
+    const key = d.toISOString().slice(0, 7);
+    const list = months.get(key);
+    if (list) list.push(row);
+    else months.set(key, [row]);
+  }
+  const keys = [...months.keys()].sort();
+  if (!keys.length) return undefined;
+  const values = keys.map((k) => aggregate(months.get(k)!) ?? 0);
+  const last = values[values.length - 1];
+  const prev = values.length > 1 ? values[values.length - 2] : null;
+  return {
+    spark: values.slice(-12),
+    change: prev ? (last - prev) / Math.abs(prev) : null,
+    current: keys[keys.length - 1],
+    previous: keys.length > 1 ? keys[keys.length - 2] : null,
+  };
 }
 
 function aggregateRows(

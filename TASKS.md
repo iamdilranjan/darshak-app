@@ -74,6 +74,18 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] GROQ_API_KEY add karke live test
 - [ ] Workspace settings page: AI business context, language, currency
 
+## Unified Report view (v1) — ek file, ek screen
+- [x] Har file = ek Report: summary + insights → KPIs → charts → data, ek hi page
+- [x] Upload pe auto-report (KPIs + charts, kisi bhi data ke liye) + unit tests
+- [x] Global filter bar (date range + presets, top 3 categories) — KPIs, charts aur AI sab pe lagta hai
+- [x] KPI: pichhle mahine se tulna (▲/▼ %) + sparkline
+- [x] AI chat right panel mein (phone pe sheet), "Pin to report"
+- [x] Customize: report ke charts drag/resize/edit/delete, Add chart
+- [x] Add data: same columns wali files merge (tests), mismatch pe saaf message
+- [x] Home = reports + upload; sidebar sirf Home + Settings; purane URLs redirect
+- [ ] Login karke end-to-end test (upload → report → filter → chat → pin → add data)
+- [ ] v2: Explain button, Data check step, PDF/share
+
 ## Phase 6 — Reports & sharing
 - [ ] PDF export
 - [ ] Share link (read-only, expiry)

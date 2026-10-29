@@ -37,15 +37,34 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
   const fmt = (v: number) => formatValue(v, config.format);
 
   if (result.kind === "single") {
+    const trend = result.trend;
     return (
-      <div className="flex h-full flex-col justify-center gap-1 px-1">
-        <p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
-          {formatValue(result.value, config.format)}
-        </p>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-2 rounded-sm" style={{ background: color }} />
-          {measureLabel(config)} · {result.rows.toLocaleString("en-IN")} rows
-        </p>
+      <div className="flex h-full items-center justify-between gap-3 px-1">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="truncate text-3xl font-bold tracking-tight text-foreground tabular-nums">
+            {formatValue(result.value, config.format)}
+          </p>
+          {trend?.change != null ? (
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <span
+                className={
+                  trend.change >= 0
+                    ? "inline-flex items-center rounded bg-[#E8F9E8] px-1 font-medium text-[#179F14]"
+                    : "inline-flex items-center rounded bg-[#FDE9E9] px-1 font-medium text-[#D81A1A]"
+                }
+              >
+                {trend.change >= 0 ? "▲" : "▼"} {Math.abs(trend.change * 100).toFixed(1)}%
+              </span>
+              {bucketLabel(trend.current)} vs {bucketLabel(trend.previous!)}
+            </p>
+          ) : (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="size-2 rounded-sm" style={{ background: color }} />
+              {measureLabel(config)} · {result.rows.toLocaleString("en-IN")} rows
+            </p>
+          )}
+        </div>
+        {trend && trend.spark.length > 1 && <Sparkline values={trend.spark} color={color} />}
       </div>
     );
   }
@@ -137,5 +156,20 @@ function ChartTooltip({
         <span className="ml-auto pl-3 font-medium tabular-nums text-foreground">{fmt(Number(payload[0].value))}</span>
       </p>
     </div>
+  );
+}
+
+// Tiny monthly trend line for KPI cards (decorative; the % change carries the meaning).
+function Sparkline({ values, color }: { values: number[]; color: string }) {
+  const w = 72;
+  const h = 28;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - 2 - ((v - min) / span) * (h - 4)}`).join(" ");
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="hidden shrink-0 sm:block" aria-hidden="true">
+      <polyline points={points} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }

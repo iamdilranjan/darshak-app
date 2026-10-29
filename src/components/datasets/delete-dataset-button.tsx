@@ -32,26 +32,25 @@ export function DeleteDatasetButton({ id, name, filePath }: { id: string; name: 
     const { data, error: deleteError } = await supabase.from("datasets").delete().eq("id", id).select("id");
     if (deleteError || !data?.length) {
       setBusy(false);
-      setError(deleteError?.message ?? "Only the uploader or a workspace admin can delete this dataset.");
+      setError(deleteError?.message ?? "Only the uploader or a workspace admin can delete this report.");
       return;
     }
     await supabase.storage.from("datasets").remove([filePath]);
 
-    router.replace("/app/datasets");
+    router.replace("/app");
     router.refresh();
   }
 
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
-      <DialogTrigger render={<Button variant="outline" />}>
+      <DialogTrigger render={<Button variant="ghost" size="icon" aria-label="Delete report" title="Delete report" />}>
         <Trash2Icon />
-        Delete
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete this dataset?</DialogTitle>
+          <DialogTitle>Delete this report?</DialogTitle>
           <DialogDescription>
-            &ldquo;{name}&rdquo; and its file will be permanently deleted. This can&apos;t be undone.
+            &ldquo;{name}&rdquo;, its file and its charts will be permanently deleted. This can&apos;t be undone.
           </DialogDescription>
         </DialogHeader>
         {error && (
@@ -63,7 +62,7 @@ export function DeleteDatasetButton({ id, name, filePath }: { id: string; name: 
           <DialogClose render={<Button variant="outline" disabled={busy} />}>Cancel</DialogClose>
           <Button variant="destructive" onClick={remove} disabled={busy}>
             {busy && <Loader2Icon className="animate-spin" />}
-            Delete dataset
+            Delete report
           </Button>
         </DialogFooter>
       </DialogContent>

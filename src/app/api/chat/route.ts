@@ -5,7 +5,7 @@ import { QUERY_TOOL, toWidgetConfig, ToolArgumentError } from "@/lib/ai/tools";
 import type { Analysis } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { loadServerTable } from "@/lib/datasets/server-table";
-import { fieldsOf, runQuery, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
+import { fieldsOf, runQuery, type Filter, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -23,7 +23,12 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Please log in again." }, { status: 401 });
 
-  const body = (await request.json().catch(() => null)) as { chatId?: string; datasetId?: string; message?: string } | null;
+  const body = (await request.json().catch(() => null)) as {
+    chatId?: string;
+    datasetId?: string;
+    message?: string;
+    filters?: unknown;
+  } | null;
   const message = body?.message?.trim().slice(0, 2000);
   if (!message || !body?.datasetId) return Response.json({ error: "Message and dataset are required." }, { status: 400 });
 
@@ -74,6 +79,7 @@ export async function POST(request: Request) {
   const metrics: Metric[] = dataset.dataset_metrics.map((m) => ({ name: m.name, formula: m.formula, format: m.format as Metric["format"] }));
   const analysis = (dataset.analysis as unknown as Analysis | null) ?? null;
   const fields = fieldsOf({ columns }, metrics);
+  const reportFilters = cleanFilters(body.filters, fields.map((f) => f.name));
 
   const messages: ChatMessage[] = [
     {
@@ -85,7 +91,12 @@ export async function POST(request: Request) {
         metrics,
         analysis: analysis?.version ? analysis : null,
         aiContext: dataset.organizations?.ai_context ?? null,
-      }),
+      }) +
+        (reportFilters.length
+          ? `
+
+The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.field} ${f.op} ${f.value}`).join("; ")}. These filters are applied to every query automatically — mention that answers cover this filtered view.`
+          : ""),
     },
     ...(history ?? []).reverse().map((m): ChatMessage => {
       const shown = (m.visuals as unknown as Visual[]).map((v) => v.config.title);
@@ -133,6 +144,7 @@ export async function POST(request: Request) {
         function runTool(rawArgs: string) {
           try {
             const config = toWidgetConfig(JSON.parse(rawArgs || "{}"), fields);
+            config.filters = [...config.filters, ...reportFilters];
             send({ type: "status", text: `Calculating: ${config.title}` });
             const result = runQuery(table, metrics, config);
             const visual = { datasetId: dataset!.id, config, result };
@@ -176,6 +188,20 @@ export async function POST(request: Request) {
   return new Response(stream, {
     headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
   });
+}
+
+const FILTER_OPS: Filter["op"][] = ["eq", "neq", "gt", "gte", "lt", "lte", "contains"];
+
+// Report filters from the browser: keep only well-formed ones on known fields.
+function cleanFilters(raw: unknown, fieldNames: string[]): Filter[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 10)
+    .filter(
+      (f): f is Filter =>
+        f && typeof f === "object" && fieldNames.includes(f.field) && FILTER_OPS.includes(f.op) && typeof f.value === "string",
+    )
+    .map((f) => ({ field: f.field, op: f.op, value: f.value.slice(0, 200) }));
 }
 
 // What the model sees from a query: compact numbers, never raw rows.
