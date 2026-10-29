@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { AppDialog } from "@/components/connectors/app-dialog";
+import { BrandLogo } from "@/components/connectors/brand-logo";
 import { DatabaseDialog } from "@/components/connectors/database-dialog";
 import { JoinDialog } from "@/components/connectors/join-dialog";
 import { SheetDialog } from "@/components/connectors/sheet-dialog";
@@ -76,7 +77,11 @@ export function AddDataButton({ orgId, trigger }: { orgId: string; trigger?: Rea
                 onClick={() => choose(s.id)}
                 className="flex items-center gap-3 rounded-md border border-border bg-card p-3 text-left shadow-card transition-colors hover:border-primary/40 hover:bg-accent/30"
               >
-                <IconTile icon={SOURCE_META[s.id].icon} tone={SOURCE_META[s.id].tone} />
+                {s.id === "sheet" || s.id === "database" ? (
+                  <BrandLogo brand={s.id === "sheet" ? "gsheet" : "postgres"} />
+                ) : (
+                  <IconTile icon={SOURCE_META[s.id].icon} tone={SOURCE_META[s.id].tone} />
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     {SOURCE_META[s.id].title}

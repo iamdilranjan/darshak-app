@@ -4,6 +4,7 @@ import { CheckCircle2Icon, ChevronLeftIcon, ExternalLinkIcon, Loader2Icon } from
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { BrandLogo } from "@/components/connectors/brand-logo";
 import { useDialogOpen, type SourceDialogProps } from "@/components/connectors/source-dialog-state";
 import { CreatingReport, FieldBlock, SOURCE_DIALOG_CLASS, SourceError, SourceFooter, SourceHeader, SourceSuccess } from "@/components/connectors/source-shell";
 import { Button } from "@/components/ui/button";
@@ -24,13 +25,14 @@ async function call<T>(body: object): Promise<T> {
 }
 
 // Pick an app → Connect it (or reuse a saved connection) → Choose what to import.
-export function AppDialog({ orgId, ...control }: { orgId: string } & SourceDialogProps) {
+export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; initialApp?: AppId } & SourceDialogProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [open, setOpen] = useDialogOpen(control);
   const [saved, setSaved] = useState<Saved[]>([]);
-  const [app, setApp] = useState<AppId | null>(null);
-  const [values, setValues] = useState<Record<string, string>>({});
+  // Opened from a specific app card (Connections page) it skips the app list.
+  const [app, setApp] = useState<AppId | null>(initialApp ?? null);
+  const [values, setValues] = useState<Record<string, string>>(initialApp ? { region: "in" } : {});
   const [connection, setConnection] = useState<Saved | null>(null);
   const [resource, setResource] = useState("");
   const [name, setName] = useState("");
@@ -161,8 +163,9 @@ export function AppDialog({ orgId, ...control }: { orgId: string } & SourceDialo
               <FieldBlock label="Already connected">
                 <div className="flex flex-wrap gap-2">
                   {saved.map((c) => (
-                    <button key={c.id} type="button" onClick={() => choose(c)} className="rounded-md border border-border bg-card px-3 py-1.5 text-sm hover:border-primary/40">
-                      <span className="font-medium">{c.name}</span> <span className="text-xs text-muted-foreground">· {appInfo(c.app)?.name}</span>
+                    <button key={c.id} type="button" onClick={() => choose(c)} className="flex items-center gap-2 rounded-md border border-border bg-card py-1.5 pr-3 pl-1.5 text-sm hover:border-primary/40">
+                      <BrandLogo brand={c.app} size="sm" className="size-6 [&_svg]:size-3.5" />
+                      <span className="font-medium">{c.name}</span>
                     </button>
                   ))}
                 </div>
@@ -178,10 +181,13 @@ export function AppDialog({ orgId, ...control }: { orgId: string } & SourceDialo
                       setApp(a.id);
                       setValues({ region: "in" });
                     }}
-                    className="rounded-md border border-border bg-card p-3 text-left shadow-card transition-colors hover:border-primary/40"
+                    className="flex items-center gap-3 rounded-md border border-border bg-card p-3 text-left shadow-card transition-colors hover:border-primary/40"
                   >
-                    <span className="text-sm font-semibold text-foreground">{a.name}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{a.blurb}</span>
+                    <BrandLogo brand={a.id} />
+                    <span className="min-w-0">
+                      <span className="text-sm font-semibold text-foreground">{a.name}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{a.blurb}</span>
+                    </span>
                   </button>
                 ))}
               </div>
