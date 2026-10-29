@@ -27,6 +27,17 @@ export type ParsedDataset = {
 const PREVIEW_ROWS = 100;
 const MAX_COLUMNS = 500;
 
+// Re-applies column types the user confirmed (Data check) after a fresh parse,
+// which would otherwise re-detect them.
+export function applyColumnTypes<T extends { columns: ColumnInfo[] }>(
+  parsed: T,
+  saved: Pick<ColumnInfo, "name" | "type">[] | undefined,
+): T {
+  if (!saved?.length) return parsed;
+  const types = new Map(saved.map((c) => [c.name, c.type]));
+  return { ...parsed, columns: parsed.columns.map((c) => ({ ...c, type: types.get(c.name) ?? c.type })) };
+}
+
 export function fileTypeOf(fileName: string): FileType | null {
   const ext = fileName.split(".").pop()?.toLowerCase();
   return (ACCEPTED_TYPES as readonly string[]).includes(ext ?? "") ? (ext as FileType) : null;

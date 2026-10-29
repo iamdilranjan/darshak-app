@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { fileTypeOf, parseFile } from "./parse";
+import { suggestTypes } from "./data-check";
+import { applyColumnTypes, fileTypeOf, parseFile } from "./parse";
 
 const file = (name: string, content: string) => new File([content], name);
 
@@ -60,5 +61,28 @@ describe("fileTypeOf", () => {
   it("reads the extension case-insensitively", () => {
     expect(fileTypeOf("Report.XLSX")).toBe("xlsx");
     expect(fileTypeOf("notes.txt")).toBeNull();
+  });
+});
+
+describe("applyColumnTypes", () => {
+  it("re-applies saved types by column name", async () => {
+    const parsed = await parseFile(file("x.csv", "Code,Amount\n001,5\n002,N/A"));
+    const fixed = applyColumnTypes(parsed, [{ name: "Amount", type: "number" }]);
+    expect(fixed.columns.map((c) => c.type)).toEqual([parsed.columns[0].type, "number"]);
+  });
+});
+
+describe("suggestTypes", () => {
+  it("flags text columns that are mostly numbers or dates", async () => {
+    const lines = ["Amount,When,City"];
+    for (let i = 0; i < 9; i++) lines.push(`${i * 10},2026-01-0${i + 1},Pune`);
+    lines.push("N/A,unknown,Delhi");
+    const parsed = await parseFile(file("x.csv", lines.join("\n")));
+    // 10% junk keeps them as text, but the hints catch it.
+    expect(parsed.columns.map((c) => c.type)).toEqual(["text", "text", "text"]);
+    expect(suggestTypes(parsed.columns, parsed.rows)).toEqual({
+      Amount: { suggested: "number", reason: "90% of values are numbers" },
+      When: { suggested: "date", reason: "90% of values are dates" },
+    });
   });
 });

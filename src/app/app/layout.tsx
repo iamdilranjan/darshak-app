@@ -9,7 +9,7 @@ import { getCurrentUser, getWorkspaces } from "@/lib/auth";
 export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="flex min-h-svh flex-1">
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex print:hidden">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
           <Logo href="/app" />
         </div>
@@ -31,7 +31,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6 print:hidden">
           <Suspense fallback={<div className="size-9 lg:hidden" />}>
             <MobileNav />
           </Suspense>

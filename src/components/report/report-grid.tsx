@@ -3,7 +3,7 @@
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 
-import { GripVerticalIcon, Settings2Icon, Trash2Icon } from "lucide-react";
+import { GripVerticalIcon, Settings2Icon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useMemo } from "react";
 import ReactGridLayout, { useContainerWidth, type Layout } from "react-grid-layout";
 
@@ -27,6 +27,7 @@ export function ReportGrid({
   onLayoutChange,
   onEdit,
   onDelete,
+  onExplain,
 }: {
   widgets: Widget[];
   layout: LayoutItem[];
@@ -36,6 +37,7 @@ export function ReportGrid({
   onLayoutChange: (layout: LayoutItem[]) => void;
   onEdit: (widget: Widget) => void;
   onDelete: (id: string) => void;
+  onExplain?: (widget: Widget) => void;
 }) {
   const { width, containerRef, mounted } = useContainerWidth();
   const mobile = mounted && width < MOBILE_BREAKPOINT;
@@ -48,6 +50,7 @@ export function ReportGrid({
       editing={editing}
       onEdit={() => onEdit(widget)}
       onDelete={() => onDelete(widget.id)}
+      onExplain={onExplain ? () => onExplain(widget) : undefined}
     />
   );
 
@@ -93,6 +96,7 @@ function WidgetCard({
   editing,
   onEdit,
   onDelete,
+  onExplain,
 }: {
   widget: Widget;
   dataset: DatasetOption;
@@ -100,6 +104,7 @@ function WidgetCard({
   editing: boolean;
   onEdit: () => void;
   onDelete: () => void;
+  onExplain?: () => void;
 }) {
   return (
     <div
@@ -119,6 +124,18 @@ function WidgetCard({
           </button>
         )}
         <p className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground">{widget.config.title}</p>
+        {!editing && onExplain && (
+          <button
+            type="button"
+            onClick={onExplain}
+            aria-label={`Explain ${widget.config.title}`}
+            title="Explain with AI"
+            className="flex items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-muted-foreground opacity-70 transition hover:bg-accent hover:text-accent-foreground hover:opacity-100 print:hidden"
+          >
+            <SparklesIcon className="size-3.5" />
+            <span className="hidden lg:inline">Explain</span>
+          </button>
+        )}
         {editing && (
           <>
             <Button variant="ghost" size="icon" className="size-7" aria-label="Edit" onClick={onEdit}>
@@ -139,7 +156,7 @@ function WidgetCard({
 
 function WidgetBody({ config, dataset, filters }: { config: WidgetConfig; dataset: DatasetOption; filters: Filter[] }) {
   const ref = useMemo(
-    () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName }),
+    () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName, columns: dataset.columns }),
     [dataset],
   );
   const state = useTable(ref);

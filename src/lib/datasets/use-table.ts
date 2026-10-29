@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-import { parseFile } from "@/lib/datasets/parse";
+import { applyColumnTypes, parseFile, type ColumnInfo } from "@/lib/datasets/parse";
 import type { Table } from "@/lib/query/engine";
 import { createClient } from "@/lib/supabase/client";
 
-export type DatasetRef = { id: string; name: string; filePath: string; fileName: string };
+export type DatasetRef = {
+  id: string;
+  name: string;
+  filePath: string;
+  fileName: string;
+  // Saved column types (from Data check) win over re-detected ones.
+  columns?: Pick<ColumnInfo, "name" | "type">[];
+};
 
 // One download + parse per dataset per page session, shared by every widget using it.
 const cache = new Map<string, Promise<Table>>();
@@ -17,7 +24,7 @@ export function loadTable(ref: DatasetRef): Promise<Table> {
     pending = (async () => {
       const { data, error } = await createClient().storage.from("datasets").download(ref.filePath);
       if (error || !data) throw new Error(error?.message ?? "Couldn't download the dataset.");
-      const parsed = await parseFile(new File([data], ref.fileName));
+      const parsed = applyColumnTypes(await parseFile(new File([data], ref.fileName)), ref.columns);
       return { columns: parsed.columns, rows: parsed.rows };
     })();
     pending.catch(() => cache.delete(ref.id));

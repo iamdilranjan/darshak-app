@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { analyzeDataset } from "@/lib/datasets/analyze";
-import { fileTypeOf, formatBytes, MAX_FILE_SIZE, parseFile, type ParsedDataset } from "@/lib/datasets/parse";
+import { applyColumnTypes, fileTypeOf, formatBytes, MAX_FILE_SIZE, parseFile, type ParsedDataset } from "@/lib/datasets/parse";
 import { loadTable, primeTable, type DatasetRef } from "@/lib/datasets/use-table";
 import { checkColumns, mergeRows } from "@/lib/reports/merge";
 import { createClient } from "@/lib/supabase/client";
@@ -31,7 +31,15 @@ type State =
   | { kind: "error"; message: string };
 
 // Adds rows from another file with the same columns (e.g. next month's export).
-export function AddDataDialog({ dataset }: { dataset: DatasetRef & { orgId: string; columns: { name: string }[]; rowCount: number } }) {
+export function AddDataDialog({
+  dataset,
+  orgId,
+  rowCount,
+}: {
+  dataset: DatasetRef & { columns: NonNullable<DatasetRef["columns"]> };
+  orgId: string;
+  rowCount: number;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -70,13 +78,14 @@ export function AddDataDialog({ dataset }: { dataset: DatasetRef & { orgId: stri
       const csv = Papa.unparse({ fields: current.columns.map((c) => c.name), data: rows.map((r) => r.map((v) => v ?? "")) });
       const mergedFile = new File([csv], `${dataset.name}.csv`, { type: "text/csv" });
       if (mergedFile.size > MAX_FILE_SIZE) throw new Error("The combined data would be larger than 25 MB.");
-      const parsed = await parseFile(mergedFile);
+      // Keep the report's confirmed column types for the combined data.
+      const parsed = applyColumnTypes(await parseFile(mergedFile), current.columns);
 
       setState({ kind: "saving", step: "Updating insights…" });
       const analysis = analyzeDataset(parsed);
 
       setState({ kind: "saving", step: "Saving…" });
-      const path = `${dataset.orgId}/${dataset.id}/combined-${Date.now()}.csv`;
+      const path = `${orgId}/${dataset.id}/combined-${Date.now()}.csv`;
       const { error: uploadError } = await supabase.storage.from("datasets").upload(path, mergedFile, { contentType: "text/csv" });
       if (uploadError) throw new Error(uploadError.message);
 
@@ -176,7 +185,7 @@ export function AddDataDialog({ dataset }: { dataset: DatasetRef & { orgId: stri
           <p className="flex items-center gap-2 rounded-md bg-[#E8F9E8] px-3 py-2 text-sm text-[#146E12]">
             <CheckCircle2Icon className="size-4 shrink-0" />
             Columns match. {state.parsed.rowCount.toLocaleString("en-IN")} rows will be added to the{" "}
-            {dataset.rowCount.toLocaleString("en-IN")} already here.
+            {rowCount.toLocaleString("en-IN")} already here.
           </p>
         )}
         {state.kind === "mismatch" && (

@@ -177,6 +177,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"report_shares": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"dataset_id": string,"expires_at": string | null,"id": string,"org_id": string,"snapshot": NonNullable<Json>,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"dataset_id": string,"expires_at"?: string | null,"id"?: string,"org_id": string,"snapshot": NonNullable<Json>,"token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"dataset_id"?: string,"expires_at"?: string | null,"id"?: string,"org_id"?: string,"snapshot"?: NonNullable<Json>,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "report_shares_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "report_shares_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"widgets": {
                   Row: {
                     "config": NonNullable<Json>,"created_at": string,"dashboard_id": string,"dataset_id": string | null,"id": string,"org_id": string
@@ -217,6 +243,9 @@ isOneToOne: false
           Functions: {
             "create_organization":
 { Args: { "p_name": string }; Returns: string
+                           },
+"get_shared_report":
+{ Args: { "p_token": string }; Returns: Json
                            },
 "has_org_role":
 { Args: { "p_org_id": string,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: boolean

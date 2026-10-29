@@ -196,3 +196,14 @@
 .prose-chat table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .prose-chat th, .prose-chat td { border-bottom: 1px solid var(--border); padding: 0.35em 0.5em; text-align: left; }
 .prose-chat a { color: var(--primary); text-decoration: underline; }
+
+/* PDF export (browser print): A4 landscape, white page, cards stay whole */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background: #fff !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .shadow-card, .shadow-card-lg { box-shadow: none !important; }
+  section, .react-grid-item { break-inside: avoid; }
+  .react-resizable-handle { display: none !important; }
+  .animate-fade-up { animation: none !important; opacity: 1 !important; }
+}

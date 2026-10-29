@@ -36,6 +36,7 @@ export function ChatPanel({
   aiReady,
   onPin,
   onClose,
+  ask,
 }: {
   datasetId: string;
   datasetName: string;
@@ -45,6 +46,8 @@ export function ChatPanel({
   aiReady: boolean;
   onPin: (config: WidgetConfig) => Promise<void>;
   onClose?: () => void;
+  // A question sent from elsewhere on the report (e.g. a chart's Explain button).
+  ask?: { id: number; text: string } | null;
 }) {
   const [chats, setChats] = useState(initialChats);
   const [chatId, setChatId] = useState<string | null>(null);
@@ -54,6 +57,14 @@ export function ChatPanel({
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const streaming = messages.some((m) => m.streaming);
+
+  const sendRef = useRef<(text: string) => void>(() => {});
+  const askedRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!ask || askedRef.current === ask.id) return;
+    askedRef.current = ask.id;
+    sendRef.current(ask.text);
+  }, [ask]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -134,6 +145,8 @@ export function ChatPanel({
       abortRef.current = null;
     }
   }
+
+  sendRef.current = send;
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">

@@ -105,7 +105,13 @@ function EditorForm({
 
   const set = (patch: Partial<WidgetConfig>) => setConfig((c) => ({ ...c, ...patch }));
 
-  const ref = useMemo(() => (dataset ? { id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName } : null), [dataset]);
+  const ref = useMemo(
+    () =>
+      dataset
+        ? { id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName, columns: dataset.columns }
+        : null,
+    [dataset],
+  );
   const tableState = useTable(ref);
   const preview = useMemo(() => {
     if (tableState.status !== "ready" || !dataset) return null;

@@ -1,16 +1,18 @@
 "use client";
 
-import { CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, PrinterIcon, SparklesIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ChatPanel } from "@/components/chat/chat-panel";
+import { describeQuery } from "@/components/chat/visual-card";
 import { WidgetEditor, type WidgetDraft } from "@/components/dashboards/widget-editor";
 import { AnalyzeButton } from "@/components/datasets/analyze-button";
 import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
 import { AddDataDialog } from "@/components/report/add-data-dialog";
 import { EMPTY_FILTERS, FilterBar, toEngineFilters, type ReportFilters } from "@/components/report/filter-bar";
 import { ReportGrid } from "@/components/report/report-grid";
+import { ShareDialog } from "@/components/report/share-dialog";
 import { SummaryCard } from "@/components/report/summary-card";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -25,6 +27,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 
 const WIDE = "(min-width: 1280px)";
+const OP_TEXT: Record<string, string> = { eq: "=", neq: "≠", gt: ">", gte: "from", lt: "<", lte: "to", contains: "contains" };
 const subscribeWide = (cb: () => void) => {
   const mql = window.matchMedia(WIDE);
   mql.addEventListener("change", cb);
@@ -57,14 +60,18 @@ export function ReportView({
   const [editor, setEditor] = useState<{ open: boolean; widget: Widget | null }>({ open: false, widget: null });
   const [filters, setFilters] = useState<ReportFilters>(EMPTY_FILTERS);
   const [chatOpen, setChatOpen] = useState(false);
+  const [ask, setAsk] = useState<{ id: number; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => true);
 
   const dateField = dataset.analysis?.dateColumn ?? null;
   const engineFilters = useMemo(() => toEngineFilters(filters, dateField), [filters, dateField]);
+  const filterText = engineFilters.length
+    ? `Filters: ${engineFilters.map((f) => `${f.field} ${OP_TEXT[f.op]} ${f.value}`).join(", ")}`
+    : "";
   const tableRef = useMemo(
-    () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName }),
+    () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName, columns: dataset.columns }),
     [dataset],
   );
 
@@ -132,6 +139,14 @@ export function ReportView({
     setEditor({ open: false, widget: null });
   }
 
+  function explain(widget: Widget) {
+    setAsk({
+      id: Date.now(),
+      text: `Explain the chart "${widget.config.title}" (${describeQuery(widget.config)}). What stands out, and what might be driving it?`,
+    });
+    if (!wide) setChatOpen(true);
+  }
+
   async function deleteWidget(id: string) {
     await supabase.from("widgets").delete().eq("id", id);
     const next = layout.filter((l) => l.i !== id);
@@ -151,12 +166,13 @@ export function ReportView({
       aiReady={aiReady}
       onPin={addWidget}
       onClose={onClose}
+      ask={ask}
     />
   );
 
   return (
-    <div className="flex h-[calc(100svh-3.5rem)] min-h-0">
-      <div className="min-w-0 flex-1 overflow-y-auto">
+    <div className="flex h-[calc(100svh-3.5rem)] min-h-0 print:block print:h-auto">
+      <div className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -165,10 +181,11 @@ export function ReportView({
                 <FileSpreadsheetIcon className="size-5" />
               </span>
               <div className="min-w-0">
+                <h1 className="hidden text-lg font-bold text-foreground print:block">{dataset.name}</h1>
                 {reports.length > 1 ? (
                   <NativeSelect
                     aria-label="Switch report"
-                    className="w-64 max-w-full [&_select]:h-8 [&_select]:border-transparent [&_select]:bg-transparent [&_select]:pl-0 [&_select]:text-lg [&_select]:font-bold [&_select]:shadow-none"
+                    className="w-64 max-w-full print:hidden [&_select]:h-8 [&_select]:border-transparent [&_select]:bg-transparent [&_select]:pl-0 [&_select]:text-lg [&_select]:font-bold [&_select]:shadow-none"
                     value={dataset.id}
                     onChange={(e) => router.push(`/app/reports/${e.target.value}`)}
                   >
@@ -179,7 +196,7 @@ export function ReportView({
                     ))}
                   </NativeSelect>
                 ) : (
-                  <h1 className="truncate text-lg font-bold tracking-tight text-foreground">{dataset.name}</h1>
+                  <h1 className="truncate text-lg font-bold tracking-tight text-foreground print:hidden">{dataset.name}</h1>
                 )}
                 <p className="text-xs text-muted-foreground">
                   {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns · {formatBytes(dataset.fileSize)}
@@ -187,8 +204,22 @@ export function ReportView({
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <AddDataDialog dataset={dataset} />
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <ShareDialog
+                dataset={tableRef}
+                orgId={dataset.orgId}
+                analysis={dataset.analysis}
+                metrics={dataset.metrics}
+                widgets={widgets}
+                layout={layout}
+                filters={engineFilters}
+                filterText={filterText}
+              />
+              <Button variant="outline" onClick={() => window.print()} disabled={editing} title="Save as PDF or print">
+                <PrinterIcon />
+                Export PDF
+              </Button>
+              <AddDataDialog dataset={tableRef} orgId={dataset.orgId} rowCount={dataset.rowCount} />
               {editing && (
                 <Button variant="outline" onClick={() => setEditor({ open: true, widget: null })} disabled={!dashboard}>
                   <PlusIcon />
@@ -203,14 +234,19 @@ export function ReportView({
             </div>
           </div>
 
-          <FilterBar dataset={tableRef} columns={dataset.columns} dateField={dateField} value={filters} onChange={setFilters} />
+          <div className="print:hidden">
+            <FilterBar dataset={tableRef} columns={dataset.columns} dateField={dateField} value={filters} onChange={setFilters} />
+          </div>
+          <p className="hidden text-xs text-muted-foreground print:block">
+            Generated by Darshak · {filterText || "All data, no filters"}
+          </p>
 
           {dataset.analysis ? (
             <SummaryCard analysis={dataset.analysis} filtered={engineFilters.length > 0} />
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-5 py-4 shadow-card">
               <p className="text-sm text-muted-foreground">This file hasn&apos;t been analyzed yet. Run it to get a summary and insights.</p>
-              <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} />
+              <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} columns={dataset.columns} />
             </div>
           )}
 
@@ -245,19 +281,20 @@ export function ReportView({
               onLayoutChange={onLayoutChange}
               onEdit={(widget) => setEditor({ open: true, widget })}
               onDelete={deleteWidget}
+              onExplain={aiReady ? explain : undefined}
             />
           )}
 
-          {dataSection}
+          <div className="print:hidden">{dataSection}</div>
         </div>
       </div>
 
       {wide ? (
-        <aside className="sticky top-0 hidden h-full w-[400px] shrink-0 border-l border-border xl:block">{renderChat()}</aside>
+        <aside className="sticky top-0 hidden h-full w-[400px] shrink-0 border-l border-border xl:block print:hidden">{renderChat()}</aside>
       ) : (
         <>
           <Button
-            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-5 shadow-card-lg"
+            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-5 shadow-card-lg print:hidden"
             onClick={() => setChatOpen(true)}
           >
             <SparklesIcon />

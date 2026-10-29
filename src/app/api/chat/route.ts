@@ -117,7 +117,7 @@ The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.fiel
       let answer = "";
       try {
         send({ type: "status", text: "Reading your data…" });
-        const table = await loadServerTable(supabase, { filePath: dataset.file_path, fileName: dataset.file_name });
+        const table = await loadServerTable(supabase, { filePath: dataset.file_path, fileName: dataset.file_name, columns });
 
         for (let step = 0; step < MAX_STEPS; step++) {
           let done: { content: string; toolCalls: { id: string; function: { name: string; arguments: string } }[] } | null = null;

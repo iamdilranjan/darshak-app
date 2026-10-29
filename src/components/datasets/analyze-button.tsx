@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { analyzeDataset } from "@/lib/datasets/analyze";
-import { parseFile } from "@/lib/datasets/parse";
+import { applyColumnTypes, parseFile, type ColumnInfo } from "@/lib/datasets/parse";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -15,12 +15,14 @@ export function AnalyzeButton({
   id,
   filePath,
   fileName,
+  columns,
   label = "Analyze dataset",
   variant = "default",
 }: {
   id: string;
   filePath: string;
   fileName: string;
+  columns?: Pick<ColumnInfo, "name" | "type">[];
   label?: string;
   variant?: "default" | "outline";
 }) {
@@ -36,7 +38,7 @@ export function AnalyzeButton({
       const { data: blob, error: downloadError } = await supabase.storage.from("datasets").download(filePath);
       if (downloadError || !blob) throw new Error(downloadError?.message ?? "Couldn't download the file.");
 
-      const analysis = analyzeDataset(await parseFile(new File([blob], fileName)));
+      const analysis = analyzeDataset(applyColumnTypes(await parseFile(new File([blob], fileName)), columns));
       const { error: updateError } = await supabase
         .from("datasets")
         .update({ analysis: analysis as unknown as NonNullable<Json>, analyzed_at: new Date().toISOString() })

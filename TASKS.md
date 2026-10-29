@@ -84,7 +84,10 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [x] Add data: same columns wali files merge (tests), mismatch pe saaf message
 - [x] Home = reports + upload; sidebar sirf Home + Settings; purane URLs redirect
 - [ ] Login karke end-to-end test (upload → report → filter → chat → pin → add data)
-- [ ] v2: Explain button, Data check step, PDF/share
+- [x] v2: Data check (upload ke baad column types confirm, ⚠ hints) — types har jagah yaad rehte hain
+- [x] v2: ✨ Explain button har chart pe → AI panel
+- [x] v2: Export PDF (print layout, A4 landscape, filters header)
+- [x] v2: Share link — read-only snapshot (raw data nahi), expiry, revoke; filtered share mein whole-file summary nahi
 
 ## Phase 6 — Reports & sharing
 - [ ] PDF export
