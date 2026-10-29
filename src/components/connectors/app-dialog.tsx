@@ -129,7 +129,7 @@ export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; in
     }
   }
 
-  const missing = (info?.fields ?? []).some((f) => !f.options && !f.label.includes("optional") && !(values[f.key] ?? "").trim() && f.key !== "from" && f.key !== "to");
+  const missing = (info?.fields ?? []).some((f) => !f.options && !f.label.includes("optional") && !(values[f.key] ?? "").trim());
 
   return (
     <Dialog
@@ -143,6 +143,8 @@ export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; in
       <DialogContent className={SOURCE_DIALOG_CLASS}>
         <SourceHeader
           source="app"
+          logo={info ? <BrandLogo brand={info.id} /> : undefined}
+          title={info?.name}
           step={step}
           onBack={control.onBack}
           busy={stage !== null || busy !== null}
@@ -194,7 +196,7 @@ export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; in
             </FieldBlock>
           </div>
         ) : step === 1 && info ? (
-          <div className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <ol className="list-decimal space-y-1 rounded-md bg-muted/50 py-3 pr-3 pl-8 text-xs text-muted-foreground">
               {info.steps.map((s) => (
                 <li key={s}>{s}</li>
@@ -233,8 +235,11 @@ export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; in
                     />
                   ) : (
                     <Input
-                      type={f.secret ? "password" : "text"}
-                      autoComplete="off"
+                      // Dates get a date picker; keys use "new-password" so browsers don't autofill a saved login.
+                      type={f.date ? "date" : f.secret ? "password" : "text"}
+                      autoComplete={f.secret ? "new-password" : "off"}
+                      data-1p-ignore
+                      data-lpignore="true"
                       spellCheck={false}
                       placeholder={f.placeholder}
                       value={values[f.key] ?? ""}
@@ -245,7 +250,7 @@ export function AppDialog({ orgId, initialApp, ...control }: { orgId: string; in
               ))}
             </div>
             <SourceSuccess message={tested} />
-          </div>
+          </form>
         ) : connection && info ? (
           <div className="flex flex-col gap-4">
             <p className="flex items-center gap-2 text-sm text-[#146E12]">

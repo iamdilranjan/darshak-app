@@ -28,8 +28,13 @@ export function SourceHeader({
   description,
   onBack,
   busy,
+  logo,
+  title,
 }: {
   source: SourceKind;
+  // A specific app's logo and name instead of the source's generic ones.
+  logo?: React.ReactNode;
+  title?: string;
   step: 0 | 1 | 2;
   description: React.ReactNode;
   onBack?: () => void;
@@ -50,9 +55,9 @@ export function SourceHeader({
         </button>
       )}
       <div className="flex items-start gap-3">
-        <IconTile icon={meta.icon} tone={meta.tone} />
+        {logo ?? <IconTile icon={meta.icon} tone={meta.tone} />}
         <div className="min-w-0">
-          <DialogTitle>{meta.title}</DialogTitle>
+          <DialogTitle>{title ?? meta.title}</DialogTitle>
           <DialogDescription className="mt-0.5">{description}</DialogDescription>
         </div>
       </div>

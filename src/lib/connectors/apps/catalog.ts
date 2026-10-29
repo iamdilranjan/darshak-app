@@ -9,6 +9,7 @@ export type AppField = {
   placeholder?: string;
   secret?: boolean;
   multiline?: boolean;
+  date?: boolean;
   options?: { value: string; label: string }[];
 };
 
@@ -146,8 +147,8 @@ export const APPS: AppInfo[] = [
     fields: [
       { key: "url", label: "Tally server address", placeholder: "https://your-tunnel.example.com" },
       { key: "company", label: "Company name (optional)", placeholder: "As shown in Tally" },
-      { key: "from", label: "From date", placeholder: "2025-04-01" },
-      { key: "to", label: "To date", placeholder: "2026-03-31" },
+      { key: "from", label: "From date (optional)", date: true },
+      { key: "to", label: "To date (optional)", date: true },
       { key: "password", label: "Tunnel password (optional)", secret: true },
     ],
     resources: [
