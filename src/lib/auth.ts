@@ -42,6 +42,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   };
 });
 
+// The workspace the user is working in. Until an org switcher exists, it's their first one.
+export const getCurrentWorkspace = cache(async (): Promise<Workspace> => {
+  const [workspace] = await getWorkspaces();
+  if (!workspace) redirect("/login");
+  return workspace;
+});
+
 export const getWorkspaces = cache(async (): Promise<Workspace[]> => {
   const user = await getCurrentUser();
   const supabase = await createClient();

@@ -17,7 +17,7 @@ const sections = [
     title: "Main",
     items: [
       { href: "/app", label: "Overview", icon: LayoutGridIcon },
-      { href: "/app/datasets", label: "Datasets", icon: DatabaseIcon, soon: true },
+      { href: "/app/datasets", label: "Datasets", icon: DatabaseIcon },
       { href: "/app/dashboards", label: "Dashboards", icon: LayoutDashboardIcon, soon: true },
       { href: "/app/chat", label: "AI Chat", icon: MessagesSquareIcon, soon: true },
     ],
@@ -39,7 +39,7 @@ export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
             {section.title}
           </p>
           {section.items.map((item) => {
-            const active = pathname === item.href;
+            const active = item.href === "/app" ? pathname === "/app" : pathname.startsWith(item.href);
             const className = cn(
               "group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
               active

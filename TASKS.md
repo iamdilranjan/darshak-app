@@ -39,11 +39,12 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Members invite (email) + role badalna
 
 ## Phase 2 — Data upload
-- [ ] Private storage bucket (path: `org_id/dataset_id/...`)
-- [ ] Upload UI (drag & drop, progress), size limit
-- [ ] `datasets` table (name, file path, schema, row count, status)
-- [ ] File parse (CSV/Excel/JSON) + schema detection
-- [ ] Datasets list, preview table, delete
+- [x] Private storage bucket (path: `org_id/dataset_id/...`), 25 MB limit, storage RLS
+- [x] Upload UI (drag & drop, step progress), size + type checks
+- [x] `datasets` table (name, file path, columns, preview, row count) + RLS (SQL test se verify)
+- [x] File parse (CSV/Excel/JSON) + column type detection (unit tests)
+- [x] Datasets list, detail page (columns + preview), delete
+- [ ] Upload end-to-end test (login karke asli file)
 
 ## Phase 3 — Analysis
 - [ ] DuckDB integration

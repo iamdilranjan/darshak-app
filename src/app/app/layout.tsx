@@ -19,7 +19,9 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
           </Suspense>
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-2">
-          <AppNav />
+          <Suspense fallback={<div className="h-48 animate-pulse rounded-md bg-muted" />}>
+            <AppNav />
+          </Suspense>
         </div>
         <div className="border-t border-sidebar-border p-2">
           <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-muted" />}>
@@ -30,7 +32,9 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6">
-          <MobileNav />
+          <Suspense fallback={<div className="size-9 lg:hidden" />}>
+            <MobileNav />
+          </Suspense>
           <div className="lg:hidden">
             <Logo href="/app" />
           </div>

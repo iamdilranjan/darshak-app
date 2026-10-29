@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "members": {
+            "datasets": {
+                  Row: {
+                    "column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"status": Database["public"]['Enums']["dataset_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                  }
+                  Update: {
+                    "column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "datasets_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"members": {
                   Row: {
                     "created_at": string,"org_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
                   }
@@ -67,10 +87,13 @@ isOneToOne: false
                            },
 "is_org_member":
 { Args: { "p_org_id": string }; Returns: boolean
+                           },
+"storage_org_id":
+{ Args: { "p_name": string }; Returns: string
                            }
           }
           Enums: {
-            "member_role": "owner"|"admin"|"member"
+            "dataset_status": "ready"|"error","member_role": "owner"|"admin"|"member"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -186,7 +209,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "member_role": ["owner", "admin", "member"]
+            "dataset_status": ["ready", "error"],"member_role": ["owner", "admin", "member"]
           }
         }
 } as const
