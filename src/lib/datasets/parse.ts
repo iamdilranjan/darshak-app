@@ -20,6 +20,8 @@ export type ParsedDataset = {
   rowCount: number;
   columns: ColumnInfo[];
   preview: Cell[][];
+  // All rows, kept in memory for analysis only — never stored in the database.
+  rows: Cell[][];
 };
 
 const PREVIEW_ROWS = 100;
@@ -86,7 +88,7 @@ function summarize({ headers, rows }: RawTable): ParsedDataset {
   const cells = rows.map((row) => names.map((_, i) => normalize(row[i])));
 
   const columns = names.map((name, i) => describeColumn(name, cells.map((row) => row[i])));
-  return { rowCount: cells.length, columns, preview: cells.slice(0, PREVIEW_ROWS) };
+  return { rowCount: cells.length, columns, preview: cells.slice(0, PREVIEW_ROWS), rows: cells };
 }
 
 function uniqueNames(raw: string[]): string[] {

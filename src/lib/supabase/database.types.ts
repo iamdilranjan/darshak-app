@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "datasets": {
                   Row: {
-                    "column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"status": Database["public"]['Enums']["dataset_status"]
+                    "analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"status": Database["public"]['Enums']["dataset_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
                   }
                   Update: {
-                    "column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
                   }
                   Relationships: [
                     {

@@ -14,12 +14,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { analyzeDataset } from "@/lib/datasets/analyze";
 import { fileTypeOf, formatBytes, MAX_FILE_SIZE, parseFile } from "@/lib/datasets/parse";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
 
-type Step = "reading" | "uploading" | "saving";
+type Step = "reading" | "analyzing" | "uploading" | "saving";
 type State =
   | { kind: "idle" }
   | { kind: "working"; step: Step }
@@ -27,6 +28,7 @@ type State =
 
 const steps: { id: Step; label: string }[] = [
   { id: "reading", label: "Reading and checking your file" },
+  { id: "analyzing", label: "Finding insights" },
   { id: "uploading", label: "Uploading securely" },
   { id: "saving", label: "Saving dataset" },
 ];
@@ -74,6 +76,9 @@ export function UploadDialog({
       setState({ kind: "working", step: "reading" });
       const parsed = await parseFile(file);
 
+      setState({ kind: "working", step: "analyzing" });
+      const analysis = analyzeDataset(parsed);
+
       setState({ kind: "working", step: "uploading" });
       const id = crypto.randomUUID();
       const safeName = file.name.replace(/[^\w.-]+/g, "_");
@@ -96,6 +101,8 @@ export function UploadDialog({
         column_count: parsed.columns.length,
         columns: parsed.columns as unknown as NonNullable<Json>,
         preview: parsed.preview as unknown as NonNullable<Json>,
+        analysis: analysis as unknown as NonNullable<Json>,
+        analyzed_at: new Date().toISOString(),
       });
       if (insertError) {
         await supabase.storage.from("datasets").remove([path]);

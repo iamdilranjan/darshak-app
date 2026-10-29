@@ -1,12 +1,16 @@
-import { ChevronLeftIcon, Columns3Icon, HardDriveIcon, Rows3Icon } from "lucide-react";
+import { ChevronLeftIcon, Columns3Icon, HardDriveIcon, Rows3Icon, WandSparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AnalyzeButton } from "@/components/datasets/analyze-button";
+import { ChartCard } from "@/components/datasets/chart-card";
 import { ColumnTypeBadge } from "@/components/datasets/column-type-badge";
 import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
+import { InsightCard } from "@/components/datasets/insight-card";
 import { IconTile } from "@/components/icon-tile";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { fmtNum, type ColumnStats } from "@/lib/datasets/analyze";
 import { formatBytes } from "@/lib/datasets/parse";
 import { getDataset } from "@/lib/datasets/queries";
 
@@ -54,7 +58,18 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
             {new Date(dataset.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
           </p>
         </div>
-        <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />
+        <div className="flex items-center gap-2">
+          {dataset.analysis && (
+            <AnalyzeButton
+              id={dataset.id}
+              filePath={dataset.filePath}
+              fileName={dataset.fileName}
+              label="Re-analyze"
+              variant="outline"
+            />
+          )}
+          <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />
+        </div>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
@@ -68,6 +83,39 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
           </div>
         ))}
       </div>
+
+      {dataset.analysis ? (
+        <>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-base font-semibold text-foreground">Key insights</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {dataset.analysis.insights.map((insight, i) => (
+                <InsightCard key={`${insight.kind}-${i}`} insight={insight} index={i} />
+              ))}
+            </div>
+          </section>
+
+          {dataset.analysis.charts.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-foreground">Charts</h2>
+              <div className="grid gap-4 lg:grid-cols-2">
+                {dataset.analysis.charts.map((chart) => (
+                  <ChartCard key={chart.id} chart={chart} className={chart.kind === "line" ? "lg:col-span-2" : undefined} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      ) : (
+        <section className="flex flex-col items-center rounded-md border border-dashed border-border bg-card px-6 py-12 text-center shadow-card">
+          <IconTile icon={WandSparklesIcon} tone="primary" className="size-12 [&_svg]:size-6" />
+          <h2 className="mt-4 text-base font-semibold text-foreground">Get insights and charts</h2>
+          <p className="mt-1.5 mb-5 max-w-sm text-sm text-muted-foreground">
+            Darshak will find trends, top performers and unusual values in this dataset.
+          </p>
+          <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} />
+        </section>
+      )}
 
       <section className="rounded-md border border-border bg-card shadow-card">
         <div className="border-b border-border px-5 py-3.5">
@@ -88,7 +136,10 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
                   {col.nullCount.toLocaleString("en-IN")} empty
                 </span>
               </p>
-              {col.sample.length > 0 && (
+              {dataset.analysis?.stats[col.name] && (
+                <p className="text-xs text-foreground">{describeStats(dataset.analysis.stats[col.name])}</p>
+              )}
+              {!dataset.analysis?.stats[col.name] && col.sample.length > 0 && (
                 <p className="truncate text-xs text-muted-foreground" title={col.sample.join(", ")}>
                   e.g. {col.sample.slice(0, 3).join(", ")}
                 </p>
@@ -141,4 +192,19 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
       </section>
     </>
   );
+}
+
+function describeStats(stats: ColumnStats) {
+  switch (stats.kind) {
+    case "numeric":
+      return `${fmtNum(stats.min)} – ${fmtNum(stats.max)} · avg ${fmtNum(stats.mean)}`;
+    case "date":
+      return `${formatDay(stats.min)} – ${formatDay(stats.max)}`;
+    case "category":
+      return stats.top[0] ? `Most common: ${stats.top[0].value} (${stats.top[0].count.toLocaleString("en-IN")})` : "";
+  }
+}
+
+function formatDay(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }

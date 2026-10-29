@@ -47,11 +47,12 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Upload end-to-end test (login karke asli file)
 
 ## Phase 3 — Analysis
-- [ ] DuckDB integration
-- [ ] Column profiling (types, nulls, unique, min/max/mean)
-- [ ] Auto insights (trends, outliers, correlations)
-- [ ] Auto chart recommendations
-- [ ] Dataset overview dashboard
+- [x] Analysis engine (browser mein, upload ke waqt) + unit tests
+- [x] Column profiling (types, nulls, unique, min/max/mean/median, date range, top values)
+- [x] Auto insights (summary, trend, top performer, correlation, outliers, missing data)
+- [x] Auto charts (trend line, category bars, distribution) — validated colors, tooltip, table view
+- [x] Dataset page: insights + charts; purane datasets ke liye "Analyze" button
+- [ ] Analysis end-to-end test (login karke asli upload)
 
 ## Phase 4 — Customization
 - [ ] `dashboards` table (layout JSON)
@@ -62,6 +63,7 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 
 ## Phase 5 — AI chat
 - [ ] Chat UI per dataset + history (`chats` table)
+- [ ] DuckDB integration (server par, AI ke SQL ke liye)
 - [ ] LLM tool-calling → SQL → DuckDB (read-only, timeout, row limit)
 - [ ] Jawab mein generated SQL + chart dikhana
 - [ ] "Add to dashboard" from chat

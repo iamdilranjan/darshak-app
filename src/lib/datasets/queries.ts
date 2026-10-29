@@ -2,7 +2,13 @@ import "server-only";
 
 import { cache } from "react";
 
+import { ANALYSIS_VERSION, type Analysis } from "@/lib/datasets/analyze";
 import type { Cell, ColumnInfo } from "@/lib/datasets/parse";
+import type { Json } from "@/lib/supabase/database.types";
+
+function isCurrentAnalysis(value: Json | null): value is Json & Analysis {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && value.version === ANALYSIS_VERSION;
+}
 import { createClient } from "@/lib/supabase/server";
 
 export type DatasetSummary = {
@@ -21,6 +27,8 @@ export type Dataset = DatasetSummary & {
   columns: ColumnInfo[];
   preview: Cell[][];
   createdBy: string | null;
+  // Null when not analyzed yet, or analyzed by an older engine version.
+  analysis: Analysis | null;
 };
 
 export async function listDatasets(orgId: string): Promise<DatasetSummary[]> {
@@ -73,5 +81,6 @@ export const getDataset = cache(async (id: string): Promise<Dataset | null> => {
     columns: data.columns as unknown as ColumnInfo[],
     preview: data.preview as unknown as Cell[][],
     createdBy: data.created_by,
+    analysis: isCurrentAnalysis(data.analysis) ? data.analysis : null,
   };
 });
