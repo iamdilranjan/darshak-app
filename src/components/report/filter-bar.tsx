@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, FilterIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, CalendarIcon, FilterIcon, XIcon } from "lucide-react";
 import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,11 +8,18 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { toDate } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { useTable, type DatasetRef } from "@/lib/datasets/use-table";
-import type { Filter } from "@/lib/query/engine";
+import type { CompareMode, Filter } from "@/lib/query/engine";
 
-export type ReportFilters = { from: string; to: string; categories: Record<string, string> };
+export type ReportFilters = { from: string; to: string; categories: Record<string, string>; compare?: CompareMode };
 
 export const EMPTY_FILTERS: ReportFilters = { from: "", to: "", categories: {} };
+
+const COMPARE_TEXT: Record<CompareMode, string> = {
+  "prev-month": "Month vs previous month",
+  "last-year-month": "Month vs same month last year",
+  "prev-period": "Range vs previous period",
+  "last-year-period": "Range vs same dates last year",
+};
 
 // Converts the bar's state into engine filters applied to every widget and the AI.
 export function toEngineFilters(f: ReportFilters, dateField: string | null): Filter[] {
@@ -29,12 +36,15 @@ export function FilterBar({
   dateField,
   value,
   onChange,
+  children,
 }: {
   dataset: DatasetRef;
   columns: ColumnInfo[];
   dateField: string | null;
   value: ReportFilters;
   onChange: (next: ReportFilters) => void;
+  // Extra controls at the end of the bar (saved views).
+  children?: React.ReactNode;
 }) {
   const state = useTable(dataset);
   const dims = useMemo(
@@ -78,7 +88,11 @@ export function FilterBar({
     onChange({ ...value, from: start.toISOString().slice(0, 10), to: range.max });
   }
 
-  if (!dateField && !dims.length) return null;
+  if (!dateField && !dims.length && !children) return null;
+  const hasRange = Boolean(value.from || value.to);
+  const compare = value.compare ?? "prev-month";
+  // Range comparisons only make sense with a date range picked.
+  const compareModes = (Object.keys(COMPARE_TEXT) as CompareMode[]).filter((m) => hasRange || !m.endsWith("period"));
 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 shadow-card">
@@ -138,12 +152,31 @@ export function FilterBar({
           ))}
         </NativeSelect>
       ))}
+      {dateField && (
+        <div className="flex items-center gap-1.5">
+          <ArrowLeftRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <NativeSelect
+            aria-label="KPI comparison"
+            title="What the % change on KPI cards compares"
+            className="w-60"
+            value={compareModes.includes(compare) ? compare : "prev-month"}
+            onChange={(e) => onChange({ ...value, compare: e.target.value as CompareMode })}
+          >
+            {compareModes.map((m) => (
+              <option key={m} value={m}>
+                {COMPARE_TEXT[m]}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      )}
       {active && (
-        <Button variant="ghost" size="sm" onClick={() => onChange(EMPTY_FILTERS)}>
+        <Button variant="ghost" size="sm" onClick={() => onChange({ ...EMPTY_FILTERS, compare: value.compare })}>
           <XIcon />
           Clear
         </Button>
       )}
+      {children && <div className="ml-auto">{children}</div>}
     </div>
   );
 }

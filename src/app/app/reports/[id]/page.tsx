@@ -46,7 +46,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       report={report}
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
       aiReady={ai !== null}
-      permissions={{ canManage, canEdit, canDelete }}
+      permissions={{ canManage, canEdit, canDelete, userId: user.id }}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
       dataSection={<DataDetails dataset={report.dataset} />}
     />

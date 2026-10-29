@@ -58,7 +58,7 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
               >
                 {trend.change >= 0 ? "▲" : "▼"} {Math.abs(trend.change * 100).toFixed(1)}%
               </span>
-              {bucketLabel(trend.current)} vs {bucketLabel(trend.previous!)}
+              {trend.labels ? `${trend.labels.current} vs ${trend.labels.previous}` : `${bucketLabel(trend.current)} vs ${bucketLabel(trend.previous!)}`}
             </p>
           ) : (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

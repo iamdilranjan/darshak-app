@@ -55,13 +55,24 @@ export type WidgetConfig = {
   series?: { field: string; grain?: DateGrain } | null;
   // scatter: the Y number column (measure.field is X). bubble: the Y measure per group.
   y?: { field: string | null; agg: Aggregation } | null;
-  // KPIs only: show change vs the previous month and a monthly sparkline, using this date column.
-  compare?: { dateField: string };
+  // KPIs only: show a change and a monthly sparkline, using this date column.
+  // mode (set report-wide): latest month vs the month before (default) or vs the same month last year;
+  // or, with a date range, the range vs the period just before it or the same dates last year.
+  compare?: { dateField: string; mode?: CompareMode; range?: { from: string; to: string } };
 };
+
+export type CompareMode = "prev-month" | "last-year-month" | "prev-period" | "last-year-period";
 
 export type Metric = { name: string; formula: string; format: ValueFormat };
 
-export type KpiTrend = { spark: number[]; change: number | null; current: string; previous: string | null };
+export type KpiTrend = {
+  spark: number[];
+  change: number | null;
+  current: string;
+  previous: string | null;
+  // Set for date-range comparisons, where current/previous aren't single months.
+  labels?: { current: string; previous: string };
+};
 
 export type BoxStats = { label: string; min: number; q1: number; median: number; q3: number; max: number; outliers: number; n: number };
 
@@ -227,7 +238,16 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   if (!config.groupBy || config.type === "kpi") {
     const single: QueryResult = { kind: "single", value: aggregate(rows), rows: rows.length };
     if (config.type === "kpi" && config.compare && types.get(config.compare.dateField) === "date") {
-      single.trend = monthlyTrend(rows, (row) => toDate(raw(row, config.compare!.dateField)), aggregate);
+      const { dateField, mode = "prev-month", range } = config.compare;
+      const dateOf = (row: Cell[]) => toDate(raw(row, dateField));
+      if ((mode === "prev-period" || mode === "last-year-period") && (range?.from || range?.to)) {
+        // The comparison period lies outside the report's date filter, so start from all rows
+        // that pass every other filter.
+        const others = table.rows.filter((row) => config.filters.every((f) => f.field === dateField || matches(f, row)));
+        single.trend = periodTrend(rows, others, dateOf, aggregate, mode, range);
+      } else {
+        single.trend = monthlyTrend(rows, dateOf, aggregate, mode === "last-year-month" ? 12 : 1);
+      }
     }
     return single;
   }
@@ -360,7 +380,12 @@ export function paretoPoints(points: { label: string; value: number }[]) {
   });
 }
 
-function monthlyTrend(rows: Cell[][], dateOf: (row: Cell[]) => Date | null, aggregate: (rows: Cell[][]) => number | null): KpiTrend | undefined {
+function monthlyTrend(
+  rows: Cell[][],
+  dateOf: (row: Cell[]) => Date | null,
+  aggregate: (rows: Cell[][]) => number | null,
+  monthsBack = 1,
+): KpiTrend | undefined {
   const months = new Map<string, Cell[][]>();
   for (const row of rows) {
     const d = dateOf(row);
@@ -373,14 +398,75 @@ function monthlyTrend(rows: Cell[][], dateOf: (row: Cell[]) => Date | null, aggr
   const keys = [...months.keys()].sort();
   if (!keys.length) return undefined;
   const values = keys.map((k) => aggregate(months.get(k)!) ?? 0);
+  const current = keys[keys.length - 1];
   const last = values[values.length - 1];
-  const prev = values.length > 1 ? values[values.length - 2] : null;
+  // The month to compare with: the one before, or the same month a year earlier.
+  const previous = monthsBack === 1 ? (keys.length > 1 ? keys[keys.length - 2] : null) : shiftMonth(current, -monthsBack);
+  const prevValue = previous && months.has(previous) ? (aggregate(months.get(previous)!) ?? 0) : null;
   return {
     spark: values.slice(-12),
-    change: prev ? (last - prev) / Math.abs(prev) : null,
-    current: keys[keys.length - 1],
-    previous: keys.length > 1 ? keys[keys.length - 2] : null,
+    change: prevValue ? (last - prevValue) / Math.abs(prevValue) : null,
+    current,
+    previous: prevValue === null ? null : previous,
   };
+}
+
+function shiftMonth(key: string, by: number): string {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + by, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+const DAY = 86_400_000;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+// The filtered date range vs the same-length period right before it, or the same dates a year earlier.
+function periodTrend(
+  current: Cell[][],
+  candidates: Cell[][],
+  dateOf: (row: Cell[]) => Date | null,
+  aggregate: (rows: Cell[][]) => number | null,
+  mode: "prev-period" | "last-year-period",
+  range: { from: string; to: string } | undefined,
+): KpiTrend | undefined {
+  const dates = current.map(dateOf).filter((d): d is Date => d !== null);
+  if (!dates.length) return undefined;
+  const from = range?.from ? new Date(`${range.from}T00:00:00Z`) : new Date(Math.min(...dates.map(Number)));
+  const to = range?.to ? new Date(`${range.to}T00:00:00Z`) : new Date(Math.max(...dates.map(Number)));
+  let prevFrom: Date;
+  let prevTo: Date;
+  if (mode === "prev-period") {
+    const days = Math.round((Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate()) - Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate())) / DAY) + 1;
+    prevTo = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()) - DAY);
+    prevFrom = new Date(prevTo.getTime() - (days - 1) * DAY);
+  } else {
+    prevFrom = new Date(Date.UTC(from.getUTCFullYear() - 1, from.getUTCMonth(), from.getUTCDate()));
+    prevTo = new Date(Date.UTC(to.getUTCFullYear() - 1, to.getUTCMonth(), to.getUTCDate()));
+  }
+  const lo = isoDay(prevFrom);
+  const hi = isoDay(prevTo);
+  const previous = candidates.filter((row) => {
+    const d = dateOf(row);
+    if (!d) return false;
+    const v = isoDay(d);
+    return v >= lo && v <= hi;
+  });
+  const now = aggregate(current) ?? 0;
+  const before = previous.length ? (aggregate(previous) ?? 0) : null;
+  const monthly = monthlyTrend(current, dateOf, aggregate);
+  return {
+    spark: monthly?.spark ?? [],
+    change: before ? (now - before) / Math.abs(before) : null,
+    current: isoDay(from).slice(0, 7),
+    previous: before === null ? null : lo.slice(0, 7),
+    labels: { current: rangeLabel(isoDay(from), isoDay(to)), previous: rangeLabel(lo, hi) },
+  };
+}
+
+function rangeLabel(from: string, to: string): string {
+  const fmt = (iso: string, year: boolean) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: year ? "numeric" : undefined, timeZone: "UTC" });
+  return from === to ? fmt(from, true) : `${fmt(from, from.slice(0, 4) !== to.slice(0, 4))} – ${fmt(to, true)}`;
 }
 
 function aggregateRows(

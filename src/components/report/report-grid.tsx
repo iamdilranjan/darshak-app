@@ -12,17 +12,20 @@ import { Button } from "@/components/ui/button";
 import type { DatasetOption, LayoutItem, Widget } from "@/lib/dashboards/types";
 import { COLS } from "@/lib/dashboards/layout";
 import { useTable } from "@/lib/datasets/use-table";
-import { runQuery, type Filter, type WidgetConfig } from "@/lib/query/engine";
+import { type CompareMode, runQuery, type Filter, type WidgetConfig } from "@/lib/query/engine";
 import { cn } from "@/lib/utils";
 
 const ROW_HEIGHT = 40;
 const MOBILE_BREAKPOINT = 640;
+
+export type ReportCompare = { mode: CompareMode; range?: { from: string; to: string } };
 
 export function ReportGrid({
   widgets,
   layout,
   dataset,
   filters,
+  compare,
   editing,
   onLayoutChange,
   onEdit,
@@ -33,6 +36,7 @@ export function ReportGrid({
   layout: LayoutItem[];
   dataset: DatasetOption;
   filters: Filter[];
+  compare?: ReportCompare;
   editing: boolean;
   onLayoutChange: (layout: LayoutItem[]) => void;
   onEdit: (widget: Widget) => void;
@@ -47,6 +51,7 @@ export function ReportGrid({
       widget={widget}
       dataset={dataset}
       filters={filters}
+      compare={compare}
       editing={editing}
       onEdit={() => onEdit(widget)}
       onDelete={() => onDelete(widget.id)}
@@ -93,6 +98,7 @@ function WidgetCard({
   widget,
   dataset,
   filters,
+  compare,
   editing,
   onEdit,
   onDelete,
@@ -101,6 +107,7 @@ function WidgetCard({
   widget: Widget;
   dataset: DatasetOption;
   filters: Filter[];
+  compare?: ReportCompare;
   editing: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -148,13 +155,23 @@ function WidgetCard({
         )}
       </div>
       <div className="min-h-0 flex-1 px-3 pb-3">
-        <WidgetBody config={widget.config} dataset={dataset} filters={filters} />
+        <WidgetBody config={widget.config} dataset={dataset} filters={filters} compare={compare} />
       </div>
     </div>
   );
 }
 
-function WidgetBody({ config, dataset, filters }: { config: WidgetConfig; dataset: DatasetOption; filters: Filter[] }) {
+function WidgetBody({
+  config,
+  dataset,
+  filters,
+  compare,
+}: {
+  config: WidgetConfig;
+  dataset: DatasetOption;
+  filters: Filter[];
+  compare?: ReportCompare;
+}) {
   const ref = useMemo(
     () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName, columns: dataset.columns }),
     [dataset],
@@ -163,12 +180,17 @@ function WidgetBody({ config, dataset, filters }: { config: WidgetConfig; datase
   const result = useMemo(() => {
     if (state.status !== "ready") return null;
     try {
-      // Report-wide filters apply on top of the widget's own filters.
-      return runQuery(state.table, dataset.metrics, { ...config, filters: [...config.filters, ...filters] });
+      // Report-wide filters apply on top of the widget's own filters; the report's
+      // comparison choice decides what KPI cards compare against.
+      return runQuery(state.table, dataset.metrics, {
+        ...config,
+        filters: [...config.filters, ...filters],
+        compare: config.compare && compare ? { ...config.compare, ...compare } : config.compare,
+      });
     } catch {
       return null;
     }
-  }, [state, dataset.metrics, config, filters]);
+  }, [state, dataset.metrics, config, filters, compare]);
 
   if (state.status === "error") {
     return <p className="flex h-full items-center justify-center text-sm text-destructive">{state.message}</p>;
