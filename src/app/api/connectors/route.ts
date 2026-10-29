@@ -1,7 +1,7 @@
 import { encryptSecret } from "@/lib/connectors/crypto";
 import { fetchSheetSource, fingerprint, listSheetTabs, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
 import { saveCsvDataset } from "@/lib/connectors/ingest";
-import { loadDb, syncDataset } from "@/lib/connectors/sync";
+import { joinReports, loadDb, syncDataset } from "@/lib/connectors/sync";
 import type { SheetTab } from "@/lib/connectors/rules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,7 +14,8 @@ type Body =
   | { action: "sheet-tabs"; url: string }
   | { action: "import-sheet"; orgId: string; url: string; tabs: SheetTab[]; combine: boolean; name?: string }
   | { action: "import-db"; orgId: string; connectionId: string; query: string; name?: string }
-  | { action: "sync"; datasetId: string };
+  | { action: "sync"; datasetId: string }
+  | { action: "join"; orgId: string; leftId: string; rightId: string; leftKey: string; rightKey: string; how: "left" | "inner"; name?: string };
 
 type DbInput = {
   engine: string;
@@ -111,6 +112,21 @@ export async function POST(request: Request) {
           source: { kind: "database", connectionId: body.connectionId, query: body.query, hash: fingerprint(tableToCsv(data)) },
         });
         return Response.json({ datasetId: id, truncated: data.truncated });
+      }
+
+      case "join": {
+        if (body.leftId === body.rightId) return Response.json({ error: "Pick two different reports." }, { status: 400 });
+        const how = body.how === "inner" ? "inner" : "left";
+        const spec = { leftId: body.leftId, rightId: body.rightId, leftKey: body.leftKey, rightKey: body.rightKey, how } as const;
+        const joined = await joinReports(supabase, spec);
+        if (!joined.matched) return Response.json({ error: "No rows matched. Check that the two columns hold the same IDs or names." }, { status: 400 });
+        const id = await saveCsvDataset(supabase, {
+          orgId: body.orgId,
+          name: (body.name?.trim() || "Joined report").slice(0, 200),
+          csv: joined.csv,
+          source: { kind: "join", ...spec, hash: fingerprint(joined.csv) },
+        });
+        return Response.json({ datasetId: id, matched: joined.matched, unmatched: joined.unmatched, truncated: joined.truncated });
       }
 
       case "sync": {

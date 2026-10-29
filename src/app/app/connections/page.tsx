@@ -6,6 +6,7 @@ import { deleteConnection } from "@/app/app/actions";
 import { ActionButton, SyncNowButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { AddDataButton } from "@/components/connectors/add-data-button";
+import { sourceInfo } from "@/components/connectors/source-info";
 import { IconTile } from "@/components/icon-tile";
 import { canEdit, getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
 import type { DataSource } from "@/lib/connectors/rules";
@@ -47,7 +48,7 @@ async function Connections() {
   ]);
   const live = (datasets ?? [])
     .map((d) => ({ ...d, source: d.source as unknown as DataSource }))
-    .filter((d) => d.source?.kind === "gsheet" || d.source?.kind === "database");
+    .filter((d) => d.source?.kind && d.source.kind !== "upload");
   const nameOf = new Map((connections ?? []).map((c) => [c.id, c.name]));
 
   return (
@@ -71,23 +72,25 @@ async function Connections() {
         ) : (
           <ul className={`${cardClass} divide-y divide-border`}>
             {live.map((d) => {
-              const sheet = d.source.kind === "gsheet";
+              const info = sourceInfo(d.source.kind);
               const detail =
                 d.source.kind === "gsheet"
                   ? `${d.source.tabs?.length ? `${d.source.tabs.length} tab${d.source.tabs.length > 1 ? "s" : ""}` : "Google Sheet"}`
                   : d.source.kind === "database"
                     ? (nameOf.get(d.source.connectionId) ?? "Deleted connection")
-                    : "";
+                    : d.source.kind === "join"
+                      ? `on ${d.source.leftKey}`
+                      : "";
               return (
                 <li key={d.id} className="flex flex-wrap items-center gap-3 p-3">
-                  <IconTile icon={sheet ? SheetIcon : DatabaseIcon} tone={sheet ? "success" : "info"} size="sm" />
+                  <IconTile icon={info.icon} tone={info.tone} size="sm" />
                   <div className="min-w-0 flex-1">
                     <Link href={`/app/reports/${d.id}`} className="block truncate text-sm font-medium text-foreground hover:text-primary">
                       {d.name}
                     </Link>
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <span className="size-1.5 rounded-full bg-[#179F14]" />
-                      {sheet ? "Google Sheets" : "Database"} · {detail} · {ago(d.synced_at)}
+                      {info.label}{detail ? ` · ${detail}` : ""} · {ago(d.synced_at)}
                     </p>
                   </div>
                   {editor && <SyncNowButton datasetId={d.id} />}

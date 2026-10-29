@@ -217,7 +217,7 @@ export function ReportView({
                 )}
                 <p className="text-xs text-muted-foreground">
                   {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns ·{" "}
-                  {dataset.source.kind === "gsheet" ? "Google Sheet" : dataset.source.kind === "database" ? "Database" : formatBytes(dataset.fileSize)}
+                  {dataset.source.kind === "gsheet" ? "Google Sheet" : dataset.source.kind === "database" ? "Database" : dataset.source.kind === "join" ? "Joined reports" : formatBytes(dataset.fileSize)}
                   {saving && <Loader2Icon className="ml-2 inline size-3 animate-spin" aria-label="Saving" />}
                 </p>
               </div>

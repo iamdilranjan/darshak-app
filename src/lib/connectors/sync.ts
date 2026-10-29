@@ -5,8 +5,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { decryptSecret } from "@/lib/connectors/crypto";
 import { fetchSheetSource, fingerprint, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
 import { saveCsvDataset } from "@/lib/connectors/ingest";
-import type { DataSource } from "@/lib/connectors/rules";
+import { joinTables, type JoinHow } from "@/lib/datasets/join";
 import type { ColumnInfo } from "@/lib/datasets/parse";
+import { loadServerTable } from "@/lib/datasets/server-table";
+import { toCsv, type DataSource } from "@/lib/connectors/rules";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
@@ -39,6 +41,7 @@ export async function syncDataset(supabase: Client, datasetId: string): Promise<
   let csv: string;
   if (source.kind === "gsheet") csv = (await fetchSheetSource(source.url, source.tabs)).csv;
   else if (source.kind === "database") csv = tableToCsv(await runSelect(await loadDb(supabase, source.connectionId), source.query));
+  else if (source.kind === "join") csv = (await joinReports(supabase, source)).csv;
   else throw new Error("This report was uploaded from a file, so there's nothing to sync.");
 
   const hash = fingerprint(csv);
@@ -50,4 +53,22 @@ export async function syncDataset(supabase: Client, datasetId: string): Promise<
     existing: { id: ds.id, filePath: ds.file_path, columns: ds.columns as unknown as ColumnInfo[], hash: source.hash },
   });
   return { changed: hash !== source.hash };
+}
+
+// Loads two reports' data (through the caller's client, so RLS applies) and joins them.
+export async function joinReports(
+  supabase: Client,
+  spec: { leftId: string; rightId: string; leftKey: string; rightKey: string; how: JoinHow },
+): Promise<{ csv: string; matched: number; unmatched: number; truncated: boolean }> {
+  const { data } = await supabase.from("datasets").select("id, name, file_path, file_name, columns").in("id", [spec.leftId, spec.rightId]);
+  const left = data?.find((d) => d.id === spec.leftId);
+  const right = data?.find((d) => d.id === spec.rightId);
+  if (!left || !right) throw new Error("One of the joined reports was deleted.");
+  const load = (d: NonNullable<typeof left>) =>
+    loadServerTable(supabase, { filePath: d.file_path, fileName: d.file_name, columns: d.columns as unknown as ColumnInfo[] });
+  const [lt, rt] = await Promise.all([load(left), load(right)]);
+  const joined = joinTables(lt, rt, { leftKey: spec.leftKey, rightKey: spec.rightKey, how: spec.how, rightName: right.name });
+  const csv = toCsv(joined.columns, joined.rows);
+  if (csv.length > 25 * 1024 * 1024) throw new Error("The joined data is over 25 MB. Join smaller reports or use an inner join.");
+  return { csv, matched: joined.matched, unmatched: joined.unmatched, truncated: joined.truncated };
 }

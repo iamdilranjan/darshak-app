@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2Icon, CheckIcon, ChevronLeftIcon, DatabaseIcon, Loader2Icon, SheetIcon, UploadCloudIcon } from "lucide-react";
+import { CheckCircle2Icon, CheckIcon, ChevronLeftIcon, DatabaseIcon, Loader2Icon, MergeIcon, SheetIcon, UploadCloudIcon } from "lucide-react";
 
 import { IconTile, type IconTone } from "@/components/icon-tile";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,12 +9,13 @@ import { cn } from "@/lib/utils";
 // One layout for every "Add data" source, so File, Google Sheets and Database
 // look and behave the same: same header, 3-step progress, body, and footer.
 
-export type SourceKind = "file" | "sheet" | "database";
+export type SourceKind = "file" | "sheet" | "database" | "join";
 
 export const SOURCE_META: Record<SourceKind, { icon: typeof UploadCloudIcon; tone: IconTone; title: string; steps: [string, string, string] }> = {
   file: { icon: UploadCloudIcon, tone: "primary", title: "Upload a file", steps: ["Choose file", "Check columns", "Create report"] },
   sheet: { icon: SheetIcon, tone: "success", title: "Google Sheets", steps: ["Paste link", "Pick tabs", "Create report"] },
   database: { icon: DatabaseIcon, tone: "info", title: "Database", steps: ["Connect", "Write query", "Create report"] },
+  join: { icon: MergeIcon, tone: "indigo", title: "Join two reports", steps: ["Pick reports", "Match columns", "Create report"] },
 };
 
 // Same width for every source dialog.

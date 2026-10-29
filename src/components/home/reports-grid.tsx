@@ -1,18 +1,14 @@
 "use client";
 
-import { ChevronRightIcon, DatabaseIcon, FileSpreadsheetIcon, SearchIcon, Sheet as SheetIcon, TrendingUpIcon } from "lucide-react";
+import { ChevronRightIcon, SearchIcon, TrendingUpIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { sourceInfo } from "@/components/connectors/source-info";
 import { IconTile } from "@/components/icon-tile";
 import { Input } from "@/components/ui/input";
 import type { ReportSummary } from "@/lib/reports/queries";
 
-const SOURCE = {
-  upload: { icon: FileSpreadsheetIcon, tone: "teal", label: "File" },
-  gsheet: { icon: SheetIcon, tone: "success", label: "Google Sheet" },
-  database: { icon: DatabaseIcon, tone: "info", label: "Database" },
-} as const;
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -54,7 +50,7 @@ export function ReportsGrid({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((r) => {
-            const src = SOURCE[r.sourceKind] ?? SOURCE.upload;
+            const src = sourceInfo(r.sourceKind);
             return (
               <Link
                 key={r.id}
