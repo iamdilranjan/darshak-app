@@ -64,7 +64,7 @@ async function SidebarBody() {
       <div className="mx-3 mb-3 flex flex-col gap-2.5 rounded-md border border-sidebar-border bg-background p-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-foreground">{plan.name} plan</span>
-          {plan.id !== "business" && (
+          {plan.id !== "business" && workspace.role === "owner" && (
             <Link href="/app/billing" className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
               <SparklesIcon className="size-3" />
               Upgrade

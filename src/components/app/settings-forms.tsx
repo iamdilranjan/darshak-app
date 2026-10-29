@@ -50,6 +50,22 @@ export function WorkspaceForm({ orgId, name, aiContext, canEdit }: { orgId: stri
   const [values, setValues] = useState({ name, aiContext });
   const { pending, status, save } = useSave();
 
+  if (!canEdit) {
+    return (
+      <dl className="flex flex-col gap-4 text-sm">
+        <div>
+          <dt className="text-xs font-medium text-muted-foreground">Workspace name</dt>
+          <dd className="mt-0.5 text-foreground">{name}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-muted-foreground">Business context for the AI</dt>
+          <dd className="mt-0.5 whitespace-pre-wrap text-foreground">{aiContext || "Not added yet."}</dd>
+        </div>
+        <p className="text-xs text-muted-foreground">Only owners and admins can change these.</p>
+      </dl>
+    );
+  }
+
   return (
     <form
       className="flex flex-col gap-4"

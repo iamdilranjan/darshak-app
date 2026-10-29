@@ -34,6 +34,7 @@ export function ChatPanel({
   suggestions,
   filters,
   aiReady,
+  canSetUpAi = false,
   onPin,
   onClose,
   ask,
@@ -44,6 +45,7 @@ export function ChatPanel({
   suggestions: string[];
   filters: Filter[];
   aiReady: boolean;
+  canSetUpAi?: boolean;
   onPin: (config: WidgetConfig) => Promise<void>;
   onClose?: () => void;
   // A question sent from elsewhere on the report (e.g. a chart's Explain button).
@@ -192,10 +194,13 @@ export function ChatPanel({
             {!aiReady && (
               <p className="mt-3 rounded-md bg-[#FFF6E6] px-3 py-2 text-xs text-[#8A5700]">
                 AI isn&apos;t set up yet.{" "}
-                <a href="/app/settings#ai" className="font-medium underline underline-offset-2">
-                  Add a Groq API key in Settings
-                </a>{" "}
-                (owner or admin).
+                {canSetUpAi ? (
+                  <a href="/app/settings#ai" className="font-medium underline underline-offset-2">
+                    Add a Groq API key in Settings
+                  </a>
+                ) : (
+                  "Ask a workspace owner or admin to add a Groq API key in Settings."
+                )}
               </p>
             )}
             {aiReady && (

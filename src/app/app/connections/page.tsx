@@ -7,7 +7,7 @@ import { ActionButton, SyncNowButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { IconTile } from "@/components/icon-tile";
-import { getCurrentWorkspace } from "@/lib/auth";
+import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
 import type { DataSource } from "@/lib/connectors/rules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,12 +33,13 @@ export default function ConnectionsPage() {
 }
 
 async function Connections() {
-  const workspace = await getCurrentWorkspace();
+  const [workspace, user] = await Promise.all([getCurrentWorkspace(), getCurrentUser()]);
+  const canManage = workspace.role !== "member";
   const supabase = await createClient();
   const [{ data: connections }, { data: datasets }] = await Promise.all([
     supabase
       .from("connections")
-      .select("id, name, engine, host, port, database, username, ssl_mode, created_at")
+      .select("id, name, engine, host, port, database, username, ssl_mode, created_at, created_by")
       .eq("org_id", workspace.id)
       .order("created_at", { ascending: false }),
     supabase.from("datasets").select("id, name, source, synced_at").eq("org_id", workspace.id).order("created_at", { ascending: false }),
@@ -117,6 +118,7 @@ async function Connections() {
                       {used ? ` · used by ${used} report${used > 1 ? "s" : ""}` : ""}
                     </p>
                   </div>
+                  {(canManage || c.created_by === user.id) && (
                   <ActionButton
                     variant="ghost"
                     size="icon"
@@ -132,6 +134,7 @@ async function Connections() {
                     <Trash2Icon />
                     <span className="sr-only">Delete connection</span>
                   </ActionButton>
+                  )}
                 </li>
               );
             })}

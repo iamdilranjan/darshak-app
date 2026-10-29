@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DataDetails } from "@/components/report/data-details";
 import { ReportView } from "@/components/report/report-view";
 import { getAiConfig } from "@/lib/ai/key";
+import { getCurrentUser, getWorkspaces } from "@/lib/auth";
 import { suggestQuestions } from "@/lib/ai/prompt";
 import { getReport, listReports } from "@/lib/reports/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -26,10 +27,16 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
   const { id } = await params;
   const report = await getReport(id);
   if (!report) notFound();
-  const [reports, ai] = await Promise.all([
+  const [reports, ai, user, workspaces] = await Promise.all([
     listReports(report.dataset.orgId),
     createClient().then((supabase) => getAiConfig(supabase, report.dataset.orgId)),
+    getCurrentUser(),
+    getWorkspaces(),
   ]);
+  // What this person may do here (the database enforces the same rules).
+  const role = workspaces.find((w) => w.id === report.dataset.orgId)?.role ?? "member";
+  const canManage = role !== "member";
+  const canDelete = canManage || report.dataset.createdBy === user.id;
 
   return (
     <ReportView
@@ -38,6 +45,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       report={report}
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
       aiReady={ai !== null}
+      permissions={{ canManage, canDelete }}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
       dataSection={<DataDetails dataset={report.dataset} />}
     />

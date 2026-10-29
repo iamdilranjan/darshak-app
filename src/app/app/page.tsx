@@ -67,8 +67,12 @@ async function Home() {
   const steps = [
     { done: stats.reports > 0, label: "Add your first data", href: null },
     { done: stats.aiMonth > 0 || stats.chats > 0, label: "Ask Darshak a question about it", href: reports[0] ? `/app/reports/${reports[0].id}` : null },
-    { done: ai !== null, label: "Set up AI (add a Groq key)", href: "/app/settings#ai" },
-    { done: stats.members + stats.invites > 1, label: "Invite a teammate", href: "/app/team" },
+    ...(canManage
+      ? [
+          { done: ai !== null, label: "Set up AI (add a Groq key)", href: "/app/settings#ai" },
+          { done: stats.members + stats.invites > 1, label: "Invite a teammate", href: "/app/team" },
+        ]
+      : []),
   ];
   const showSetup = steps.some((s) => !s.done);
 
@@ -157,11 +161,11 @@ async function Home() {
                 );
               })}
             </ol>
-            <PlanUsage plan={plan} stats={stats} />
+            <PlanUsage plan={plan} stats={stats} owner={workspace.role === "owner"} />
           </section>
         ) : (
           <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card">
-            <PlanUsage plan={plan} stats={stats} />
+            <PlanUsage plan={plan} stats={stats} owner={workspace.role === "owner"} />
           </section>
         )}
       </div>
@@ -226,13 +230,21 @@ async function Home() {
   );
 }
 
-function PlanUsage({ plan, stats }: { plan: ReturnType<typeof planOf>; stats: Awaited<ReturnType<typeof getWorkspaceStats>> }) {
+function PlanUsage({
+  plan,
+  stats,
+  owner,
+}: {
+  plan: ReturnType<typeof planOf>;
+  stats: Awaited<ReturnType<typeof getWorkspaceStats>>;
+  owner: boolean;
+}) {
   return (
     <div className="flex flex-col gap-2.5 border-t border-border pt-3 first:border-0 first:pt-0">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-foreground">{plan.name} plan usage</h2>
         <Link href="/app/billing" className="text-xs font-medium text-primary hover:underline">
-          {plan.id === "business" ? "View plan" : "Upgrade"}
+          {plan.id !== "business" && owner ? "Upgrade" : "View plan"}
         </Link>
       </div>
       <Meter label="Reports" used={stats.reports} limit={plan.limits.reports} />

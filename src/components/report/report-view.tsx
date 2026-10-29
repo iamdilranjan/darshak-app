@@ -34,12 +34,15 @@ export function ReportView({
   report,
   reports,
   aiReady,
+  permissions,
   suggestions,
   dataSection,
 }: {
   report: Report;
   reports: { id: string; name: string }[];
   aiReady: boolean;
+  // canManage: owner/admin. canDelete: owner/admin or whoever added the report.
+  permissions: { canManage: boolean; canDelete: boolean };
   suggestions: string[];
   dataSection: React.ReactNode;
 }) {
@@ -166,6 +169,7 @@ export function ReportView({
       suggestions={suggestions}
       filters={engineFilters}
       aiReady={aiReady}
+      canSetUpAi={permissions.canManage}
       onPin={addWidget}
       onClose={onClose}
       ask={ask}
@@ -244,7 +248,7 @@ export function ReportView({
                 {editing ? <CheckIcon /> : <PencilIcon />}
                 {editing ? "Done" : "Customize"}
               </Button>
-              <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />
+              {permissions.canDelete && <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />}
             </div>
           </div>
 

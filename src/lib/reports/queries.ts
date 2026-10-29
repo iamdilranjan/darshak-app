@@ -21,6 +21,7 @@ export type Report = {
     metrics: (Metric & { id: string })[];
     source: DataSource;
     syncedAt: string | null;
+    createdBy: string | null;
   };
   dashboard: Dashboard | null;
   chats: { id: string; title: string }[];
@@ -71,6 +72,7 @@ export const getReport = cache(async (id: string): Promise<Report | null> => {
       metrics: d.dataset_metrics.map((m) => ({ id: m.id, name: m.name, formula: m.formula, format: m.format as Metric["format"] })),
       source: (d.source as unknown as DataSource) ?? { kind: "upload" },
       syncedAt: d.synced_at,
+      createdBy: d.created_by,
     },
     dashboard: dash
       ? {
