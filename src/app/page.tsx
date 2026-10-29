@@ -22,6 +22,9 @@ import { IconTile, type IconTone } from "@/components/icon-tile";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
+import { Reveal } from "@/components/motion/reveal";
+import { TypeOnce } from "@/components/motion/type-once";
+import { Typewriter } from "@/components/motion/typewriter";
 import {
   Accordion,
   AccordionContent,
@@ -152,17 +155,30 @@ export default function Home() {
         <section className="border-b border-border bg-card">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:py-24">
             <div className="flex flex-col items-start">
-              <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
+              <span className="animate-fade-up rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">
                 Early access · Free to use
               </span>
-              <h1 className="mt-5 text-4xl leading-[1.1] font-bold tracking-tight text-foreground sm:text-5xl">
-                Your business data, <span className="text-primary">explained in seconds</span>
+              <h1
+                style={{ animationDelay: "100ms" }}
+                className="mt-5 animate-fade-up text-4xl leading-[1.1] font-bold tracking-tight text-foreground sm:text-5xl"
+              >
+                Your business data,{" "}
+                <Typewriter
+                  className="block min-h-[2.2em] text-primary sm:min-h-[1.1em]"
+                  phrases={["explained in seconds", "turned into charts", "ready for questions", "made simple"]}
+                />
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground">
+              <p
+                style={{ animationDelay: "200ms" }}
+                className="mt-5 max-w-lg animate-fade-up text-base leading-relaxed text-muted-foreground"
+              >
                 Upload a spreadsheet and Darshak finds the trends, builds the charts and answers your questions in
                 plain English. No SQL, no code, no waiting on a data team.
               </p>
-              <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <div
+                style={{ animationDelay: "300ms" }}
+                className="mt-8 flex w-full animate-fade-up flex-col gap-3 sm:w-auto sm:flex-row"
+              >
                 <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5 text-sm")}>
                   Start for free
                   <ArrowRightIcon />
@@ -174,7 +190,10 @@ export default function Home() {
                   See how it works
                 </Link>
               </div>
-              <ul className="mt-8 flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:gap-5">
+              <ul
+                style={{ animationDelay: "400ms" }}
+                className="mt-8 flex animate-fade-up flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:gap-5"
+              >
                 {["No credit card", "CSV, Excel & JSON", "Your data stays private"].map((item) => (
                   <li key={item} className="flex items-center gap-1.5">
                     <CheckIcon className="size-4 text-[#179F14]" />
@@ -184,7 +203,9 @@ export default function Home() {
               </ul>
             </div>
 
-            <ProductPreview />
+            <div style={{ animationDelay: "250ms" }} className="animate-fade-up">
+              <ProductPreview />
+            </div>
           </div>
         </section>
 
@@ -198,14 +219,14 @@ export default function Home() {
             />
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {steps.map((step, i) => (
-                <div key={step.title} className="rounded-md border border-border bg-card p-6 shadow-card">
+                <Reveal key={step.title} delay={i * 120} className="rounded-md border border-border bg-card p-6 shadow-card">
                   <div className="flex items-center justify-between">
                     <IconTile icon={step.icon} tone={step.tone} />
                     <span className="text-xs font-medium text-muted-foreground">Step {i + 1}</span>
                   </div>
                   <h3 className="mt-5 text-base font-semibold text-foreground">{step.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -220,17 +241,18 @@ export default function Home() {
               description="Powerful analysis under the hood and a simple experience on top, customizable to how your team works."
             />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map((feature) => (
-                <div
+              {features.map((feature, i) => (
+                <Reveal
                   key={feature.title}
-                  className="flex gap-4 rounded-md border border-border bg-card p-5 transition-shadow hover:shadow-card-lg"
+                  delay={(i % 3) * 120}
+                  className="flex gap-4 rounded-md border border-border bg-card p-5 hover:shadow-card-lg"
                 >
                   <IconTile icon={feature.icon} tone={feature.tone} />
                   <div>
                     <h3 className="text-base font-semibold text-foreground">{feature.title}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -262,14 +284,20 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card-lg">
+            <Reveal className="flex flex-col gap-4 rounded-md border border-border bg-card p-5 shadow-card-lg">
               <div className="ml-auto max-w-xs rounded-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
-                Compare Q1 vs Q2 revenue by category
+                <TypeOnce text="Compare Q1 vs Q2 revenue by category" delay={500} speed={35} />
               </div>
               <div className="flex flex-col gap-4 rounded-md bg-muted p-4">
-                <p className="text-sm leading-relaxed text-foreground">
-                  Q2 revenue was up <span className="font-semibold">14%</span> overall. Electronics led the growth,
-                  while Home &amp; Kitchen dipped slightly.
+                <p className="min-h-[2lh] text-sm leading-relaxed text-foreground">
+                  <TypeOnce
+                    text="Q2 revenue was up 14% overall. Electronics led the growth, while Home & Kitchen dipped slightly."
+                    delay={2000}
+                    speed={18}
+                  >
+                    Q2 revenue was up <span className="font-semibold">14%</span> overall. Electronics led the growth,
+                    while Home &amp; Kitchen dipped slightly.
+                  </TypeOnce>
                 </p>
                 <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-4">
                   {[
@@ -280,8 +308,14 @@ export default function Home() {
                     <div key={row.c} className="grid grid-cols-[110px_1fr] items-center gap-3 text-xs">
                       <span className="text-muted-foreground">{row.c}</span>
                       <div className="flex flex-col gap-1">
-                        <div className="h-2 rounded-sm bg-[#FFA201]" style={{ width: `${row.q1}%` }} />
-                        <div className="h-2 rounded-sm bg-primary" style={{ width: `${row.q2}%` }} />
+                        <div
+                          className="h-2 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-sm bg-[#FFA201]"
+                          style={{ width: `${row.q1}%`, animationDelay: "4s" }}
+                        />
+                        <div
+                          className="h-2 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-sm bg-primary"
+                          style={{ width: `${row.q2}%`, animationDelay: "4.2s" }}
+                        />
                       </div>
                     </div>
                   ))}
@@ -298,7 +332,7 @@ export default function Home() {
                   </span>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -311,12 +345,12 @@ export default function Home() {
               description="Built on a secure foundation from day one, so you can bring real business data with confidence."
             />
             <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {security.map((item) => (
-                <div key={item.title} className="rounded-md border border-border bg-background p-5">
+              {security.map((item, i) => (
+                <Reveal key={item.title} delay={i * 100} className="rounded-md border border-border bg-background p-5">
                   <IconTile icon={item.icon} tone={item.tone} />
                   <h3 className="mt-4 text-base font-semibold text-foreground">{item.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -346,7 +380,7 @@ export default function Home() {
 
         {/* CTA */}
         <section className="px-4 pb-20 sm:px-6">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 rounded-lg bg-[#0A0C0C] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
+          <Reveal className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 rounded-lg bg-[#0A0C0C] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
             <div>
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Start understanding your data today</h2>
               <p className="mt-2 text-sm text-white/70">Create your free workspace in seconds. No credit card, no setup.</p>
@@ -355,7 +389,7 @@ export default function Home() {
               Get started free
               <ArrowRightIcon />
             </Link>
-          </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />
@@ -375,10 +409,12 @@ function SectionHeading({
   align?: "center" | "left";
 }) {
   return (
-    <div className={cn("flex max-w-2xl flex-col gap-3", align === "center" && "mx-auto items-center text-center")}>
-      <p className="text-sm font-semibold text-primary">{eyebrow}</p>
+    <Reveal className={cn("flex max-w-2xl flex-col gap-3", align === "center" && "mx-auto items-center text-center")}>
+      <p className="text-sm font-semibold text-primary">
+        <TypeOnce text={eyebrow} speed={45} />
+      </p>
       <h2 className="text-3xl font-bold tracking-tight text-balance text-foreground">{title}</h2>
       <p className="text-base text-pretty text-muted-foreground">{description}</p>
-    </div>
+    </Reveal>
   );
 }

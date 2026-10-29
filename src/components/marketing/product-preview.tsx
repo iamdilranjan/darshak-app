@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 
 import { IconTile, type IconTone } from "@/components/icon-tile";
+import { TypeOnce } from "@/components/motion/type-once";
+import { cn } from "@/lib/utils";
 
 // Illustrative sample data for the hero mockup — not real customer numbers.
 const kpis: { label: string; value: string; change: string; icon: typeof IndianRupeeIcon; tone: IconTone }[] = [
@@ -79,8 +81,11 @@ export function ProductPreview() {
                 <div key={d.m} className="flex h-full flex-1 flex-col items-center gap-1.5">
                   <div className="flex w-full flex-1 items-end">
                     <div
-                      className={i === months.length - 1 ? "w-full rounded-t bg-primary" : "w-full rounded-t bg-[#FCE9E6]"}
-                      style={{ height: `${(d.v / max) * 100}%` }}
+                      className={cn(
+                        "w-full origin-bottom animate-grow-up rounded-t",
+                        i === months.length - 1 ? "bg-primary" : "bg-[#FCE9E6]",
+                      )}
+                      style={{ height: `${(d.v / max) * 100}%`, animationDelay: `${300 + i * 80}ms` }}
                     />
                   </div>
                   <span className="text-[10px] text-muted-foreground">{d.m}</span>
@@ -96,7 +101,10 @@ export function ProductPreview() {
                 <div key={r.name} className="flex items-center gap-3 text-xs">
                   <span className="w-10 text-muted-foreground">{r.name}</span>
                   <div className="h-1.5 flex-1 rounded-full bg-muted">
-                    <div className="h-1.5 rounded-full bg-[#FFA201]" style={{ width: `${r.share * 2.4}%` }} />
+                    <div
+                      className="h-1.5 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-[#FFA201]"
+                      style={{ width: `${r.share * 2.4}%`, animationDelay: `${600 + regions.indexOf(r) * 120}ms` }}
+                    />
                   </div>
                   <span className="w-8 text-right font-medium tabular-nums">{r.share}%</span>
                 </div>
@@ -112,14 +120,16 @@ export function ProductPreview() {
             Ask Darshak
           </div>
           <div className="ml-6 rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground">
-            Which region grew fastest this quarter?
+            <TypeOnce text="Which region grew fastest this quarter?" delay={700} speed={35} />
           </div>
           <div className="mr-4 flex flex-col gap-2 rounded-md bg-muted px-3 py-2.5 text-xs leading-relaxed text-foreground">
-            <p>
-              <span className="font-semibold">West</span> grew fastest at{" "}
-              <span className="font-semibold text-[#179F14]">+18.2%</span> QoQ, led by Electronics.
+            <p className="min-h-[2lh]">
+              <TypeOnce text="West grew fastest at +18.2% QoQ, led by Electronics." delay={2400} speed={22}>
+                <span className="font-semibold">West</span> grew fastest at{" "}
+                <span className="font-semibold text-[#179F14]">+18.2%</span> QoQ, led by Electronics.
+              </TypeOnce>
             </p>
-            <pre className="overflow-hidden rounded border border-border bg-card px-2 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
+            <pre style={{ animationDelay: "3.8s" }} className="animate-fade-up overflow-hidden rounded border border-border bg-card px-2 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
 {`SELECT region, growth
 FROM sales_by_quarter
 ORDER BY growth DESC`}

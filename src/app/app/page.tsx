@@ -10,6 +10,7 @@ import {
 import { Suspense } from "react";
 
 import { IconTile, type IconTone } from "@/components/icon-tile";
+import { TypeOnce } from "@/components/motion/type-once";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser, getWorkspaces } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export default function OverviewPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         {/* Empty state */}
-        <section className="flex flex-col rounded-md border border-border bg-card shadow-card">
+        <section style={{ animationDelay: "250ms" }} className="flex animate-fade-up flex-col rounded-md border border-border bg-card shadow-card">
           <div className="border-b border-border px-5 py-3.5">
             <h2 className="text-base font-semibold text-foreground">Datasets</h2>
           </div>
@@ -65,7 +66,7 @@ export default function OverviewPage() {
         </section>
 
         {/* Getting started */}
-        <section className="rounded-md border border-border bg-card shadow-card">
+        <section style={{ animationDelay: "350ms" }} className="animate-fade-up rounded-md border border-border bg-card shadow-card">
           <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
             <h2 className="text-base font-semibold text-foreground">Getting started</h2>
             <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
@@ -92,7 +93,11 @@ export default function OverviewPage() {
 async function Greeting() {
   const user = await getCurrentUser();
   const firstName = user.name.split(/\s+/)[0];
-  return <h1 className="text-xl font-bold tracking-tight text-foreground">Welcome back, {firstName}</h1>;
+  return (
+    <h1 className="text-xl font-bold tracking-tight text-foreground">
+      <TypeOnce text={`Welcome back, ${firstName}`} speed={40} />
+    </h1>
+  );
 }
 
 async function Stats() {
@@ -116,8 +121,12 @@ async function Stats() {
 
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <div key={stat.label} className="flex items-center gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+      {stats.map((stat, i) => (
+        <div
+          key={stat.label}
+          style={{ animationDelay: `${i * 80}ms` }}
+          className="flex animate-fade-up items-center gap-3 rounded-md border border-border bg-card p-4 shadow-card"
+        >
           <IconTile icon={stat.icon} tone={stat.tone} className="size-11" />
           <div>
             <p className="text-sm text-muted-foreground">{stat.label}</p>

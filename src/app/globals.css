@@ -139,3 +139,34 @@
   --shadow-card: 0px 4px 4px 0px rgba(219, 219, 219, 0.25);
   --shadow-card-lg: 0px 4.4px 12px -1px rgba(222, 222, 222, 0.36);
 }
+
+@theme {
+  --animate-caret: caret 1s steps(1) infinite;
+  --animate-grow-up: grow-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 0.7s ease-out both;
+
+  @keyframes caret {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes grow-up {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  @keyframes grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-grow-up,
+  .animate-fade-up,
+  [class*="animate-[grow-x"] {
+    animation: none;
+  }
+}

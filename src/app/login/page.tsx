@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 
 import { Logo } from "@/components/brand/logo";
+import { TypeOnce } from "@/components/motion/type-once";
 import { safeNextPath } from "@/lib/safe-next-path";
 
 export const metadata = { title: "Log in — Darshak" };
@@ -39,12 +40,16 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80">
             AI Business Analyst
           </span>
-          <h2 className="mt-5 text-3xl font-bold tracking-tight text-balance">
-            Turn your spreadsheets into answers.
+          <h2 className="mt-5 min-h-[2lh] text-3xl font-bold tracking-tight text-balance">
+            <TypeOnce text="Turn your spreadsheets into answers." delay={400} speed={45} />
           </h2>
           <ul className="mt-8 flex flex-col gap-4 text-sm">
-            {highlights.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-white/80">
+            {highlights.map((item, i) => (
+              <li
+                key={item}
+                style={{ animationDelay: `${2200 + i * 150}ms` }}
+                className="flex animate-fade-up items-start gap-3 text-white/80"
+              >
                 <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-[#FFA201]" />
                 {item}
               </li>
