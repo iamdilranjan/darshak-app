@@ -289,6 +289,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"widget_comments": {
+                  Row: {
+                    "body": string,"created_at": string,"dataset_id": string,"id": string,"org_id": string,"user_id": string,"widget_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"dataset_id": string,"id"?: string,"org_id": string,"user_id"?: string,"widget_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"dataset_id"?: string,"id"?: string,"org_id"?: string,"user_id"?: string,"widget_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "widget_comments_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "widget_comments_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "widget_comments_widget_id_fkey"
+      columns: ["widget_id"]
+isOneToOne: false
+      referencedRelation: "widgets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"widgets": {
                   Row: {
                     "config": NonNullable<Json>,"created_at": string,"dashboard_id": string,"dataset_id": string | null,"id": string,"org_id": string

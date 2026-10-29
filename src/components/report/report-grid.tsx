@@ -3,7 +3,7 @@
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 
-import { DownloadIcon, FileSpreadsheetIcon, FileTextIcon, GripVerticalIcon, Settings2Icon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { DownloadIcon, MessageSquareIcon, FileSpreadsheetIcon, FileTextIcon, GripVerticalIcon, Settings2Icon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useMemo } from "react";
 import ReactGridLayout, { useContainerWidth, type Layout } from "react-grid-layout";
 
@@ -28,6 +28,8 @@ export function ReportGrid({
   dataset,
   filters,
   compare,
+  commentCount,
+  onComments,
   editing,
   onLayoutChange,
   onEdit,
@@ -39,6 +41,8 @@ export function ReportGrid({
   dataset: DatasetOption;
   filters: Filter[];
   compare?: ReportCompare;
+  commentCount?: (widgetId: string) => number;
+  onComments?: (widget: Widget) => void;
   editing: boolean;
   onLayoutChange: (layout: LayoutItem[]) => void;
   onEdit: (widget: Widget) => void;
@@ -54,6 +58,8 @@ export function ReportGrid({
       dataset={dataset}
       filters={filters}
       compare={compare}
+      comments={commentCount?.(widget.id) ?? 0}
+      onComments={onComments ? () => onComments(widget) : undefined}
       editing={editing}
       onEdit={() => onEdit(widget)}
       onDelete={() => onDelete(widget.id)}
@@ -101,6 +107,8 @@ function WidgetCard({
   dataset,
   filters,
   compare,
+  comments,
+  onComments,
   editing,
   onEdit,
   onDelete,
@@ -110,6 +118,8 @@ function WidgetCard({
   dataset: DatasetOption;
   filters: Filter[];
   compare?: ReportCompare;
+  comments: number;
+  onComments?: () => void;
   editing: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -144,6 +154,21 @@ function WidgetCard({
           >
             <SparklesIcon className="size-3.5" />
             <span className="hidden lg:inline">Explain</span>
+          </button>
+        )}
+        {!editing && onComments && (
+          <button
+            type="button"
+            onClick={onComments}
+            aria-label={`Comments on ${widget.config.title}${comments ? ` (${comments})` : ""}`}
+            title="Comments"
+            className={cn(
+              "flex items-center gap-0.5 rounded p-1 text-xs transition hover:bg-accent hover:text-accent-foreground print:hidden",
+              comments ? "font-medium text-primary" : "text-muted-foreground opacity-70 hover:opacity-100",
+            )}
+          >
+            <MessageSquareIcon className="size-3.5" />
+            {comments > 0 && comments}
           </button>
         )}
         {!editing && result && <DownloadMenu config={widget.config} result={result} />}

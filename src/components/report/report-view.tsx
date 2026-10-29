@@ -15,6 +15,7 @@ import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button
 import { AddDataDialog } from "@/components/report/add-data-dialog";
 import { EMPTY_FILTERS, FilterBar, toEngineFilters, type ReportFilters } from "@/components/report/filter-bar";
 import { ExportMenu } from "@/components/report/export-menu";
+import { CommentsDialog, useComments, type Teammate } from "@/components/report/comments";
 import { SavedViews } from "@/components/report/saved-views";
 import { ReportGrid } from "@/components/report/report-grid";
 import { ShareDialog } from "@/components/report/share-dialog";
@@ -37,6 +38,7 @@ export function ReportView({
   reports,
   aiReady,
   permissions,
+  team,
   suggestions,
   dataSection,
 }: {
@@ -45,6 +47,7 @@ export function ReportView({
   aiReady: boolean;
   // canManage: owner/admin. canEdit: everyone but viewers. canDelete: owner/admin or whoever added it.
   permissions: { canManage: boolean; canEdit: boolean; canDelete: boolean; userId: string };
+  team: Teammate[];
   suggestions: string[];
   dataSection: React.ReactNode;
 }) {
@@ -61,6 +64,8 @@ export function ReportView({
   const [editor, setEditor] = useState<{ open: boolean; widget: Widget | null }>({ open: false, widget: null });
   const [filters, setFilters] = useState<ReportFilters>(EMPTY_FILTERS);
   const [chatOpen, setChatOpen] = useState(false);
+  const comments = useComments(dataset.id, dataset.orgId);
+  const [commentsFor, setCommentsFor] = useState<Widget | null>(null);
   const [ask, setAsk] = useState<{ id: number; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -317,6 +322,8 @@ export function ReportView({
               dataset={dataset}
               filters={engineFilters}
               compare={compare}
+              commentCount={comments.countFor}
+              onComments={setCommentsFor}
               editing={editing}
               onLayoutChange={onLayoutChange}
               onEdit={(widget) => setEditor({ open: true, widget })}
@@ -329,6 +336,19 @@ export function ReportView({
         </div>
       </div>
 
+      {commentsFor && (
+        <CommentsDialog
+          open
+          onOpenChange={(o) => !o && setCommentsFor(null)}
+          title={commentsFor.config.title}
+          comments={comments.comments.filter((c) => c.widgetId === commentsFor.id)}
+          team={team}
+          userId={permissions.userId}
+          canManage={permissions.canManage}
+          onAdd={(body) => comments.add(commentsFor.id, body)}
+          onRemove={comments.remove}
+        />
+      )}
       {!chatOpen && (
         <Button
           className="fixed right-5 bottom-5 z-40 h-11 rounded-full px-5 shadow-card-lg print:hidden"

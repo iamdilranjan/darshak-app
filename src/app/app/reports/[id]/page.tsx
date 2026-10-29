@@ -8,6 +8,7 @@ import { getCurrentUser, getWorkspaces } from "@/lib/auth";
 import { suggestQuestions } from "@/lib/ai/prompt";
 import { getReport, listReports } from "@/lib/reports/queries";
 import { createClient } from "@/lib/supabase/server";
+import { getTeam } from "@/lib/workspace";
 
 export default function ReportPage({ params }: PageProps<"/app/reports/[id]">) {
   return (
@@ -33,6 +34,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
     getCurrentUser(),
     getWorkspaces(),
   ]);
+  const team = await getTeam(report.dataset.orgId);
   // What this person may do here (the database enforces the same rules).
   const role = workspaces.find((w) => w.id === report.dataset.orgId)?.role ?? "member";
   const canManage = role === "owner" || role === "admin";
@@ -47,6 +49,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
       aiReady={ai !== null}
       permissions={{ canManage, canEdit, canDelete, userId: user.id }}
+      team={team.map((m) => ({ id: m.userId, name: m.name }))}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
       dataSection={<DataDetails dataset={report.dataset} />}
     />
