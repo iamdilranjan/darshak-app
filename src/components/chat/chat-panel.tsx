@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUpIcon, Loader2Icon, PlusIcon, SparklesIcon, SquareIcon, XIcon } from "lucide-react";
+import { ArrowUpIcon, CheckIcon, Loader2Icon, PinIcon, PlusIcon, SparklesIcon, SquareIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { LogoMark } from "@/components/brand/logo";
 import { VisualCard } from "@/components/chat/visual-card";
+import { VoiceInput } from "@/components/chat/voice-input";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { ChatEvent, Visual } from "@/lib/ai/events";
@@ -237,6 +238,9 @@ export function ChatPanel({
                     {m.visuals.map((v, i) => (
                       <VisualCard key={i} visual={v} onPin={onPin} />
                     ))}
+                    {onPin && !m.status && m.visuals.filter((v) => v.pinnable !== false).length >= 2 && (
+                      <PinAll visuals={m.visuals.filter((v) => v.pinnable !== false)} onPin={onPin} />
+                    )}
                     {m.status && (
                       <p className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Loader2Icon className="size-3.5 animate-spin text-primary" />
@@ -283,6 +287,7 @@ export function ChatPanel({
             aria-label="Your question"
             className="max-h-32 min-h-8 flex-1 resize-none bg-transparent px-2 py-1 text-sm outline-none [field-sizing:content] placeholder:text-muted-foreground disabled:opacity-60"
           />
+          <VoiceInput disabled={!aiReady || streaming} onText={(text) => setInput(text)} />
           {streaming ? (
             <Button type="button" size="icon" variant="outline" className="size-8" aria-label="Stop" onClick={() => abortRef.current?.abort()}>
               <SquareIcon className="size-3 fill-current" />
@@ -294,6 +299,35 @@ export function ChatPanel({
           )}
         </form>
       </div>
+    </div>
+  );
+}
+
+// Pins every chart from one answer, in order — "build me a monthly review" in one click.
+function PinAll({ visuals, onPin }: { visuals: Visual[]; onPin: (config: WidgetConfig) => Promise<void> }) {
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        variant={state === "done" ? "outline" : "default"}
+        size="sm"
+        disabled={state !== "idle"}
+        onClick={async () => {
+          setState("busy");
+          try {
+            for (const v of visuals) await onPin(v.config);
+            setState("done");
+          } catch (e) {
+            setState("idle");
+            setError(e instanceof Error ? e.message : "Couldn't add the charts.");
+          }
+        }}
+      >
+        {state === "busy" ? <Loader2Icon className="animate-spin" /> : state === "done" ? <CheckIcon /> : <PinIcon />}
+        {state === "done" ? `Added ${visuals.length} to report` : `Add all ${visuals.length} to report`}
+      </Button>
+      {error && <span className="text-xs text-destructive">{error}</span>}
     </div>
   );
 }

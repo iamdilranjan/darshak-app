@@ -88,7 +88,7 @@ export function VisualCard({ visual, onPin }: { visual: Visual; onPin?: (config:
           <CodeIcon className="size-4" />
         </Button>
 
-        {onPin &&
+        {onPin && visual.pinnable !== false &&
           (pin === "done" ? (
             <span className="flex items-center gap-1 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]">
               <CheckIcon className="size-3.5" />

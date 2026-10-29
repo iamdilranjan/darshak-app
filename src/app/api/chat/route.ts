@@ -2,11 +2,12 @@ import type { ChatEvent, Visual } from "@/lib/ai/events";
 import { streamChat, type ChatMessage } from "@/lib/ai/groq";
 import { getAiConfig } from "@/lib/ai/key";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
-import { QUERY_TOOL, toWidgetConfig, ToolArgumentError } from "@/lib/ai/tools";
+import { EXPLAIN_TOOL, QUERY_TOOL, toExplainArgs, toWidgetConfig, ToolArgumentError } from "@/lib/ai/tools";
+import { driverSteps, findDrivers } from "@/lib/query/drivers";
 import type { Analysis } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { loadServerTable } from "@/lib/datasets/server-table";
-import { fieldsOf, runQuery, type Filter, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
+import { defaultConfig, fieldsOf, runQuery, type Filter, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
 import { planOf } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
@@ -130,7 +131,7 @@ The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.fiel
 
         for (let step = 0; step < MAX_STEPS; step++) {
           let done: { content: string; toolCalls: { id: string; function: { name: string; arguments: string } }[] } | null = null;
-          for await (const event of streamChat({ apiKey: ai.apiKey, model: ai.model, messages, tools: [QUERY_TOOL], signal: request.signal })) {
+          for await (const event of streamChat({ apiKey: ai.apiKey, model: ai.model, messages, tools: [QUERY_TOOL, EXPLAIN_TOOL], signal: request.signal })) {
             if (event.type === "text") {
               answer += event.delta;
               send({ type: "text", delta: event.delta });
@@ -142,7 +143,8 @@ The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.fiel
 
           messages.push({ role: "assistant", content: done.content || null, tool_calls: done.toolCalls.map((c) => ({ ...c, type: "function" as const })) });
           for (const call of done.toolCalls) {
-            messages.push({ role: "tool", tool_call_id: call.id, content: runTool(call.function.arguments) });
+            const content = call.function.name === "explain_change" ? explainTool(call.function.arguments) : runTool(call.function.arguments);
+            messages.push({ role: "tool", tool_call_id: call.id, content });
           }
           if (answer && !answer.endsWith("\n")) {
             answer += "\n\n";
@@ -163,6 +165,52 @@ The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.fiel
           } catch (e) {
             const msg = e instanceof ToolArgumentError || e instanceof SyntaxError ? e.message : "Query failed.";
             return JSON.stringify({ error: msg });
+          }
+        }
+
+        function explainTool(rawArgs: string) {
+          try {
+            const args = toExplainArgs(JSON.parse(rawArgs || "{}"), fields);
+            const dateField = analysis?.dateColumn;
+            if (!dateField) return JSON.stringify({ error: "This dataset has no date column, so changes over time can't be explained." });
+            send({ type: "status", text: "Finding what drove the change…" });
+            const report = findDrivers(table, metrics, { ...args, dateField, filters: reportFilters });
+            const top = report.dims[0];
+            if (top) {
+              const name = args.measure.field ?? "Rows";
+              const config = {
+                ...defaultConfig({
+                  type: "waterfall",
+                  title: `${name}: ${report.previous.label} → ${report.current.label}, by ${top.field}`,
+                  measure: args.measure,
+                  groupBy: { field: top.field },
+                  format: (/price|amount|revenue|sales|cost|profit|₹/i.test(name) ? "currency" : "number") as WidgetConfig["format"],
+                }),
+                limit: 0,
+              };
+              const visual: Visual = {
+                datasetId: dataset!.id,
+                config,
+                result: { kind: "series", points: driverSteps(report, top), rows: table.rows.length },
+                pinnable: false,
+              };
+              visuals.push(visual);
+              send({ type: "visual", visual });
+            }
+            return JSON.stringify({
+              measure: report.measure,
+              previous: report.previous,
+              current: report.current,
+              change: report.change,
+              change_pct: report.changePct,
+              biggest_movers_by_column: report.dims.map((d) => ({
+                column: d.field,
+                top_3_share_of_movement: Math.round(d.explained * 100) / 100,
+                groups: d.items.map((i) => ({ group: i.label, before: i.previous, now: i.current, change: i.delta })),
+              })),
+            });
+          } catch (e) {
+            return JSON.stringify({ error: e instanceof Error ? e.message : "Couldn't explain the change." });
           }
         }
 

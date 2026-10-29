@@ -175,3 +175,49 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
     format,
   });
 }
+
+// Second tool: explain why a number changed between two months.
+export const EXPLAIN_TOOL = {
+  type: "function",
+  function: {
+    name: "explain_change",
+    description:
+      "Explain WHY a total changed between two months: finds which categories (region, product, channel…) moved it most. " +
+      "Use for questions like 'why did revenue drop?', 'what drove the growth?', 'kyun gira?'. Shows the user a waterfall.",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      required: ["measure_field", "aggregation"],
+      properties: {
+        measure_field: { type: ["string", "null"], description: "Number column or metric to explain, or null to explain the row count." },
+        aggregation: { type: "string", enum: ["sum", "count"], description: "sum for amounts, count for number of rows/orders." },
+        current_month: { type: "string", description: "YYYY-MM. Omit for the latest month in the data." },
+        previous_month: { type: "string", description: "YYYY-MM to compare with. Omit for the month before current_month." },
+      },
+    },
+  },
+} as const;
+
+export type ExplainArgs = { measure: { field: string | null; agg: "sum" | "count" }; current?: string; previous?: string };
+
+export function toExplainArgs(raw: unknown, fields: FieldInfo[]): ExplainArgs {
+  if (!raw || typeof raw !== "object") throw new ToolArgumentError("Arguments must be a JSON object.");
+  const a = raw as Record<string, unknown>;
+  const agg = a.aggregation === "count" ? "count" : a.aggregation === "sum" ? "sum" : null;
+  if (!agg) throw new ToolArgumentError("aggregation must be sum or count.");
+  let field: string | null = null;
+  if (a.measure_field !== null && a.measure_field !== undefined) {
+    const name = String(a.measure_field);
+    const f = fields.find((x) => x.name === name) ?? fields.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!f) throw new ToolArgumentError(`Unknown column "${name}". Use one of: ${fields.map((x) => x.name).join(", ")}`);
+    field = f.name;
+  }
+  if (agg === "sum" && !field) throw new ToolArgumentError("sum needs a measure_field.");
+  const month = (v: unknown, what: string) => {
+    if (v === undefined || v === null || v === "") return undefined;
+    const s = String(v).trim();
+    if (!/^\d{4}-\d{2}$/.test(s)) throw new ToolArgumentError(`${what} must look like 2026-03.`);
+    return s;
+  };
+  return { measure: { field, agg }, current: month(a.current_month, "current_month"), previous: month(a.previous_month, "previous_month") };
+}
