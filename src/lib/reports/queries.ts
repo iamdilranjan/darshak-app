@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import type { DataSource } from "@/lib/connectors/rules";
 import type { Dashboard, DatasetOption, LayoutItem } from "@/lib/dashboards/types";
 import { ANALYSIS_VERSION, type Analysis } from "@/lib/datasets/analyze";
 import type { Cell, ColumnInfo } from "@/lib/datasets/parse";
@@ -18,6 +19,8 @@ export type Report = {
     preview: Cell[][];
     analysis: Analysis | null;
     metrics: (Metric & { id: string })[];
+    source: DataSource;
+    syncedAt: string | null;
   };
   dashboard: Dashboard | null;
   chats: { id: string; title: string }[];
@@ -64,6 +67,8 @@ export const getReport = cache(async (id: string): Promise<Report | null> => {
       preview: d.preview as unknown as Cell[][],
       analysis: analysis?.version === ANALYSIS_VERSION ? analysis : null,
       metrics: d.dataset_metrics.map((m) => ({ id: m.id, name: m.name, formula: m.formula, format: m.format as Metric["format"] })),
+      source: (d.source as unknown as DataSource) ?? { kind: "upload" },
+      syncedAt: d.synced_at,
     },
     dashboard: dash
       ? {

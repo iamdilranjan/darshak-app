@@ -1,0 +1,71 @@
+// Pure checks for data connectors: which sheet a link points to, which hosts we
+// may connect to, and which SQL we're willing to run. Kept free of I/O so they
+// can be unit-tested.
+
+export type DataSource =
+  | { kind: "upload" }
+  | { kind: "gsheet"; url: string }
+  | { kind: "database"; connectionId: string; query: string };
+
+// https://docs.google.com/spreadsheets/d/<id>/edit#gid=<gid>  →  CSV export URL
+export function sheetExportUrl(link: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(link.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== "docs.google.com") return null;
+  const id = /^\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/.exec(url.pathname)?.[1];
+  if (!id) return null;
+  const gid = /(?:^|[#&?])gid=(\d+)/.exec(url.hash + "&" + url.search)?.[1] ?? "0";
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+}
+
+// Blocks loopback, private, link-local and other non-public addresses so a
+// connection can't be pointed at our own network (SSRF).
+export function isPrivateAddress(ip: string): boolean {
+  const v4 = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(ip.replace(/^::ffff:/i, ""));
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+  const v6 = ip.toLowerCase();
+  return v6 === "::" || v6 === "::1" || v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe80") || v6.startsWith("ff");
+}
+
+// Only a single read-only SELECT (optionally WITH ... SELECT). Comments are stripped first.
+export function checkSelectQuery(sql: string): { ok: true; sql: string } | { ok: false; reason: string } {
+  const stripped = sql
+    .replace(/--[^\n]*/g, " ")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .trim()
+    .replace(/;\s*$/, "");
+  if (!stripped) return { ok: false, reason: "Write a SELECT query." };
+  if (stripped.length > 10_000) return { ok: false, reason: "Query is too long." };
+  if (stripped.includes(";")) return { ok: false, reason: "Run one query at a time (no semicolons)." };
+  if (!/^(select|with)\b/i.test(stripped)) return { ok: false, reason: "Only SELECT queries are allowed." };
+  const forbidden = /\b(insert|update|delete|merge|upsert|drop|alter|create|truncate|grant|revoke|copy|call|execute|do|lock|vacuum|set|reset|into\s+outfile|load_file|pg_sleep|sleep|benchmark)\b/i.exec(stripped);
+  if (forbidden) return { ok: false, reason: `"${forbidden[1].toUpperCase()}" isn't allowed — Darshak only reads data.` };
+  return { ok: true, sql: stripped };
+}
+
+export function toCsv(columns: string[], rows: unknown[][]): string {
+  const cell = (v: unknown) => {
+    if (v === null || v === undefined) return "";
+    const s = v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [columns.map(cell).join(","), ...rows.map((r) => r.map(cell).join(","))].join("\n");
+}

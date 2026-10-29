@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ChatPanel } from "@/components/chat/chat-panel";
+import { SyncButton } from "@/components/connectors/sync-button";
 import { describeQuery } from "@/components/chat/visual-card";
 import { WidgetEditor, type WidgetDraft } from "@/components/dashboards/widget-editor";
 import { AnalyzeButton } from "@/components/datasets/analyze-button";
@@ -199,7 +200,8 @@ export function ReportView({
                   <h1 className="truncate text-lg font-bold tracking-tight text-foreground print:hidden">{dataset.name}</h1>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns · {formatBytes(dataset.fileSize)}
+                  {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns ·{" "}
+                  {dataset.source.kind === "gsheet" ? "Google Sheet" : dataset.source.kind === "database" ? "Database" : formatBytes(dataset.fileSize)}
                   {saving && <Loader2Icon className="ml-2 inline size-3 animate-spin" aria-label="Saving" />}
                 </p>
               </div>
@@ -219,6 +221,9 @@ export function ReportView({
                 <PrinterIcon />
                 Export PDF
               </Button>
+              {dataset.source.kind !== "upload" && (
+                <SyncButton datasetId={dataset.id} kind={dataset.source.kind} syncedAt={dataset.syncedAt} />
+              )}
               <AddDataDialog dataset={tableRef} orgId={dataset.orgId} rowCount={dataset.rowCount} />
               {editing && (
                 <Button variant="outline" onClick={() => setEditor({ open: true, widget: null })} disabled={!dashboard}>

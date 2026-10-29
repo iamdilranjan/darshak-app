@@ -2,6 +2,8 @@ import { ChevronRightIcon, FileSpreadsheetIcon, MessagesSquareIcon, TrendingUpIc
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DatabaseDialog } from "@/components/connectors/database-dialog";
+import { SheetDialog } from "@/components/connectors/sheet-dialog";
 import { UploadDialog } from "@/components/datasets/upload-dialog";
 import { IconTile } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
@@ -37,15 +39,22 @@ async function Home() {
             Upload a file and Darshak turns it into a report — summary, KPIs, charts and an AI analyst, all on one screen.
           </p>
         </div>
-        {reports.length > 0 && <UploadDialog orgId={workspace.id} />}
+        {reports.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <SheetDialog orgId={workspace.id} />
+            <DatabaseDialog orgId={workspace.id} />
+            <UploadDialog orgId={workspace.id} />
+          </div>
+        )}
       </div>
 
       {reports.length === 0 ? (
         <section className="flex flex-col items-center rounded-md border-2 border-dashed border-border bg-card px-6 py-16 text-center shadow-card">
           <IconTile icon={UploadCloudIcon} tone="primary" className="size-16 [&_svg]:size-8" />
-          <h2 className="mt-5 text-lg font-semibold text-foreground">Upload your first file</h2>
+          <h2 className="mt-5 text-lg font-semibold text-foreground">Add your first data</h2>
           <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
-            CSV, Excel or JSON, up to 25 MB. You&apos;ll get an instant report you can filter, customize and ask questions about.
+            Upload a CSV, Excel or JSON file, or connect a Google Sheet or database. You&apos;ll get an instant report you can
+            filter, customize and ask questions about.
           </p>
           <div className="mt-6">
             <UploadDialog
@@ -57,6 +66,10 @@ async function Home() {
                 </Button>
               }
             />
+          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <SheetDialog orgId={workspace.id} />
+            <DatabaseDialog orgId={workspace.id} />
           </div>
           <div className="mt-10 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
             {[

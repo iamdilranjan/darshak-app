@@ -57,6 +57,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"connections": {
+                  Row: {
+                    "ca_cert": string | null,"created_at": string,"created_by": string | null,"database": string,"engine": string,"host": string,"id": string,"name": string,"org_id": string,"password_encrypted": string,"port": number,"ssl_mode": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ca_cert"?: string | null,"created_at"?: string,"created_by"?: string | null,"database": string,"engine": string,"host": string,"id"?: string,"name": string,"org_id": string,"password_encrypted": string,"port": number,"ssl_mode"?: string,"username": string
+                  }
+                  Update: {
+                    "ca_cert"?: string | null,"created_at"?: string,"created_by"?: string | null,"database"?: string,"engine"?: string,"host"?: string,"id"?: string,"name"?: string,"org_id"?: string,"password_encrypted"?: string,"port"?: number,"ssl_mode"?: string,"username"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "connections_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dashboards": {
                   Row: {
                     "created_at": string,"created_by": string | null,"dataset_id": string | null,"id": string,"layout": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
@@ -111,14 +131,14 @@ isOneToOne: false
                   ]
                 },"datasets": {
                   Row: {
-                    "analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"status": Database["public"]['Enums']["dataset_status"]
+                    "analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"source": NonNullable<Json>,"status": Database["public"]['Enums']["dataset_status"],"synced_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
                   }
                   Update: {
-                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"status"?: Database["public"]['Enums']["dataset_status"]
+                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
                   }
                   Relationships: [
                     {

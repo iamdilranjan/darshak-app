@@ -122,3 +122,9 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [ ] Later: Radar, seasonal forecast, Alerts
 
 
+
+## Data connectors
+- [x] Google Sheets (link share) import + Sync
+- [x] PostgreSQL / MySQL: encrypted connections, read-only SELECT, preview, import, Sync, SSRF guard, SSL modes + CA cert
+- [ ] Production: set DATA_ENCRYPTION_KEY in hosting env (same value as local if connections exist)
+- [ ] Later: Google OAuth for private sheets, scheduled auto-sync
