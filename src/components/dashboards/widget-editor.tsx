@@ -474,6 +474,20 @@ function EditorForm({
             </div>
           )}
 
+          {(config.type === "line" || config.type === "area") && groupIsDate && (
+            <Field label="Forecast">
+              <NativeSelect value={String(config.forecast ?? 0)} onChange={(e) => set({ forecast: Number(e.target.value) || undefined })}>
+                <option value="0">Off</option>
+                {[1, 3, 6, 12].map((n) => (
+                  <option key={n} value={n}>
+                    Next {n} {config.groupBy?.grain ?? "month"}
+                    {n > 1 ? "s" : ""} (trend-based)
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          )}
+
           {split && (
             <div className="grid grid-cols-2 gap-3">
               <Field label={config.type === "heatmap" ? "Across (columns)" : "Split by"}>

@@ -3,6 +3,7 @@
 
 import { toDate, toNumber } from "@/lib/datasets/analyze";
 import type { Cell, ColumnInfo } from "@/lib/datasets/parse";
+import { forecastSeries, type ForecastPoint } from "@/lib/query/forecast";
 import { compileFormula } from "@/lib/query/formula";
 
 export type Aggregation = "sum" | "avg" | "count" | "distinct" | "min" | "max";
@@ -45,6 +46,8 @@ export type WidgetConfig = {
   groupBy: { field: string; grain?: DateGrain; bins?: number } | null;
   filters: Filter[];
   sort: "value-desc" | "value-asc" | "label";
+  // line / area over a date: how many periods to project ahead (0 or missing = off).
+  forecast?: number;
   limit: number;
   color: number; // 1-5, a slot in the validated chart palette
   format: ValueFormat;
@@ -67,7 +70,7 @@ export type QueryResult =
   | { kind: "matrix"; rowLabels: string[]; colLabels: string[]; cells: (number | null)[][]; rows: number }
   | { kind: "points"; points: { x: number; y: number; size?: number; label?: string }[]; rows: number; sampled: boolean }
   | { kind: "boxes"; boxes: BoxStats[]; rows: number }
-  | { kind: "series"; points: { label: string; value: number }[]; rows: number };
+  | { kind: "series"; points: { label: string; value: number }[]; rows: number; forecast?: ForecastPoint[] };
 
 export type Table = { columns: ColumnInfo[]; rows: Cell[][] };
 
@@ -264,6 +267,10 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   }
   if (!isDate && config.limit > 0) points = points.slice(0, config.limit);
 
+  if (isDate && config.forecast && (config.type === "line" || config.type === "area")) {
+    const projected = forecastSeries(points, config.forecast, grain ?? "month");
+    if (projected) return { kind: "series", points, rows: rows.length, forecast: projected };
+  }
   return { kind: "series", points, rows: rows.length };
 }
 

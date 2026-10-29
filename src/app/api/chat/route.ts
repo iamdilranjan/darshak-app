@@ -212,7 +212,17 @@ function summarize(config: WidgetConfig, result: QueryResult) {
   const base = { title: config.title, rows_matched: result.rows, format: config.format };
   switch (result.kind) {
     case "series":
-      return { ...base, groups: result.points.length, points: result.points.slice(0, 30).map((p) => [p.label, round(p.value)]) };
+      return {
+        ...base,
+        groups: result.points.length,
+        points: result.points.slice(0, 30).map((p) => [p.label, round(p.value)]),
+        ...(result.forecast
+          ? {
+              forecast_method: "straight-line trend fitted to the points above; 80% range; ignores seasonality",
+              forecast: result.forecast.map((p) => ({ period: p.label, value: round(p.value), low: round(p.low), high: round(p.high) })),
+            }
+          : {}),
+      };
     case "matrix":
       return {
         ...base,

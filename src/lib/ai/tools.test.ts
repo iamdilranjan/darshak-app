@@ -77,6 +77,13 @@ describe("toWidgetConfig", () => {
     expect(bad({ visual: "box", measure_field: "Region", aggregation: "count", group_by: "Order Date" })).toThrow(/number column/);
   });
 
+  it("adds forecasts only to line/area charts over a date", () => {
+    const base = { title: "t", measure_field: "Revenue", aggregation: "sum", forecast_periods: 3 };
+    expect(toWidgetConfig({ ...base, visual: "line", group_by: "Order Date" }, fields).forecast).toBe(3);
+    expect(toWidgetConfig({ ...base, visual: "bar", group_by: "Region" }, fields).forecast).toBeUndefined();
+    expect(toWidgetConfig({ ...base, visual: "line", group_by: "Order Date", forecast_periods: 99 }, fields).forecast).toBe(12);
+  });
+
   it("clamps limits and falls back to safe defaults", () => {
     const c = toWidgetConfig(
       { visual: "bar", title: "", measure_field: "Profit", aggregation: "avg", group_by: "Region", limit: 999, sort: "weird", format: "x" },

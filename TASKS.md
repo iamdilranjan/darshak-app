@@ -118,5 +118,7 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 ## Charts
 - [x] Bar, Column, Line, Area, KPI, Table, Donut, Treemap, Funnel, Pareto, Lollipop, Waterfall, Histogram
 - [x] Stacked, Grouped, Heatmap, Scatter, Bubble, Box plot
-- [ ] Later: Radar, Forecast line
+- [x] Forecast (line/area, summary insight, AI)
+- [ ] Later: Radar, seasonal forecast, Alerts
+
 

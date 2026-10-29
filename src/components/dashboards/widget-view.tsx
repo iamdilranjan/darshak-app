@@ -13,6 +13,7 @@ import {
   type TooltipContentProps,
 } from "recharts";
 
+import { ForecastChart } from "@/components/dashboards/chart-forecast";
 import { BoxChart, MatrixChart, PointsChart } from "@/components/dashboards/chart-multi";
 import { EXTRA_TYPES, ExtraChart } from "@/components/dashboards/chart-types";
 import { fmtNum } from "@/lib/datasets/analyze";
@@ -86,6 +87,19 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
         // The number format applies to the X measure; Y is a different column, shown plainly.
         fmtY={plain}
         color={color}
+      />
+    );
+  }
+
+  if ((config.type === "line" || config.type === "area") && result.forecast?.length && result.points.length) {
+    return (
+      <ForecastChart
+        points={result.points}
+        forecast={result.forecast}
+        area={config.type === "area"}
+        color={color}
+        fmt={fmt}
+        measure={measureLabel(config)}
       />
     );
   }

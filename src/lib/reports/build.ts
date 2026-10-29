@@ -52,7 +52,15 @@ export function buildReportWidgets(analysis: Analysis | null, columns: ColumnInf
   const charts: { config: WidgetConfig; w: number }[] = [];
   if (dateField) {
     charts.push({
-      config: defaultConfig({ type: "line", title: `${valueName} over time`, measure: value, groupBy: { field: dateField, grain: "month" }, format, color: 1 }),
+      config: defaultConfig({
+        type: "line",
+        title: `${valueName} over time`,
+        measure: value,
+        groupBy: { field: dateField, grain: "month" },
+        format,
+        color: 1,
+        forecast: 3,
+      }),
       w: 12,
     });
   }

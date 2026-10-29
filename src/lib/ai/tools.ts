@@ -50,6 +50,13 @@ export const QUERY_TOOL = {
         split_by: { type: ["string", "null"], description: "Second column for stacked, grouped and heatmap (category or date)." },
         y_field: { type: ["string", "null"], description: "Y number column for scatter, or the Y measure for bubble." },
         y_aggregation: { type: ["string", "null"], enum: [...AGGS, null], description: "How to aggregate y_field for bubble." },
+        forecast_periods: {
+          type: ["integer", "null"],
+          minimum: 0,
+          maximum: 12,
+          description:
+            "line/area over a date only: project this many periods ahead with a straight-line trend and an 80% range. Use when the user asks about the future.",
+        },
         filters: {
           type: "array",
           items: {
@@ -157,6 +164,10 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
     groupBy: group ? (type === "histogram" ? { field: group.name, bins: 10 } : { field: group.name, grain }) : null,
     series: split ? { field: split.name, grain: split.type === "date" ? "month" : undefined } : null,
     y: type === "scatter" || type === "bubble" ? { field: yField?.name ?? null, agg: yAgg } : null,
+    forecast:
+      (type === "line" || type === "area") && group?.type === "date" && Number.isInteger(a.forecast_periods)
+        ? Math.min(12, Math.max(0, a.forecast_periods as number)) || undefined
+        : undefined,
     filters,
     sort,
     limit,

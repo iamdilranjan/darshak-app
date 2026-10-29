@@ -22,7 +22,7 @@ export type ColumnStats = NumericStats | DateStats | CategoryStats;
 
 export type InsightTone = "positive" | "negative" | "neutral" | "warning";
 export type Insight = {
-  kind: "summary" | "trend" | "top" | "correlation" | "outlier" | "missing";
+  kind: "summary" | "trend" | "top" | "correlation" | "outlier" | "missing" | "forecast";
   title: string;
   detail: string;
   tone: InsightTone;

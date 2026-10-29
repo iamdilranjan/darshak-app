@@ -4,13 +4,32 @@ import { ChevronDownIcon, SparklesIcon } from "lucide-react";
 import { useState } from "react";
 
 import { InsightCard } from "@/components/datasets/insight-card";
-import type { Analysis } from "@/lib/datasets/analyze";
+import { fmtNum, type Analysis, type Insight } from "@/lib/datasets/analyze";
+import { bucketLabel } from "@/lib/query/engine";
+import { forecastSeries } from "@/lib/query/forecast";
+
+// "Revenue next month: about ₹8.1L (likely ₹7.2L–9.0L)", from the monthly trend chart.
+function forecastInsight(analysis: Analysis): Insight | null {
+  const trend = analysis.charts.find((c) => c.id === "trend" && c.kind === "line");
+  if (!trend || trend.data[0]?.label.length !== 7) return null;
+  const [next] = forecastSeries(trend.data, 1, "month") ?? [];
+  if (!next) return null;
+  const last = trend.data[trend.data.length - 1].value;
+  const up = next.value >= last;
+  return {
+    kind: "forecast",
+    title: `${trend.valueLabel} in ${bucketLabel(next.label)}: about ${fmtNum(next.value)}`,
+    detail: `Likely between ${fmtNum(next.low)} and ${fmtNum(next.high)}, ${up ? "up" : "down"} from ${fmtNum(last)} — a straight-line trend estimate that ignores seasonality.`,
+    tone: up ? "positive" : "negative",
+  };
+}
 
 // Plain-language summary of the file plus its key insights, computed at upload.
 export function SummaryCard({ analysis, filtered }: { analysis: Analysis; filtered: boolean }) {
   const [open, setOpen] = useState(false);
   const [summary, ...rest] = analysis.insights;
-  const headline = rest.filter((i) => i.kind !== "missing").slice(0, 3);
+  const forecast = forecastInsight(analysis);
+  const headline = [...(forecast ? [forecast] : []), ...rest.filter((i) => i.kind !== "missing")].slice(0, 3);
   const more = rest.filter((i) => !headline.includes(i));
 
   return (

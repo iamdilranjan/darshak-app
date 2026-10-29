@@ -1,5 +1,6 @@
 import {
   AlertTriangleIcon,
+  ChartSplineIcon,
   CrownIcon,
   InfoIcon,
   LinkIcon,
@@ -17,6 +18,8 @@ function look(insight: Insight): { icon: typeof InfoIcon; tone: IconTone; label:
       return insight.tone === "negative"
         ? { icon: TrendingDownIcon, tone: "primary", label: "Trend" }
         : { icon: TrendingUpIcon, tone: "success", label: "Trend" };
+    case "forecast":
+      return { icon: ChartSplineIcon, tone: "info", label: "Forecast" };
     case "top":
       return { icon: CrownIcon, tone: "secondary", label: "Top performer" };
     case "correlation":
