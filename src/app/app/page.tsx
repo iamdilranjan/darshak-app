@@ -22,7 +22,7 @@ import { IconTile, type IconTone } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { Button } from "@/components/ui/button";
 import { getAiConfig } from "@/lib/ai/key";
-import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
+import { canEdit, getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
 import { planOf } from "@/lib/plans";
 import { listReports } from "@/lib/reports/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +53,8 @@ async function Home() {
   ]);
   const plan = planOf(workspace.plan);
   const firstName = user.name.split(/\s+/)[0];
-  const canManage = workspace.role !== "member";
+  const canManage = isManager(workspace.role);
+  const editor = canEdit(workspace.role);
 
   const tiles: { label: string; value: string; note: string; icon: typeof UsersIcon; tone: IconTone; href?: string }[] = [
     { label: "Reports", value: compact(stats.reports), note: `${stats.charts} charts`, icon: FileSpreadsheetIcon, tone: "teal", href: "/app/reports" },
@@ -65,7 +66,7 @@ async function Home() {
   ];
 
   const steps = [
-    { done: stats.reports > 0, label: "Add your first data", href: null },
+    ...(editor ? [{ done: stats.reports > 0, label: "Add your first data", href: null }] : []),
     { done: stats.aiMonth > 0 || stats.chats > 0, label: "Ask Darshak a question about it", href: reports[0] ? `/app/reports/${reports[0].id}` : null },
     ...(canManage
       ? [
@@ -85,7 +86,7 @@ async function Home() {
             <TypeOnce text={`Welcome back, ${firstName}`} speed={40} />
           </h1>
         </div>
-        <AddDataButton orgId={workspace.id} />
+        {editor && <AddDataButton orgId={workspace.id} />}
       </div>
 
       {/* Workspace at a glance */}
@@ -201,17 +202,19 @@ async function Home() {
             Upload a CSV, Excel or JSON file, or connect a Google Sheet or database. You&apos;ll get an instant report you can filter,
             customize and ask questions about.
           </p>
-          <div className="mt-6">
-            <AddDataButton
-              orgId={workspace.id}
-              trigger={
-                <Button size="lg" className="h-11 px-6">
-                  <UploadCloudIcon />
-                  Add data
-                </Button>
-              }
-            />
-          </div>
+          {editor && (
+            <div className="mt-6">
+              <AddDataButton
+                orgId={workspace.id}
+                trigger={
+                  <Button size="lg" className="h-11 px-6">
+                    <UploadCloudIcon />
+                    Add data
+                  </Button>
+                }
+              />
+            </div>
+          )}
         </section>
       ) : (
         <ReportsGrid

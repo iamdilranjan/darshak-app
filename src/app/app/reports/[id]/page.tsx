@@ -35,7 +35,8 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
   ]);
   // What this person may do here (the database enforces the same rules).
   const role = workspaces.find((w) => w.id === report.dataset.orgId)?.role ?? "member";
-  const canManage = role !== "member";
+  const canManage = role === "owner" || role === "admin";
+  const canEdit = role !== "viewer";
   const canDelete = canManage || report.dataset.createdBy === user.id;
 
   return (
@@ -45,7 +46,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       report={report}
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
       aiReady={ai !== null}
-      permissions={{ canManage, canDelete }}
+      permissions={{ canManage, canEdit, canDelete }}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
       dataSection={<DataDetails dataset={report.dataset} />}
     />

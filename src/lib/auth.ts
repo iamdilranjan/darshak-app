@@ -19,7 +19,7 @@ export type CurrentUser = {
 export type Workspace = {
   id: string;
   name: string;
-  role: "owner" | "admin" | "member";
+  role: "owner" | "admin" | "member" | "viewer";
   plan: PlanId;
 };
 
@@ -71,3 +71,8 @@ export const getWorkspaces = cache(async (): Promise<Workspace[]> => {
       : [],
   );
 });
+
+// Owners and admins run the workspace (team, settings, AI key).
+export const isManager = (role: Workspace["role"]) => role === "owner" || role === "admin";
+// Everyone except viewers can add data and edit reports.
+export const canEdit = (role: Workspace["role"]) => role !== "viewer";

@@ -5,7 +5,7 @@ import { cardClass, PageHeader, pageClass } from "@/components/app/page-header";
 import { AiKeyForm, WorkspaceForm } from "@/components/app/settings-forms";
 import { UserAvatar } from "@/components/app/user-menu";
 import { Button } from "@/components/ui/button";
-import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
+import { getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Settings — Darshak" };
@@ -27,7 +27,7 @@ async function Settings() {
     supabase.from("organizations").select("name, ai_context").eq("id", workspace.id).single(),
     supabase.from("org_ai_settings").select("key_hint, model, groq_key_encrypted").eq("org_id", workspace.id).maybeSingle(),
   ]);
-  const canEdit = workspace.role !== "member";
+  const canEdit = isManager(workspace.role);
 
   return (
     <>

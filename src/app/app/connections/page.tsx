@@ -7,7 +7,7 @@ import { ActionButton, SyncNowButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { IconTile } from "@/components/icon-tile";
-import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
+import { canEdit, getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
 import type { DataSource } from "@/lib/connectors/rules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,7 +34,8 @@ export default function ConnectionsPage() {
 
 async function Connections() {
   const [workspace, user] = await Promise.all([getCurrentWorkspace(), getCurrentUser()]);
-  const canManage = workspace.role !== "member";
+  const canManage = isManager(workspace.role);
+  const editor = canEdit(workspace.role);
   const supabase = await createClient();
   const [{ data: connections }, { data: datasets }] = await Promise.all([
     supabase
@@ -56,7 +57,7 @@ async function Connections() {
         tone="success"
         title="Connections"
         description="Live Google Sheets and databases. Reports from these refresh on their own while open."
-        action={<AddDataButton orgId={workspace.id} />}
+        action={editor ? <AddDataButton orgId={workspace.id} /> : undefined}
       />
 
       <section className="flex flex-col gap-3">
@@ -89,7 +90,7 @@ async function Connections() {
                       {sheet ? "Google Sheets" : "Database"} · {detail} · {ago(d.synced_at)}
                     </p>
                   </div>
-                  <SyncNowButton datasetId={d.id} />
+                  {editor && <SyncNowButton datasetId={d.id} />}
                 </li>
               );
             })}

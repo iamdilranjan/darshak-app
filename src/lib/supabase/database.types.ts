@@ -316,6 +316,9 @@ isOneToOne: false
 "workspace_stats":
 { Args: { "p_org_id": string }; Returns: Json
                            },
+"can_edit_org":
+{ Args: { "p_org_id": string }; Returns: boolean
+                           },
 "create_organization":
 { Args: { "p_name": string }; Returns: string
                            },
@@ -342,7 +345,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "dataset_status": "ready"|"error","member_role": "owner"|"admin"|"member"
+            "dataset_status": "ready"|"error","member_role": "owner"|"admin"|"member"|"viewer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -458,7 +461,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "dataset_status": ["ready", "error"],"member_role": ["owner", "admin", "member"]
+            "dataset_status": ["ready", "error"],"member_role": ["owner", "admin", "member", "viewer"]
           }
         }
 } as const

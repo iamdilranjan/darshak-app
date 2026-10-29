@@ -13,13 +13,16 @@ import { NativeSelect } from "@/components/ui/native-select";
 export const ROLE_TEXT = {
   owner: "Owner — everything, including billing",
   admin: "Admin — invite people, settings, AI key",
-  member: "Member — reports, charts and AI",
+  member: "Member — add data, edit reports, share, AI",
+  viewer: "Viewer — only views reports and asks the AI",
 } as const;
+
+type InvitableRole = "admin" | "member" | "viewer";
 
 export function InviteForm({ orgId, workspaceName, full }: { orgId: string; workspaceName: string; full: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"member" | "admin">("member");
+  const [role, setRole] = useState<InvitableRole>("member");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ email: string; link: string } | null>(null);
@@ -64,8 +67,9 @@ export function InviteForm({ orgId, workspaceName, full }: { orgId: string; work
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="invite-role">Role</Label>
-          <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as "member" | "admin")} disabled={full}>
+          <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as InvitableRole)} disabled={full}>
             <option value="member">Member</option>
+            <option value="viewer">Viewer (view only)</option>
             <option value="admin">Admin</option>
           </NativeSelect>
         </div>
@@ -104,7 +108,7 @@ export function InviteForm({ orgId, workspaceName, full }: { orgId: string; work
   );
 }
 
-export function RoleSelect({ orgId, userId, role }: { orgId: string; userId: string; role: "admin" | "member" }) {
+export function RoleSelect({ orgId, userId, role }: { orgId: string; userId: string; role: InvitableRole }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +121,7 @@ export function RoleSelect({ orgId, userId, role }: { orgId: string; userId: str
         disabled={pending}
         onChange={(e) =>
           start(async () => {
-            const res = await changeRole({ orgId, userId, role: e.target.value as "admin" | "member" });
+            const res = await changeRole({ orgId, userId, role: e.target.value as InvitableRole });
             setError(res.error ?? null);
             router.refresh();
           })
@@ -125,6 +129,7 @@ export function RoleSelect({ orgId, userId, role }: { orgId: string; userId: str
       >
         <option value="admin">Admin</option>
         <option value="member">Member</option>
+        <option value="viewer">Viewer</option>
       </NativeSelect>
       {error && <span className="text-xs text-destructive">{error}</span>}
     </span>

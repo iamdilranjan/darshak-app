@@ -51,7 +51,7 @@ export type TeamMember = {
   name: string;
   email: string;
   avatarUrl: string | null;
-  role: "owner" | "admin" | "member";
+  role: "owner" | "admin" | "member" | "viewer";
   joinedAt: string;
 };
 

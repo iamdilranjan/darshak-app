@@ -46,7 +46,7 @@ export function ChatPanel({
   filters: Filter[];
   aiReady: boolean;
   canSetUpAi?: boolean;
-  onPin: (config: WidgetConfig) => Promise<void>;
+  onPin?: (config: WidgetConfig) => Promise<void>;
   onClose?: () => void;
   // A question sent from elsewhere on the report (e.g. a chart's Explain button).
   ask?: { id: number; text: string } | null;

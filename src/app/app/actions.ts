@@ -14,7 +14,7 @@ type Result = { error?: string };
 const fail = (error: unknown, fallback: string): Result => ({
   error: error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : fallback,
 });
-const ROLES = ["admin", "member"] as const;
+const ROLES = ["admin", "member", "viewer"] as const;
 type Role = (typeof ROLES)[number];
 
 async function user() {

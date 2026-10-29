@@ -8,7 +8,7 @@ import { Meter } from "@/components/app/meter";
 import { cardClass, PageHeader, pageClass } from "@/components/app/page-header";
 import { InviteForm, ROLE_TEXT, RoleSelect } from "@/components/app/team-forms";
 import { UserAvatar } from "@/components/app/user-menu";
-import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
+import { getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
 import { planOf } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { getTeam } from "@/lib/workspace";
@@ -29,7 +29,7 @@ export default function TeamPage() {
 
 async function Team() {
   const [user, workspace] = await Promise.all([getCurrentUser(), getCurrentWorkspace()]);
-  const canManage = workspace.role !== "member";
+  const canManage = isManager(workspace.role);
   const supabase = await createClient();
   const [team, { data: invites }] = await Promise.all([
     getTeam(workspace.id),

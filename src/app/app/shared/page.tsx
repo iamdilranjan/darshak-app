@@ -6,7 +6,7 @@ import { revokeShare } from "@/app/app/actions";
 import { ActionButton, CopyButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
-import { getCurrentWorkspace } from "@/lib/auth";
+import { canEdit, getCurrentWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getTeam } from "@/lib/workspace";
 
@@ -88,6 +88,7 @@ async function Shared() {
                     </Button>
                   </>
                 )}
+                {canEdit(workspace.role) && (
                 <ActionButton
                   variant="ghost"
                   size="sm"
@@ -101,6 +102,7 @@ async function Shared() {
                   <Link2OffIcon />
                   {s.expired ? "Remove" : "Turn off"}
                 </ActionButton>
+                )}
               </li>
             ))}
           </ul>

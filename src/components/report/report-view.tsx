@@ -41,8 +41,8 @@ export function ReportView({
   report: Report;
   reports: { id: string; name: string }[];
   aiReady: boolean;
-  // canManage: owner/admin. canDelete: owner/admin or whoever added the report.
-  permissions: { canManage: boolean; canDelete: boolean };
+  // canManage: owner/admin. canEdit: everyone but viewers. canDelete: owner/admin or whoever added it.
+  permissions: { canManage: boolean; canEdit: boolean; canDelete: boolean };
   suggestions: string[];
   dataSection: React.ReactNode;
 }) {
@@ -75,7 +75,7 @@ export function ReportView({
 
   // First visit: build the report's starter KPIs and charts.
   useEffect(() => {
-    if (report.dashboard) return;
+    if (report.dashboard || !permissions.canEdit) return;
     let cancelled = false;
     ensureReport({ datasetId: dataset.id, orgId: dataset.orgId, name: dataset.name, analysis: dataset.analysis, columns: dataset.columns })
       .then((d) => {
@@ -88,7 +88,7 @@ export function ReportView({
     return () => {
       cancelled = true;
     };
-  }, [report.dashboard, dataset]);
+  }, [report.dashboard, dataset, permissions.canEdit]);
 
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
@@ -170,7 +170,7 @@ export function ReportView({
       filters={engineFilters}
       aiReady={aiReady}
       canSetUpAi={permissions.canManage}
-      onPin={addWidget}
+      onPin={permissions.canEdit ? addWidget : undefined}
       onClose={onClose}
       ask={ask}
     />
@@ -220,6 +220,7 @@ export function ReportView({
                 <SparklesIcon />
                 Ask AI
               </Button>
+              {permissions.canEdit && (
               <ShareDialog
                 dataset={tableRef}
                 orgId={dataset.orgId}
@@ -230,24 +231,27 @@ export function ReportView({
                 filters={engineFilters}
                 filterText={filterText}
               />
+              )}
               <Button variant="outline" onClick={() => window.print()} disabled={editing} title="Save as PDF or print">
                 <PrinterIcon />
                 Export PDF
               </Button>
-              {dataset.source.kind !== "upload" && (
+              {dataset.source.kind !== "upload" && permissions.canEdit && (
                 <LiveSync datasetId={dataset.id} kind={dataset.source.kind} syncedAt={dataset.syncedAt} />
               )}
-              <AddDataDialog dataset={tableRef} orgId={dataset.orgId} rowCount={dataset.rowCount} />
+              {permissions.canEdit && <AddDataDialog dataset={tableRef} orgId={dataset.orgId} rowCount={dataset.rowCount} />}
               {editing && (
                 <Button variant="outline" onClick={() => setEditor({ open: true, widget: null })} disabled={!dashboard}>
                   <PlusIcon />
                   Add chart
                 </Button>
               )}
-              <Button variant={editing ? "default" : "outline"} onClick={() => setEditing((e) => !e)} disabled={!dashboard}>
-                {editing ? <CheckIcon /> : <PencilIcon />}
-                {editing ? "Done" : "Customize"}
-              </Button>
+              {permissions.canEdit && (
+                <Button variant={editing ? "default" : "outline"} onClick={() => setEditing((e) => !e)} disabled={!dashboard}>
+                  {editing ? <CheckIcon /> : <PencilIcon />}
+                  {editing ? "Done" : "Customize"}
+                </Button>
+              )}
               {permissions.canDelete && <DeleteDatasetButton id={dataset.id} name={dataset.name} filePath={dataset.filePath} />}
             </div>
           </div>
@@ -264,7 +268,7 @@ export function ReportView({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-5 py-4 shadow-card">
               <p className="text-sm text-muted-foreground">This file hasn&apos;t been analyzed yet. Run it to get a summary and insights.</p>
-              <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} columns={dataset.columns} />
+              {permissions.canEdit && <AnalyzeButton id={dataset.id} filePath={dataset.filePath} fileName={dataset.fileName} columns={dataset.columns} />}
             </div>
           )}
 
@@ -274,7 +278,11 @@ export function ReportView({
             </p>
           )}
 
-          {setupError ? (
+          {!dashboard && !permissions.canEdit ? (
+            <p className="rounded-md border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
+              This report has no charts yet. Someone who can edit it needs to open it once.
+            </p>
+          ) : setupError ? (
             <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{setupError}</p>
           ) : !dashboard ? (
             <div className="grid gap-4">
