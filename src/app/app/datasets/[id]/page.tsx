@@ -8,6 +8,7 @@ import { ChartCard } from "@/components/datasets/chart-card";
 import { ColumnTypeBadge } from "@/components/datasets/column-type-badge";
 import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
 import { InsightCard } from "@/components/datasets/insight-card";
+import { MetricsEditor } from "@/components/datasets/metrics-editor";
 import { IconTile } from "@/components/icon-tile";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { fmtNum, type ColumnStats } from "@/lib/datasets/analyze";
@@ -148,6 +149,14 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
           ))}
         </div>
       </section>
+
+      <MetricsEditor
+        datasetId={dataset.id}
+        orgId={dataset.orgId}
+        columns={dataset.columns}
+        sampleRow={dataset.preview[0]}
+        metrics={dataset.metrics}
+      />
 
       <section className="rounded-md border border-border bg-card shadow-card">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">

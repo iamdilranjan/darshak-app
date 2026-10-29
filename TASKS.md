@@ -55,11 +55,14 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Analysis end-to-end test (login karke asli upload)
 
 ## Phase 4 — Customization
-- [ ] `dashboards` table (layout JSON)
-- [ ] Drag-drop dashboard builder (react-grid-layout)
-- [ ] Chart editor (type, columns, colors, filters, labels)
-- [ ] Custom metrics / formulas (Profit = Revenue - Cost)
-- [ ] Org settings: AI business context, language, currency
+- [x] `dashboards`, `widgets`, `dataset_metrics` tables + RLS (cross-workspace SQL test)
+- [x] Query engine (filter → group → aggregate → sort) + safe formula parser, unit tests
+- [x] Dashboards list, create, rename, delete
+- [x] Drag-drop + resize builder (react-grid-layout v2), layout auto-save, mobile stacked view
+- [x] Widget editor: KPI/bar/column/line/table, measure + calculation, group by (date periods), filters, top N, color, number format, live preview
+- [x] Custom metrics / formulas (Profit = [Revenue] - [Cost]) on dataset page, usable in widgets
+- [ ] Dashboard end-to-end test (login karke)
+- [ ] Org settings: AI business context, language, currency (Phase 5 ke saath)
 
 ## Phase 5 — AI chat
 - [ ] Chat UI per dataset + history (`chats` table)

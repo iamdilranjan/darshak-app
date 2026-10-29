@@ -18,7 +18,7 @@ const sections = [
     items: [
       { href: "/app", label: "Overview", icon: LayoutGridIcon },
       { href: "/app/datasets", label: "Datasets", icon: DatabaseIcon },
-      { href: "/app/dashboards", label: "Dashboards", icon: LayoutDashboardIcon, soon: true },
+      { href: "/app/dashboards", label: "Dashboards", icon: LayoutDashboardIcon },
       { href: "/app/chat", label: "AI Chat", icon: MessagesSquareIcon, soon: true },
     ],
   },

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { analyzeDataset } from "@/lib/datasets/analyze";
 import { fileTypeOf, formatBytes, MAX_FILE_SIZE, parseFile } from "@/lib/datasets/parse";
+import { primeTable } from "@/lib/datasets/use-table";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
@@ -109,6 +110,7 @@ export function UploadDialog({
         throw new Error(insertError.message);
       }
 
+      primeTable(id, { columns: parsed.columns, rows: parsed.rows });
       setOpen(false);
       reset();
       router.push(`/app/datasets/${id}`);

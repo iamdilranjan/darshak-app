@@ -5,7 +5,53 @@ export type Database = {
   
   "public": {
           Tables: {
-            "datasets": {
+            "dashboards": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"layout": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name": string,"org_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"layout"?: NonNullable<Json>,"name"?: string,"org_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dashboards_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dataset_metrics": {
+                  Row: {
+                    "created_at": string,"dataset_id": string,"format": string,"formula": string,"id": string,"name": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dataset_id": string,"format"?: string,"formula": string,"id"?: string,"name": string,"org_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"dataset_id"?: string,"format"?: string,"formula"?: string,"id"?: string,"name"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dataset_metrics_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dataset_metrics_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"datasets": {
                   Row: {
                     "analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"status": Database["public"]['Enums']["dataset_status"]
                   }
@@ -73,6 +119,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"widgets": {
+                  Row: {
+                    "config": NonNullable<Json>,"created_at": string,"dashboard_id": string,"dataset_id": string | null,"id": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "config"?: NonNullable<Json>,"created_at"?: string,"dashboard_id": string,"dataset_id"?: string | null,"id"?: string,"org_id": string
+                  }
+                  Update: {
+                    "config"?: NonNullable<Json>,"created_at"?: string,"dashboard_id"?: string,"dataset_id"?: string | null,"id"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "widgets_dashboard_id_fkey"
+      columns: ["dashboard_id"]
+isOneToOne: false
+      referencedRelation: "dashboards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "widgets_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "widgets_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -87,6 +165,12 @@ isOneToOne: false
                            },
 "is_org_member":
 { Args: { "p_org_id": string }; Returns: boolean
+                           },
+"same_org_dashboard":
+{ Args: { "p_dashboard_id": string,"p_org_id": string }; Returns: boolean
+                           },
+"same_org_dataset":
+{ Args: { "p_dataset_id": string,"p_org_id": string }; Returns: boolean
                            },
 "storage_org_id":
 { Args: { "p_name": string }; Returns: string

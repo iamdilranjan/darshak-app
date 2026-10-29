@@ -15,6 +15,7 @@ import { UploadDialog } from "@/components/datasets/upload-dialog";
 import { IconTile, type IconTone } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { getCurrentUser, getCurrentWorkspace } from "@/lib/auth";
+import { listDashboards } from "@/lib/dashboards/queries";
 import { listDatasets } from "@/lib/datasets/queries";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,8 +34,9 @@ export default function OverviewPage() {
 async function Overview() {
   const [user, workspace] = await Promise.all([getCurrentUser(), getCurrentWorkspace()]);
   const supabase = await createClient();
-  const [datasets, { count: memberCount }] = await Promise.all([
+  const [datasets, dashboards, { count: memberCount }] = await Promise.all([
     listDatasets(workspace.id),
+    listDashboards(workspace.id),
     supabase.from("members").select("*", { count: "exact", head: true }).eq("org_id", workspace.id),
   ]);
   const members = memberCount ?? 1;
@@ -42,15 +44,15 @@ async function Overview() {
 
   const stats: { label: string; value: number; icon: typeof DatabaseIcon; tone: IconTone }[] = [
     { label: "Datasets", value: datasets.length, icon: DatabaseIcon, tone: "primary" },
-    { label: "Dashboards", value: 0, icon: LayoutDashboardIcon, tone: "secondary" },
+    { label: "Dashboards", value: dashboards.length, icon: LayoutDashboardIcon, tone: "secondary" },
     { label: "AI questions", value: 0, icon: MessagesSquareIcon, tone: "info" },
     { label: "Members", value: members, icon: UsersIcon, tone: "teal" },
   ];
 
   const steps = [
     { title: "Upload a dataset", description: "Add a CSV, Excel or JSON file to your workspace.", done: datasets.length > 0 },
-    { title: "Review AI insights", description: "See trends, outliers and key metrics found automatically.", done: false },
-    { title: "Build a dashboard", description: "Arrange charts and metrics the way your team needs them.", done: false },
+    { title: "Review AI insights", description: "See trends, outliers and key metrics found automatically.", done: datasets.length > 0 },
+    { title: "Build a dashboard", description: "Arrange charts and metrics the way your team needs them.", done: dashboards.some((d) => d.widgetCount > 0) },
     { title: "Ask a question", description: "Chat with your data in plain English.", done: false },
     { title: "Invite your team", description: "Share the workspace with colleagues and set roles.", done: members > 1 },
   ];

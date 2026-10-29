@@ -170,3 +170,17 @@
     animation: none;
   }
 }
+
+/* Dashboard grid: brand-tinted drop placeholder and a subtle resize handle */
+.react-grid-item.react-grid-placeholder {
+  background: var(--primary);
+  opacity: 0.12;
+  border-radius: var(--radius);
+}
+.react-grid-item > .react-resizable-handle::after {
+  border-color: var(--muted-foreground);
+}
+/* Only animate widget moves while editing, so dashboards don't shuffle on load */
+.dashboard-grid:not(.is-editing) .react-grid-item {
+  transition: none;
+}

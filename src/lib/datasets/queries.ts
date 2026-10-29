@@ -4,12 +4,13 @@ import { cache } from "react";
 
 import { ANALYSIS_VERSION, type Analysis } from "@/lib/datasets/analyze";
 import type { Cell, ColumnInfo } from "@/lib/datasets/parse";
+import type { Metric } from "@/lib/query/engine";
 import type { Json } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
 
 function isCurrentAnalysis(value: Json | null): value is Json & Analysis {
   return typeof value === "object" && value !== null && !Array.isArray(value) && value.version === ANALYSIS_VERSION;
 }
-import { createClient } from "@/lib/supabase/server";
 
 export type DatasetSummary = {
   id: string;
@@ -27,6 +28,8 @@ export type Dataset = DatasetSummary & {
   columns: ColumnInfo[];
   preview: Cell[][];
   createdBy: string | null;
+  orgId: string;
+  metrics: (Metric & { id: string })[];
   // Null when not analyzed yet, or analyzed by an older engine version.
   analysis: Analysis | null;
 };
@@ -65,7 +68,11 @@ export async function countDatasets(orgId: string): Promise<number> {
 export const getDataset = cache(async (id: string): Promise<Dataset | null> => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("datasets").select("*").eq("id", id).maybeSingle();
+  const { data } = await supabase
+    .from("datasets")
+    .select("*, dataset_metrics(id, name, formula, format)")
+    .eq("id", id)
+    .maybeSingle();
   if (!data) return null;
 
   return {
@@ -81,6 +88,8 @@ export const getDataset = cache(async (id: string): Promise<Dataset | null> => {
     columns: data.columns as unknown as ColumnInfo[],
     preview: data.preview as unknown as Cell[][],
     createdBy: data.created_by,
+    orgId: data.org_id,
+    metrics: data.dataset_metrics.map((m) => ({ id: m.id, name: m.name, formula: m.formula, format: m.format as Metric["format"] })),
     analysis: isCurrentAnalysis(data.analysis) ? data.analysis : null,
   };
 });
