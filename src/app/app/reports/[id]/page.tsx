@@ -3,9 +3,10 @@ import { Suspense } from "react";
 
 import { DataDetails } from "@/components/report/data-details";
 import { ReportView } from "@/components/report/report-view";
-import { groqConfigured } from "@/lib/ai/groq";
+import { getAiConfig } from "@/lib/ai/key";
 import { suggestQuestions } from "@/lib/ai/prompt";
 import { getReport, listReports } from "@/lib/reports/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export default function ReportPage({ params }: PageProps<"/app/reports/[id]">) {
   return (
@@ -25,7 +26,10 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
   const { id } = await params;
   const report = await getReport(id);
   if (!report) notFound();
-  const reports = await listReports(report.dataset.orgId);
+  const [reports, ai] = await Promise.all([
+    listReports(report.dataset.orgId),
+    createClient().then((supabase) => getAiConfig(supabase, report.dataset.orgId)),
+  ]);
 
   return (
     <ReportView
@@ -33,7 +37,7 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       key={report.dataset.id}
       report={report}
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
-      aiReady={groqConfigured()}
+      aiReady={ai !== null}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
       dataSection={<DataDetails dataset={report.dataset} />}
     />

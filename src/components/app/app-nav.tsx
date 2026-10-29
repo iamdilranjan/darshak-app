@@ -1,75 +1,89 @@
 "use client";
 
-import { LayoutGridIcon, SettingsIcon } from "lucide-react";
+import {
+  CreditCardIcon,
+  FileBarChart2Icon,
+  LayoutGridIcon,
+  Link2Icon,
+  PlugZapIcon,
+  SettingsIcon,
+  UsersIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; label: string; icon: typeof LayoutGridIcon; soon?: boolean };
+type NavItem = { href: string; label: string; icon: typeof LayoutGridIcon };
 
-const sections: { title: string; items: NavItem[] }[] = [
-  {
-    title: "Main",
-    items: [{ href: "/app", label: "Home", icon: LayoutGridIcon }],
-  },
-  {
-    title: "Workspace",
-    items: [{ href: "/app/settings", label: "Settings", icon: SettingsIcon, soon: true }],
-  },
+const HOME: NavItem = { href: "/app", label: "Home", icon: LayoutGridIcon };
+const REPORTS: NavItem = { href: "/app/reports", label: "Reports", icon: FileBarChart2Icon };
+const MAIN: NavItem[] = [
+  { href: "/app/connections", label: "Connections", icon: PlugZapIcon },
+  { href: "/app/shared", label: "Shared links", icon: Link2Icon },
 ];
 
-export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
+const WORKSPACE: NavItem[] = [
+  { href: "/app/team", label: "Team", icon: UsersIcon },
+  { href: "/app/settings", label: "Settings", icon: SettingsIcon },
+  { href: "/app/billing", label: "Plan & billing", icon: CreditCardIcon },
+];
+
+export function AppNav({ reportCount }: { reportCount: number }) {
   const pathname = usePathname();
 
   return (
     <nav className="flex flex-col gap-5">
-      {sections.map((section) => (
-        <div key={section.title} className="flex flex-col gap-1">
-          <p className="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {section.title}
-          </p>
-          {section.items.map((item) => {
-            const active = item.href === "/app" ? pathname === "/app" || pathname.startsWith("/app/reports") : pathname.startsWith(item.href);
-            const className = cn(
-              "group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
-              active
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-              item.soon && "pointer-events-none",
-            );
+      <Section title="Main">
+        <ItemLink item={HOME} active={pathname === "/app"} />
+        <ItemLink item={REPORTS} active={pathname.startsWith("/app/reports")} badge={reportCount} />
+        {MAIN.map((item) => (
+          <ItemLink key={item.href} item={item} active={pathname.startsWith(item.href)} />
+        ))}
+      </Section>
 
-            const content = (
-              <>
-                <span
-                  className={cn(
-                    "flex size-7 items-center justify-center rounded-md transition-colors",
-                    active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/70 group-hover:bg-card",
-                  )}
-                >
-                  <item.icon className="size-4" />
-                </span>
-                <span className={cn(item.soon && "opacity-60")}>{item.label}</span>
-                {item.soon && (
-                  <span className="ml-auto rounded bg-[#FFF6E6] px-1.5 py-0.5 text-[10px] font-medium text-[#D98900]">
-                    Soon
-                  </span>
-                )}
-              </>
-            );
-
-            return item.soon ? (
-              <span key={item.href} className={className} aria-disabled="true">
-                {content}
-              </span>
-            ) : (
-              <Link key={item.href} href={item.href} className={className} onClick={onNavigate}>
-                {content}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+      <Section title="Workspace">
+        {WORKSPACE.map((item) => (
+          <ItemLink key={item.href} item={item} active={pathname.startsWith(item.href)} />
+        ))}
+      </Section>
     </nav>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <p className="px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function ItemLink({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
+        active
+          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+          : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-7 items-center justify-center rounded-md transition-colors",
+          active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground/70 group-hover:bg-card",
+        )}
+      >
+        <item.icon className="size-4" />
+      </span>
+      <span className="flex-1">{item.label}</span>
+      {badge !== undefined && (
+        <span className="rounded bg-muted px-1.5 text-[11px] font-medium text-muted-foreground tabular-nums">{badge}</span>
+      )}
+    </Link>
   );
 }

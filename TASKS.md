@@ -1,4 +1,4 @@
-﻿# Darshak SaaS â€” Task Checklist
+# Darshak SaaS â€” Task Checklist
 
 Purane Flask app ([darshak-business-analyst-agent](https://github.com/iamdilranjan/darshak-business-analyst-agent))
 ko Next.js + TypeScript mein multi-user SaaS ke roop mein dobara banana.
@@ -35,8 +35,8 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [x] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
 - [x] RLS policies â€” har org ka data alag (SQL test se verify kiya)
 - [x] Signup par personal organization auto-create
-- [ ] Organization switcher
-- [ ] Members invite (email) + role badalna
+- [x] Organization switcher (sidebar, cookie)
+- [x] Members invite (link, 7 din) + role badalna + remove/leave (SQL test)
 
 ## Phase 2 â€” Data upload
 - [x] Private storage bucket (path: `org_id/dataset_id/...`), 25 MB limit, storage RLS
@@ -72,7 +72,7 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [x] Visual card: chart type switch, "Show query", "Add to dashboard"
 - [x] Suggested questions, Ask AI button on dataset page, per-user daily limit (AI_DAILY_LIMIT)
 - [ ] GROQ_API_KEY add karke live test
-- [ ] Workspace settings page: AI business context, language, currency
+- [x] Workspace settings page: naam, AI business context, apni Groq key (encrypted)
 
 ## Unified Report view (v1) â€” ek file, ek screen
 - [x] Har file = ek Report: summary + insights â†’ KPIs â†’ charts â†’ data, ek hi page
@@ -95,17 +95,17 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [ ] CSV/JSON export
 
 ## Phase 7 â€” Billing
-- [ ] Plans: Free / Pro / Business + limits
+- [x] Plans: Free / Pro / Business + limits (reports, people, AI/day)
 - [ ] Stripe ya Razorpay checkout + webhooks
-- [ ] Usage limits enforce (uploads, rows, AI messages)
-- [ ] Billing settings page
+- [x] Usage limits enforce — DB triggers + chat route (SQL test)
+- [x] Plan & billing page (abhi upgrade email se; Razorpay baaki)
 
 ## Phase 8 â€” Launch-ready
 - [ ] Tests: Vitest (unit) + Playwright (e2e)
 - [ ] Sentry (errors) + PostHog (analytics)
 - [ ] Rate limiting (Upstash)
 - [ ] Security headers, input validation (zod)
-- [ ] Privacy Policy, Terms (DPDP Act)
+- [x] Privacy Policy, Terms (DPDP Act) — lawyer se review karwana
 - [ ] Custom domain + production Supabase
 - [ ] Landing page polish, pricing page, docs
 
@@ -131,3 +131,11 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [x] One Add data button with source picker
 - [ ] Later: Google OAuth for private sheets, background sync when nobody is viewing
 
+
+## Workspace admin (v3)
+- [x] Sidebar: Home, Reports (ek page, saare reports), Connections, Shared links, Team, Settings, Plan & billing + usage
+- [x] Home = overview dashboard (reports, rows, live sources, team, AI answers, shares, 14-din activity, setup checklist)
+- [x] Workspace ki apni Groq key (Settings → AI), warna platform key
+- [x] Background sync cron (/api/cron/sync, Vercel Cron) — SUPABASE_SECRET_KEY + CRON_SECRET chahiye
+- [ ] Razorpay checkout + webhook (plan auto-upgrade)
+- [ ] Viewer role (sirf dekh sake)

@@ -169,16 +169,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"organizations": {
+                },"invites": {
                   Row: {
-                    "ai_context": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string
+                    "created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"org_id": string,"role": Database["public"]["Enums"]["member_role"],"token": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                    "created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"org_id": string,"role"?: Database["public"]["Enums"]["member_role"],"token"?: string
                   }
                   Update: {
-                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                    "created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"org_id"?: string,"role"?: Database["public"]["Enums"]["member_role"],"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invites_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_ai_settings": {
+                  Row: {
+                    "groq_key_encrypted": string | null,"key_hint": string | null,"model": string | null,"org_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "groq_key_encrypted"?: string | null,"key_hint"?: string | null,"model"?: string | null,"org_id": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "groq_key_encrypted"?: string | null,"key_hint"?: string | null,"model"?: string | null,"org_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_ai_settings_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "ai_context": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string,"plan": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"plan"?: string
+                  }
+                  Update: {
+                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"plan"?: string
                   }
                   Relationships: [
                     
@@ -261,7 +301,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_organization":
+            "accept_invite":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"ai_answers_today":
+{ Args: { "p_org_id": string }; Returns: number
+                           },
+"get_invite":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"plan_limit":
+{ Args: { "p_plan": string,"p_what": string }; Returns: number
+                           },
+"workspace_stats":
+{ Args: { "p_org_id": string }; Returns: Json
+                           },
+"create_organization":
 { Args: { "p_name": string }; Returns: string
                            },
 "get_shared_report":

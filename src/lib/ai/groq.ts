@@ -13,15 +13,17 @@ export type StreamEvent = { type: "text"; delta: string } | { type: "done"; cont
 
 const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
-export function groqConfigured() {
-  return Boolean(process.env.GROQ_API_KEY);
-}
+export const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 export async function* streamChat({
+  apiKey,
+  model,
   messages,
   tools,
   signal,
 }: {
+  apiKey: string;
+  model: string;
   messages: ChatMessage[];
   tools: readonly object[];
   signal?: AbortSignal;
@@ -29,9 +31,9 @@ export async function* streamChat({
   const res = await fetch(ENDPOINT, {
     method: "POST",
     signal,
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+      model,
       messages,
       tools,
       tool_choice: "auto",

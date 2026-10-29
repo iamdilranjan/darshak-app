@@ -1,0 +1,166 @@
+"use server";
+
+import { cookies } from "next/headers";
+
+import { checkGroqKey } from "@/lib/ai/key";
+import { WORKSPACE_COOKIE } from "@/lib/auth";
+import { encryptSecret } from "@/lib/connectors/crypto";
+import { createClient } from "@/lib/supabase/server";
+
+// Workspace admin actions. Each runs as the signed-in user, so RLS and the
+// database triggers decide what is allowed; these only validate and translate errors.
+
+type Result = { error?: string };
+const fail = (error: unknown, fallback: string): Result => ({
+  error: error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : fallback,
+});
+const ROLES = ["admin", "member"] as const;
+type Role = (typeof ROLES)[number];
+
+async function user() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Please log in again.");
+  return { supabase, user };
+}
+
+async function rememberWorkspace(orgId: string) {
+  (await cookies()).set(WORKSPACE_COOKIE, orgId, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+}
+
+export async function switchWorkspace(orgId: string): Promise<Result> {
+  const { supabase } = await user();
+  const { data } = await supabase.from("organizations").select("id").eq("id", orgId).maybeSingle();
+  if (!data) return { error: "Workspace not found." };
+  await rememberWorkspace(orgId);
+  return {};
+}
+
+export async function createWorkspace(name: string): Promise<Result> {
+  const clean = name.trim().slice(0, 100);
+  if (!clean) return { error: "Give the workspace a name." };
+  const { supabase } = await user();
+  const { data, error } = await supabase.rpc("create_organization", { p_name: clean });
+  if (error || !data) return fail(error, "Couldn't create the workspace.");
+  await rememberWorkspace(data);
+  return {};
+}
+
+export async function updateWorkspace(input: { orgId: string; name: string; aiContext: string }): Promise<Result> {
+  const name = input.name.trim();
+  if (!name || name.length > 100) return { error: "Workspace name must be 1–100 characters." };
+  if (input.aiContext.length > 2000) return { error: "Business context can be at most 2,000 characters." };
+  const { supabase } = await user();
+  const { data, error } = await supabase
+    .from("organizations")
+    .update({ name, ai_context: input.aiContext.trim() || null })
+    .eq("id", input.orgId)
+    .select("id");
+  if (error) return fail(error, "Couldn't save.");
+  if (!data?.length) return { error: "Only owners and admins can change workspace settings." };
+  return {};
+}
+
+export async function saveAiKey(input: { orgId: string; apiKey: string; model: string }): Promise<Result> {
+  const apiKey = input.apiKey.trim();
+  const model = input.model.trim().slice(0, 100);
+  const problem = await checkGroqKey(apiKey);
+  if (problem) return { error: problem };
+  const { supabase } = await user();
+  let encrypted: string;
+  try {
+    encrypted = encryptSecret(apiKey);
+  } catch (e) {
+    return fail(e, "Couldn't encrypt the key.");
+  }
+  const { error } = await supabase.from("org_ai_settings").upsert({
+    org_id: input.orgId,
+    groq_key_encrypted: encrypted,
+    key_hint: apiKey.slice(-4),
+    model: model || null,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return fail(error.code === "42501" ? { message: "Only owners and admins can change the AI key." } : error, "Couldn't save the key.");
+  return {};
+}
+
+export async function removeAiKey(orgId: string): Promise<Result> {
+  const { supabase } = await user();
+  const { error } = await supabase.from("org_ai_settings").delete().eq("org_id", orgId);
+  return error ? fail(error, "Couldn't remove the key.") : {};
+}
+
+export async function inviteMember(input: { orgId: string; email: string; role: Role }): Promise<Result & { token?: string }> {
+  const email = input.email.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (!ROLES.includes(input.role)) return { error: "Choose a role." };
+  const { supabase } = await user();
+  // A fresh invite to the same email replaces the old link.
+  await supabase.from("invites").delete().eq("org_id", input.orgId).eq("email", email);
+  const { data, error } = await supabase
+    .from("invites")
+    .insert({ org_id: input.orgId, email, role: input.role })
+    .select("token")
+    .single();
+  if (error || !data) {
+    return fail(error?.code === "42501" ? { message: "Only owners and admins can invite people." } : error, "Couldn't create the invite.");
+  }
+  return { token: data.token };
+}
+
+export async function revokeInvite(id: string): Promise<Result> {
+  const { supabase } = await user();
+  const { error } = await supabase.from("invites").delete().eq("id", id);
+  return error ? fail(error, "Couldn't cancel the invite.") : {};
+}
+
+export async function changeRole(input: { orgId: string; userId: string; role: Role }): Promise<Result> {
+  if (!ROLES.includes(input.role)) return { error: "Choose a role." };
+  const { supabase } = await user();
+  const { data, error } = await supabase
+    .from("members")
+    .update({ role: input.role })
+    .eq("org_id", input.orgId)
+    .eq("user_id", input.userId)
+    .select("user_id");
+  if (error) return fail(error, "Couldn't change the role.");
+  if (!data?.length) return { error: "Only owners and admins can change roles, and the owner's role can't change." };
+  return {};
+}
+
+export async function removeMember(input: { orgId: string; userId: string }): Promise<Result> {
+  const { supabase } = await user();
+  const { data, error } = await supabase
+    .from("members")
+    .delete()
+    .eq("org_id", input.orgId)
+    .eq("user_id", input.userId)
+    .select("user_id");
+  if (error) return fail(error, "Couldn't remove this person.");
+  if (!data?.length) return { error: "You can't remove this person." };
+  return {};
+}
+
+export async function acceptInvite(token: string): Promise<Result> {
+  const { supabase } = await user();
+  const { data, error } = await supabase.rpc("accept_invite", { p_token: token });
+  if (error || !data) return fail(error, "Couldn't accept the invite.");
+  await rememberWorkspace(data);
+  return {};
+}
+
+export async function deleteConnection(id: string): Promise<Result> {
+  const { supabase } = await user();
+  const { data, error } = await supabase.from("connections").delete().eq("id", id).select("id");
+  if (error) return fail(error, "Couldn't delete the connection.");
+  if (!data?.length) return { error: "Only owners, admins or the person who added it can delete this connection." };
+  return {};
+}
+
+export async function revokeShare(id: string): Promise<Result> {
+  const { supabase } = await user();
+  const { error } = await supabase.from("report_shares").delete().eq("id", id);
+  return error ? fail(error, "Couldn't turn off the link.") : {};
+}

@@ -191,7 +191,11 @@ export function ChatPanel({
             <p className="mt-1 text-xs text-muted-foreground">Answers come with charts you can pin to this report. English, Hindi or Hinglish.</p>
             {!aiReady && (
               <p className="mt-3 rounded-md bg-[#FFF6E6] px-3 py-2 text-xs text-[#8A5700]">
-                AI isn&apos;t set up yet: add <code className="font-mono">GROQ_API_KEY</code> to the server environment.
+                AI isn&apos;t set up yet.{" "}
+                <a href="/app/settings#ai" className="font-medium underline underline-offset-2">
+                  Add a Groq API key in Settings
+                </a>{" "}
+                (owner or admin).
               </p>
             )}
             {aiReady && (

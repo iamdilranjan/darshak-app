@@ -29,6 +29,15 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           </div>
         </main>
         <p className="text-center text-xs text-muted-foreground">
+          By continuing you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+            Privacy Policy
+          </Link>
+          .{" "}
           <Link href="/" className="underline-offset-4 hover:underline">
             Back to home
           </Link>

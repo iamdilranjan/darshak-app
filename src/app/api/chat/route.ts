@@ -1,22 +1,23 @@
 import type { ChatEvent, Visual } from "@/lib/ai/events";
-import { groqConfigured, streamChat, type ChatMessage } from "@/lib/ai/groq";
+import { streamChat, type ChatMessage } from "@/lib/ai/groq";
+import { getAiConfig } from "@/lib/ai/key";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { QUERY_TOOL, toWidgetConfig, ToolArgumentError } from "@/lib/ai/tools";
 import type { Analysis } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { loadServerTable } from "@/lib/datasets/server-table";
 import { fieldsOf, runQuery, type Filter, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
+import { planOf } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
 export const maxDuration = 60;
 
 const MAX_STEPS = 5;
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 100);
+// A workspace using its own Groq key pays for it, so only this safety cap applies.
+const OWN_KEY_DAILY_LIMIT = 5000;
 
 export async function POST(request: Request) {
-  if (!groqConfigured()) return Response.json({ error: "AI is not set up yet (missing GROQ_API_KEY)." }, { status: 503 });
-
   const supabase = await createClient();
   const {
     data: { user },
@@ -35,20 +36,28 @@ export async function POST(request: Request) {
   // RLS: returns the dataset only if the user is a member of its workspace.
   const { data: dataset } = await supabase
     .from("datasets")
-    .select("id, org_id, name, file_path, file_name, row_count, columns, analysis, dataset_metrics(name, formula, format), organizations(ai_context)")
+    .select("id, org_id, name, file_path, file_name, row_count, columns, analysis, dataset_metrics(name, formula, format), organizations(ai_context, plan)")
     .eq("id", body.datasetId)
     .maybeSingle();
   if (!dataset) return Response.json({ error: "Dataset not found." }, { status: 404 });
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count: usedToday } = await supabase
-    .from("chat_messages")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("role", "assistant")
-    .gte("created_at", since);
-  if ((usedToday ?? 0) >= DAILY_LIMIT) {
-    return Response.json({ error: `You've reached today's limit of ${DAILY_LIMIT} AI answers. Try again tomorrow.` }, { status: 429 });
+  const ai = await getAiConfig(supabase, dataset.org_id);
+  if (!ai) {
+    return Response.json({ error: "AI isn't set up yet. An admin can add a Groq API key in Settings → AI." }, { status: 503 });
+  }
+
+  const plan = planOf(dataset.organizations?.plan);
+  const dailyLimit = ai.own ? OWN_KEY_DAILY_LIMIT : plan.limits.aiDaily;
+  const { data: usedToday } = await supabase.rpc("ai_answers_today", { p_org_id: dataset.org_id });
+  if ((usedToday ?? 0) >= dailyLimit) {
+    return Response.json(
+      {
+        error: ai.own
+          ? `This workspace has used ${dailyLimit} AI answers today. Try again tomorrow.`
+          : `Your ${plan.name} plan includes ${dailyLimit} AI answers a day for the workspace. Upgrade, add your own Groq key in Settings, or try again tomorrow.`,
+      },
+      { status: 429 },
+    );
   }
 
   // Find or create the chat.
@@ -121,7 +130,7 @@ The user is viewing the report filtered to: ${reportFilters.map((f) => `${f.fiel
 
         for (let step = 0; step < MAX_STEPS; step++) {
           let done: { content: string; toolCalls: { id: string; function: { name: string; arguments: string } }[] } | null = null;
-          for await (const event of streamChat({ messages, tools: [QUERY_TOOL], signal: request.signal })) {
+          for await (const event of streamChat({ apiKey: ai.apiKey, model: ai.model, messages, tools: [QUERY_TOOL], signal: request.signal })) {
             if (event.type === "text") {
               answer += event.delta;
               send({ type: "text", delta: event.delta });

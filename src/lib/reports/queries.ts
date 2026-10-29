@@ -34,6 +34,8 @@ export type ReportSummary = {
   columnCount: number;
   createdAt: string;
   headline: string | null;
+  sourceKind: DataSource["kind"];
+  syncedAt: string | null;
 };
 
 // Everything the report screen needs, in one round of queries. RLS scopes all of it.
@@ -87,7 +89,7 @@ export async function listReports(orgId: string): Promise<ReportSummary[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("datasets")
-    .select("id, name, file_name, row_count, column_count, created_at, analysis")
+    .select("id, name, file_name, row_count, column_count, created_at, analysis, source, synced_at")
     .eq("org_id", orgId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -102,6 +104,9 @@ export async function listReports(orgId: string): Promise<ReportSummary[]> {
       columnCount: d.column_count,
       createdAt: d.created_at,
       headline: top?.title ?? null,
+      sourceKind: (d.source as unknown as DataSource | null)?.kind ?? "upload",
+      syncedAt: d.synced_at,
     };
   });
 }
+

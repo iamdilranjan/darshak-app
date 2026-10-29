@@ -18,6 +18,13 @@ const columns = [
       { href: "mailto:dilranjan.connect@gmail.com", label: "Contact" },
     ],
   },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+    ],
+  },
 ];
 
 // Cached so the static shell can include the year (Cache Components disallows a bare new Date()).
@@ -29,7 +36,7 @@ async function CopyrightYear() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo />
           <p className="text-sm text-muted-foreground">

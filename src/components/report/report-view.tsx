@@ -1,6 +1,8 @@
 "use client";
 
-import { CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, PrinterIcon, SparklesIcon } from "lucide-react";
+import {
+  ChevronLeftIcon, CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, PrinterIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -174,6 +176,10 @@ export function ReportView({
     <div className="flex h-[calc(100svh-3.5rem)] min-h-0 print:block print:h-auto">
       <div className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:p-6">
+          <Link href="/app/reports" className="-mb-2 flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary print:hidden">
+            <ChevronLeftIcon className="size-3.5" />
+            All reports
+          </Link>
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
