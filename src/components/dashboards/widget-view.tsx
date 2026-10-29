@@ -13,6 +13,7 @@ import {
   type TooltipContentProps,
 } from "recharts";
 
+import { BoxChart, MatrixChart, PointsChart } from "@/components/dashboards/chart-multi";
 import { EXTRA_TYPES, ExtraChart } from "@/components/dashboards/chart-types";
 import { fmtNum } from "@/lib/datasets/analyze";
 import { AGG_LABELS, bucketLabel, type QueryResult, type ValueFormat, type WidgetConfig } from "@/lib/query/engine";
@@ -67,6 +68,25 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
         </div>
         {trend && trend.spark.length > 1 && <Sparkline values={trend.spark} color={color} />}
       </div>
+    );
+  }
+
+  if (result.kind === "matrix") return <MatrixChart type={config.type} result={result} fmt={fmt} color={color} />;
+  if (result.kind === "boxes") return <BoxChart result={result} fmt={fmt} color={color} />;
+  if (result.kind === "points") {
+    const plain = (v: number) => fmtNum(v);
+    const bubble = config.type === "bubble";
+    return (
+      <PointsChart
+        type={config.type}
+        result={result}
+        xLabel={bubble ? measureLabel(config) : (config.measure.field ?? "X")}
+        yLabel={bubble ? measureLabel({ ...config, measure: config.y ?? { field: null, agg: "count" } }) : (config.y?.field ?? "Y")}
+        fmtX={bubble ? fmt : plain}
+        // The number format applies to the X measure; Y is a different column, shown plainly.
+        fmtY={plain}
+        color={color}
+      />
     );
   }
 

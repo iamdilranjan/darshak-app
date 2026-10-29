@@ -143,3 +143,52 @@ describe("new chart shapes", () => {
     ]);
   });
 });
+
+describe("two-dimension charts", () => {
+  const sales: Table = {
+    columns: [col("Region", "text"), col("Channel", "text"), col("Units", "number"), col("Revenue", "number")],
+    rows: [
+      ["West", "Online", 1, 100],
+      ["West", "Store", 2, 300],
+      ["South", "Online", 3, 200],
+      ["South", "Online", 4, 250],
+      ["East", "Store", 5, 50],
+    ],
+  };
+  const rev = { field: "Revenue", agg: "sum" as const };
+
+  it("builds a group × split matrix with gaps as null", () => {
+    const r = runQuery(sales, [], defaultConfig({ type: "stacked", measure: rev, groupBy: { field: "Region" }, series: { field: "Channel" } }));
+    expect(r).toEqual({
+      kind: "matrix",
+      rowLabels: ["South", "West", "East"],
+      colLabels: ["Online", "Store"],
+      cells: [
+        [450, null],
+        [100, 300],
+        [null, 50],
+      ],
+      rows: 5,
+    });
+  });
+
+  it("returns one dot per row for scatter", () => {
+    const r = runQuery(sales, [], defaultConfig({ type: "scatter", measure: { field: "Units", agg: "sum" }, y: { field: "Revenue", agg: "sum" } }));
+    expect(r).toMatchObject({ kind: "points", sampled: false });
+    expect(r.kind === "points" && r.points[0]).toEqual({ x: 1, y: 100 });
+  });
+
+  it("aggregates bubbles per group with row-count size", () => {
+    const r = runQuery(sales, [], defaultConfig({ type: "bubble", measure: rev, y: { field: "Units", agg: "avg" }, groupBy: { field: "Region" } }));
+    expect(r.kind === "points" && r.points.find((p) => p.label === "South")).toEqual({ label: "South", x: 450, y: 3.5, size: 2 });
+  });
+
+  it("computes box-plot stats per group, sorted by median", () => {
+    const r = runQuery(sales, [], defaultConfig({ type: "box", measure: { field: "Revenue", agg: "sum" }, groupBy: { field: "Region" } }));
+    expect(r.kind === "boxes" && r.boxes.map((b) => [b.label, b.median, b.n])).toEqual([
+      ["South", 225, 2],
+      ["West", 200, 2],
+      ["East", 50, 1],
+    ]);
+  });
+});

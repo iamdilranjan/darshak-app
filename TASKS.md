@@ -1,10 +1,10 @@
-# Darshak SaaS — Task Checklist
+﻿# Darshak SaaS â€” Task Checklist
 
 Purane Flask app ([darshak-business-analyst-agent](https://github.com/iamdilranjan/darshak-business-analyst-agent))
 ko Next.js + TypeScript mein multi-user SaaS ke roop mein dobara banana.
 
-**Stack:** Next.js (App Router) · TypeScript · Tailwind + shadcn/ui · Supabase (Auth, Postgres, Storage, RLS) ·
-DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
+**Stack:** Next.js (App Router) Â· TypeScript Â· Tailwind + shadcn/ui Â· Supabase (Auth, Postgres, Storage, RLS) Â·
+DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 
 **Decisions (badal sakte hain):**
 - AI key: platform key, plans mein AI message limit (BYO key optional baad mein)
@@ -13,7 +13,7 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 
 ---
 
-## Phase 0 — Setup
+## Phase 0 â€” Setup
 - [x] Next.js + TypeScript + Tailwind project
 - [x] shadcn/ui setup
 - [x] Basic landing page
@@ -22,10 +22,10 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [x] Private GitHub repo
 - [ ] Vercel par deploy (preview + production)
 
-## Phase 1 — Auth + Multi-tenant
+## Phase 1 â€” Auth + Multi-tenant
 - [x] Supabase project banana (dev, free tier)
 - [x] Supabase client (browser + server) + proxy/session refresh
-- [x] Login / signup page (Google + email magic link) — code ready
+- [x] Login / signup page (Google + email magic link) â€” code ready
 - [x] Supabase dashboard: publishable key, redirect URLs
 - [x] Login flow end-to-end test (email magic link)
 - [ ] Google provider setup (Google Cloud OAuth client)
@@ -33,12 +33,12 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Domain lene ke baad Resend SMTP + branded auth email templates
 - [x] Protected `/app` area + logout
 - [x] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
-- [x] RLS policies — har org ka data alag (SQL test se verify kiya)
+- [x] RLS policies â€” har org ka data alag (SQL test se verify kiya)
 - [x] Signup par personal organization auto-create
 - [ ] Organization switcher
 - [ ] Members invite (email) + role badalna
 
-## Phase 2 — Data upload
+## Phase 2 â€” Data upload
 - [x] Private storage bucket (path: `org_id/dataset_id/...`), 25 MB limit, storage RLS
 - [x] Upload UI (drag & drop, step progress), size + type checks
 - [x] `datasets` table (name, file path, columns, preview, row count) + RLS (SQL test se verify)
@@ -46,17 +46,17 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [x] Datasets list, detail page (columns + preview), delete
 - [ ] Upload end-to-end test (login karke asli file)
 
-## Phase 3 — Analysis
+## Phase 3 â€” Analysis
 - [x] Analysis engine (browser mein, upload ke waqt) + unit tests
 - [x] Column profiling (types, nulls, unique, min/max/mean/median, date range, top values)
 - [x] Auto insights (summary, trend, top performer, correlation, outliers, missing data)
-- [x] Auto charts (trend line, category bars, distribution) — validated colors, tooltip, table view
+- [x] Auto charts (trend line, category bars, distribution) â€” validated colors, tooltip, table view
 - [x] Dataset page: insights + charts; purane datasets ke liye "Analyze" button
 - [ ] Analysis end-to-end test (login karke asli upload)
 
-## Phase 4 — Customization
+## Phase 4 â€” Customization
 - [x] `dashboards`, `widgets`, `dataset_metrics` tables + RLS (cross-workspace SQL test)
-- [x] Query engine (filter → group → aggregate → sort) + safe formula parser, unit tests
+- [x] Query engine (filter â†’ group â†’ aggregate â†’ sort) + safe formula parser, unit tests
 - [x] Dashboards list, create, rename, delete
 - [x] Drag-drop + resize builder (react-grid-layout v2), layout auto-save, mobile stacked view
 - [x] Widget editor: KPI/bar/column/line/table, measure + calculation, group by (date periods), filters, top N, color, number format, live preview
@@ -64,9 +64,9 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Dashboard end-to-end test (login karke)
 - [ ] Org settings: AI business context, language, currency (Phase 5 ke saath)
 
-## Phase 5 — AI chat (Groq)
+## Phase 5 â€” AI chat (Groq)
 - [x] `chats`, `chat_messages` (har user ke private) + `organizations.ai_context` + RLS (SQL test)
-- [x] AI query tool → hamara query engine (SQL/DuckDB ki jagah: safe, verifiable, dashboard-ready) + strict argument validation (tests)
+- [x] AI query tool â†’ hamara query engine (SQL/DuckDB ki jagah: safe, verifiable, dashboard-ready) + strict argument validation (tests)
 - [x] Groq streaming client, tool loop (max 5 steps), system prompt (dataset schema + stats, Hindi/Hinglish support)
 - [x] Chat UI: history sidebar, live streaming answers, markdown, har answer ke saath chart/KPI/table
 - [x] Visual card: chart type switch, "Show query", "Add to dashboard"
@@ -74,33 +74,33 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] GROQ_API_KEY add karke live test
 - [ ] Workspace settings page: AI business context, language, currency
 
-## Unified Report view (v1) — ek file, ek screen
-- [x] Har file = ek Report: summary + insights → KPIs → charts → data, ek hi page
+## Unified Report view (v1) â€” ek file, ek screen
+- [x] Har file = ek Report: summary + insights â†’ KPIs â†’ charts â†’ data, ek hi page
 - [x] Upload pe auto-report (KPIs + charts, kisi bhi data ke liye) + unit tests
-- [x] Global filter bar (date range + presets, top 3 categories) — KPIs, charts aur AI sab pe lagta hai
-- [x] KPI: pichhle mahine se tulna (▲/▼ %) + sparkline
+- [x] Global filter bar (date range + presets, top 3 categories) â€” KPIs, charts aur AI sab pe lagta hai
+- [x] KPI: pichhle mahine se tulna (â–²/â–¼ %) + sparkline
 - [x] AI chat right panel mein (phone pe sheet), "Pin to report"
 - [x] Customize: report ke charts drag/resize/edit/delete, Add chart
 - [x] Add data: same columns wali files merge (tests), mismatch pe saaf message
 - [x] Home = reports + upload; sidebar sirf Home + Settings; purane URLs redirect
-- [ ] Login karke end-to-end test (upload → report → filter → chat → pin → add data)
-- [x] v2: Data check (upload ke baad column types confirm, ⚠ hints) — types har jagah yaad rehte hain
-- [x] v2: ✨ Explain button har chart pe → AI panel
+- [ ] Login karke end-to-end test (upload â†’ report â†’ filter â†’ chat â†’ pin â†’ add data)
+- [x] v2: Data check (upload ke baad column types confirm, âš  hints) â€” types har jagah yaad rehte hain
+- [x] v2: âœ¨ Explain button har chart pe â†’ AI panel
 - [x] v2: Export PDF (print layout, A4 landscape, filters header)
-- [x] v2: Share link — read-only snapshot (raw data nahi), expiry, revoke; filtered share mein whole-file summary nahi
+- [x] v2: Share link â€” read-only snapshot (raw data nahi), expiry, revoke; filtered share mein whole-file summary nahi
 
-## Phase 6 — Reports & sharing
+## Phase 6 â€” Reports & sharing
 - [ ] PDF export
 - [ ] Share link (read-only, expiry)
 - [ ] CSV/JSON export
 
-## Phase 7 — Billing
+## Phase 7 â€” Billing
 - [ ] Plans: Free / Pro / Business + limits
 - [ ] Stripe ya Razorpay checkout + webhooks
 - [ ] Usage limits enforce (uploads, rows, AI messages)
 - [ ] Billing settings page
 
-## Phase 8 — Launch-ready
+## Phase 8 â€” Launch-ready
 - [ ] Tests: Vitest (unit) + Playwright (e2e)
 - [ ] Sentry (errors) + PostHog (analytics)
 - [ ] Rate limiting (Upstash)
@@ -117,4 +117,6 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 
 ## Charts
 - [x] Bar, Column, Line, Area, KPI, Table, Donut, Treemap, Funnel, Pareto, Lollipop, Waterfall, Histogram
-- [ ] Next: Stacked/Grouped bar, Heatmap, Scatter/Bubble, Box plot, Radar (2 columns / 2 measures)
+- [x] Stacked, Grouped, Heatmap, Scatter, Bubble, Box plot
+- [ ] Later: Radar, Forecast line
+

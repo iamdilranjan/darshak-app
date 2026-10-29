@@ -4,7 +4,10 @@
 
 import { defaultConfig, type Aggregation, type DateGrain, type FilterOp, type WidgetConfig, type WidgetType } from "@/lib/query/engine";
 
-const TYPES: WidgetType[] = ["kpi", "bar", "column", "line", "area", "table", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram"];
+const TYPES: WidgetType[] = [
+  "kpi", "bar", "column", "line", "area", "table", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram",
+  "stacked", "grouped", "heatmap", "scatter", "bubble", "box",
+];
 const AGGS: Aggregation[] = ["sum", "avg", "count", "distinct", "min", "max"];
 const GRAINS: DateGrain[] = ["day", "week", "month", "quarter", "year"];
 const OPS: FilterOp[] = ["eq", "neq", "gt", "gte", "lt", "lte", "contains"];
@@ -28,7 +31,10 @@ export const QUERY_TOOL = {
             "kpi = single number (no group_by). bar = ranking categories. column = few categories or periods. line/area = trend over a date. " +
             "donut = share of a whole with up to 6 categories. treemap = share of a whole with many categories. funnel = ordered stages. " +
             "pareto = which few categories make 80% of the total. lollipop = ranking many categories. waterfall = how categories add up to a total, or change period to period over a date. " +
-            "histogram = spread of a NUMBER column across ranges (group_by must be that number column, aggregation usually count). table = detail.",
+            "histogram = spread of a NUMBER column across ranges (group_by must be that number column, aggregation usually count). table = detail. " +
+            "stacked/grouped = each group_by value split by split_by (e.g. revenue by region split by category). heatmap = group_by rows × split_by columns, e.g. category × month. " +
+            "scatter = one dot per row: measure_field is X, y_field is Y (both numbers), no group_by. bubble = per group_by: X = measure_field+aggregation, Y = y_field+y_aggregation, size = rows. " +
+            "box = spread of the number measure_field within each group_by value (median, middle half, range).",
         },
         title: { type: "string", description: "Short chart title, e.g. 'Revenue by region'." },
         measure_field: {
@@ -41,6 +47,9 @@ export const QUERY_TOOL = {
           description: "Exact column to group by (category or date; a number column only for histogram). Null for a single number.",
         },
         date_grain: { type: ["string", "null"], enum: [...GRAINS, null], description: "Only when group_by is a date column." },
+        split_by: { type: ["string", "null"], description: "Second column for stacked, grouped and heatmap (category or date)." },
+        y_field: { type: ["string", "null"], description: "Y number column for scatter, or the Y measure for bubble." },
+        y_aggregation: { type: ["string", "null"], enum: [...AGGS, null], description: "How to aggregate y_field for bubble." },
         filters: {
           type: "array",
           items: {
@@ -94,8 +103,27 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
   }
   if (!measure && agg !== "count") throw new ToolArgumentError("measure_field null means counting rows; use aggregation 'count'.");
 
-  const group = type === "kpi" ? null : field(str(a.group_by) || null, "group_by");
-  if (type !== "kpi" && !group) throw new ToolArgumentError(`A ${type} visual needs group_by. Use visual 'kpi' for a single number.`);
+  const group = type === "kpi" || type === "scatter" ? null : field(str(a.group_by) || null, "group_by");
+  if (type !== "kpi" && type !== "scatter" && !group) {
+    throw new ToolArgumentError(`A ${type} visual needs group_by. Use visual 'kpi' for a single number.`);
+  }
+  const isNum = (f: FieldInfo | null) => Boolean(f && (f.type === "integer" || f.type === "number"));
+  if ((type === "scatter" || type === "box") && !isNum(measure)) {
+    throw new ToolArgumentError(`A ${type} needs measure_field set to a number column.`);
+  }
+  const yField = type === "scatter" || type === "bubble" ? field(str(a.y_field) || null, "y_field") : null;
+  if (type === "scatter" && !isNum(yField)) throw new ToolArgumentError("A scatter needs y_field set to a number column.");
+  if (yField && !isNum(yField)) throw new ToolArgumentError(`y_field "${yField.name}" must be a number column.`);
+  const yAggRaw = str(a.y_aggregation) as Aggregation | null;
+  const yAgg: Aggregation = yField ? (yAggRaw && AGGS.includes(yAggRaw) ? yAggRaw : "avg") : "count";
+
+  const splitTypes: WidgetType[] = ["stacked", "grouped", "heatmap"];
+  const split = splitTypes.includes(type) ? field(str(a.split_by) || null, "split_by") : null;
+  if (splitTypes.includes(type)) {
+    if (!split) throw new ToolArgumentError(`A ${type} needs split_by (a second category or date column).`);
+    if (isNum(split)) throw new ToolArgumentError(`split_by "${split.name}" is numeric; use a category or date column.`);
+    if (split.name === group?.name) throw new ToolArgumentError("split_by must be different from group_by.");
+  }
   const groupIsNumeric = group && (group.type === "integer" || group.type === "number");
   if (type === "histogram" && !groupIsNumeric) {
     throw new ToolArgumentError("A histogram needs group_by set to a number column, to split it into ranges.");
@@ -127,6 +155,8 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
     title,
     measure: { field: measure?.name ?? null, agg },
     groupBy: group ? (type === "histogram" ? { field: group.name, bins: 10 } : { field: group.name, grain }) : null,
+    series: split ? { field: split.name, grain: split.type === "date" ? "month" : undefined } : null,
+    y: type === "scatter" || type === "bubble" ? { field: yField?.name ?? null, agg: yAgg } : null,
     filters,
     sort,
     limit,

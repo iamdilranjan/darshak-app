@@ -6,6 +6,12 @@ import {
   ChartAreaIcon,
   ChartBarDecreasingIcon,
   ChartPieIcon,
+  ChartScatterIcon,
+  ChartCandlestickIcon,
+  ChartColumnStackedIcon,
+  ChartBarBigIcon,
+  CircleDotIcon,
+  Grid3x3Icon,
   ChartNoAxesColumnIcon,
   FunnelIcon,
   HashIcon,
@@ -33,6 +39,7 @@ import {
   defaultConfig,
   fieldsOf,
   runQuery,
+  SPLIT_TYPES,
   type Aggregation,
   type DateGrain,
   type FilterOp,
@@ -55,6 +62,12 @@ const TYPES: { id: WidgetType; label: string; icon: typeof HashIcon; hint: strin
   { id: "lollipop", label: "Lollipop", icon: LollipopIcon, hint: "Clean ranking with many groups" },
   { id: "waterfall", label: "Waterfall", icon: WaypointsIcon, hint: "How parts add up, or change period to period" },
   { id: "histogram", label: "Histogram", icon: ChartNoAxesColumnIcon, hint: "How values are spread across ranges" },
+  { id: "stacked", label: "Stacked", icon: ChartColumnStackedIcon, hint: "Totals split into parts" },
+  { id: "grouped", label: "Grouped", icon: ChartBarBigIcon, hint: "Compare parts side by side" },
+  { id: "heatmap", label: "Heatmap", icon: Grid3x3Icon, hint: "Two columns at once, darker = more" },
+  { id: "scatter", label: "Scatter", icon: ChartScatterIcon, hint: "Do two numbers move together?" },
+  { id: "bubble", label: "Bubble", icon: CircleDotIcon, hint: "Groups by two measures, size = rows" },
+  { id: "box", label: "Box plot", icon: ChartCandlestickIcon, hint: "Spread of a number in each group" },
   { id: "table", label: "Table", icon: TableIcon, hint: "Exact values" },
 ];
 
@@ -118,6 +131,10 @@ function EditorForm({
   const fields = useMemo(() => (dataset ? fieldsOf(dataset, dataset.metrics) : []), [dataset]);
   const numericFields = fields.filter((f) => f.type === "integer" || f.type === "number");
   const binned = config.type === "histogram";
+  const split = SPLIT_TYPES.includes(config.type);
+  const needsGroup = config.type !== "kpi" && config.type !== "scatter";
+  const categoricalFields = fields.filter((f) => !f.metric && (f.type === "text" || f.type === "boolean" || f.type === "date"));
+  const seriesIsDate = fields.find((f) => f.name === config.series?.field)?.type === "date";
   // Histograms group a number column into ranges; every other chart groups by a category or date.
   const groupFields = binned
     ? numericFields
@@ -151,6 +168,48 @@ function EditorForm({
   }
 
   function changeType(type: WidgetType) {
+    const numbers = numericFields.filter((f) => !f.metric);
+    const pickNumber = (not?: string | null) =>
+      numericFields.find((f) => f.name === config.measure.field && f.name !== not) ?? numbers.find((f) => f.name !== not) ?? numericFields[0];
+    const pickGroup = (not?: string) =>
+      categoricalFields.find((f) => f.name === config.groupBy?.field && f.name !== not && f.type !== "date") ??
+      categoricalFields.find((f) => f.type !== "date" && f.name !== not) ??
+      categoricalFields.find((f) => f.name !== not);
+    const g = (f: { name: string; type: string } | undefined) =>
+      f ? { field: f.name, grain: f.type === "date" ? ("month" as const) : undefined } : null;
+
+    if (type === "scatter") {
+      const x = pickNumber();
+      const y = numbers.find((f) => f.name !== x?.name) ?? x;
+      set({ type, groupBy: null, series: null, measure: { field: x?.name ?? null, agg: "sum" }, y: { field: y?.name ?? null, agg: "sum" } });
+      return;
+    }
+    if (type === "bubble") {
+      const x = pickNumber();
+      const y = numbers.find((f) => f.name !== x?.name);
+      set({
+        type,
+        groupBy: g(pickGroup()),
+        series: null,
+        measure: { field: x?.name ?? null, agg: x ? "sum" : "count" },
+        y: y ? { field: y.name, agg: "avg" } : { field: null, agg: "count" },
+      });
+      return;
+    }
+    if (type === "box") {
+      set({ type, groupBy: g(pickGroup()), series: null, measure: { field: pickNumber()?.name ?? null, agg: "sum" } });
+      return;
+    }
+    if (SPLIT_TYPES.includes(type)) {
+      const group = pickGroup();
+      const date = categoricalFields.find((f) => f.type === "date");
+      const series =
+        categoricalFields.find((f) => f.name === config.series?.field && f.name !== group?.name) ??
+        (type === "heatmap" && date && date.name !== group?.name ? date : undefined) ??
+        categoricalFields.find((f) => f.type !== "date" && f.name !== group?.name);
+      set({ type, groupBy: g(group), series: g(series) });
+      return;
+    }
     if (type === "histogram") {
       const field = numericFields.find((f) => f.name === config.measure.field) ?? numericFields[0];
       set({ type, groupBy: field ? { field: field.name, bins: 10 } : null, measure: { field: null, agg: "count" } });
@@ -232,8 +291,40 @@ function EditorForm({
             </div>
           </Field>
 
+          {config.type === "scatter" ? (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="X axis">
+                <NativeSelect value={config.measure.field ?? ""} onChange={(e) => set({ measure: { field: e.target.value, agg: "sum" } })}>
+                  {numericFields.map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+              <Field label="Y axis">
+                <NativeSelect value={config.y?.field ?? ""} onChange={(e) => set({ y: { field: e.target.value, agg: "sum" } })}>
+                  {numericFields.map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            </div>
+          ) : config.type === "box" ? (
+            <Field label="Values of">
+              <NativeSelect value={config.measure.field ?? ""} onChange={(e) => set({ measure: { field: e.target.value, agg: "sum" } })}>
+                {numericFields.map((f) => (
+                  <option key={f.name} value={f.name}>
+                    {f.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          ) : (
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Measure">
+            <Field label={config.type === "bubble" ? "X measure" : "Measure"}>
               <NativeSelect
                 value={config.measure.field ?? ""}
                 onChange={(e) => {
@@ -278,8 +369,40 @@ function EditorForm({
               </NativeSelect>
             </Field>
           </div>
+          )}
 
-          {config.type !== "kpi" && (
+          {config.type === "bubble" && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Y measure">
+                <NativeSelect
+                  value={config.y?.field ?? ""}
+                  onChange={(e) => set({ y: e.target.value ? { field: e.target.value, agg: "avg" } : { field: null, agg: "count" } })}
+                >
+                  <option value="">Number of rows</option>
+                  {numericFields.map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+              <Field label="Calculate">
+                <NativeSelect
+                  value={config.y?.agg ?? "count"}
+                  disabled={!config.y?.field}
+                  onChange={(e) => set({ y: { field: config.y?.field ?? null, agg: e.target.value as Aggregation } })}
+                >
+                  {(Object.keys(AGG_LABELS) as Aggregation[]).map((a) => (
+                    <option key={a} value={a}>
+                      {AGG_LABELS[a]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            </div>
+          )}
+
+          {needsGroup && (
             <div className="grid grid-cols-2 gap-3">
               <Field label={binned ? "Ranges of" : "Group by"}>
                 <NativeSelect
@@ -345,6 +468,45 @@ function EditorForm({
                     <option value="value-desc:20">Top 20</option>
                     <option value="value-asc:10">Bottom 10</option>
                     <option value="label:0">All, A–Z</option>
+                  </NativeSelect>
+                </Field>
+              )}
+            </div>
+          )}
+
+          {split && (
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={config.type === "heatmap" ? "Across (columns)" : "Split by"}>
+                <NativeSelect
+                  value={config.series?.field ?? ""}
+                  onChange={(e) => {
+                    const f = categoricalFields.find((x) => x.name === e.target.value);
+                    set({ series: f ? { field: f.name, grain: f.type === "date" ? "month" : undefined } : null });
+                  }}
+                >
+                  <option value="" disabled>
+                    Choose a column
+                  </option>
+                  {categoricalFields
+                    .filter((f) => f.name !== config.groupBy?.field)
+                    .map((f) => (
+                      <option key={f.name} value={f.name}>
+                        {f.name}
+                      </option>
+                    ))}
+                </NativeSelect>
+              </Field>
+              {seriesIsDate && (
+                <Field label="Period">
+                  <NativeSelect
+                    value={config.series?.grain ?? "month"}
+                    onChange={(e) => set({ series: { field: config.series!.field, grain: e.target.value as DateGrain } })}
+                  >
+                    {GRAINS.map((g) => (
+                      <option key={g} value={g}>
+                        {g[0].toUpperCase() + g.slice(1)}
+                      </option>
+                    ))}
                   </NativeSelect>
                 </Field>
               )}
@@ -453,7 +615,7 @@ function EditorForm({
               ) : preview && "error" in preview ? (
                 <p className="flex h-full items-center justify-center text-sm text-destructive">{preview.error}</p>
               ) : preview ? (
-                config.type !== "kpi" && !config.groupBy ? (
+                (needsGroup && !config.groupBy) || (split && !config.series) ? (
                   <p className="flex h-full items-center justify-center text-sm text-muted-foreground">Choose a column to group by.</p>
                 ) : (
                   <WidgetView config={config} result={preview.result} />
@@ -470,7 +632,7 @@ function EditorForm({
         <Button variant="outline" onClick={onCancel} disabled={busy}>
           Cancel
         </Button>
-        <Button onClick={save} disabled={busy || !dataset || (config.type !== "kpi" && !config.groupBy)}>
+        <Button onClick={save} disabled={busy || !dataset || (needsGroup && !config.groupBy) || (split && !config.series)}>
           {busy && <Loader2Icon className="animate-spin" />}
           {initial ? "Save changes" : "Add to dashboard"}
         </Button>
@@ -503,6 +665,10 @@ function starterConfig(dataset: DatasetOption | undefined): WidgetConfig {
 
 export function autoTitle(config: WidgetConfig) {
   if (config.type === "histogram" && config.groupBy) return `Distribution of ${config.groupBy.field}`;
+  if (config.type === "scatter") return `${config.y?.field ?? "Y"} vs ${config.measure.field ?? "X"}`;
+  if (config.type === "box" && config.groupBy) return `Spread of ${config.measure.field} by ${config.groupBy.field}`;
+  if (SPLIT_TYPES.includes(config.type) && config.groupBy && config.series)
+    return `${measureLabel(config)} by ${config.groupBy.field} and ${config.series.field}`;
   const what = measureLabel(config);
   return config.type === "kpi" || !config.groupBy ? what : `${what} by ${config.groupBy.field}`;
 }

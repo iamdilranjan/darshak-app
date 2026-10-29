@@ -209,13 +209,27 @@ function summarize(config: WidgetConfig, result: QueryResult) {
   if (result.kind === "single") {
     return { title: config.title, rows_matched: result.rows, value: round(result.value), format: config.format };
   }
-  return {
-    title: config.title,
-    rows_matched: result.rows,
-    groups: result.points.length,
-    points: result.points.slice(0, 30).map((p) => [p.label, round(p.value)]),
-    format: config.format,
-  };
+  const base = { title: config.title, rows_matched: result.rows, format: config.format };
+  switch (result.kind) {
+    case "series":
+      return { ...base, groups: result.points.length, points: result.points.slice(0, 30).map((p) => [p.label, round(p.value)]) };
+    case "matrix":
+      return {
+        ...base,
+        rows: result.rowLabels.slice(0, 15),
+        columns: result.colLabels,
+        cells: result.cells.slice(0, 15).map((r) => r.map(round)),
+      };
+    case "points":
+      return result.points[0]?.label !== undefined
+        ? { ...base, bubbles: result.points.slice(0, 30).map((p) => ({ group: p.label, x: round(p.x), y: round(p.y), rows: p.size })) }
+        : { ...base, dots: result.points.length, sample: result.points.slice(0, 20).map((p) => [round(p.x), round(p.y)]) };
+    case "boxes":
+      return {
+        ...base,
+        groups: result.boxes.slice(0, 20).map((b) => ({ group: b.label, min: round(b.min), q1: round(b.q1), median: round(b.median), q3: round(b.q3), max: round(b.max), outliers: b.outliers, n: b.n })),
+      };
+  }
 }
 
 function round(v: number | null) {

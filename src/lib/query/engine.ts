@@ -24,7 +24,16 @@ export type WidgetType =
   | "pareto"
   | "lollipop"
   | "waterfall"
-  | "histogram";
+  | "histogram"
+  | "stacked"
+  | "grouped"
+  | "heatmap"
+  | "scatter"
+  | "bubble"
+  | "box";
+
+// Charts that break each group down by a second column ("Split by").
+export const SPLIT_TYPES: WidgetType[] = ["stacked", "grouped", "heatmap"];
 
 // Chart types that group by a number column's ranges instead of categories or dates.
 export const BINNED_TYPES: WidgetType[] = ["histogram"];
@@ -39,6 +48,10 @@ export type WidgetConfig = {
   limit: number;
   color: number; // 1-5, a slot in the validated chart palette
   format: ValueFormat;
+  // stacked / grouped / heatmap: the second column each group is split by.
+  series?: { field: string; grain?: DateGrain } | null;
+  // scatter: the Y number column (measure.field is X). bubble: the Y measure per group.
+  y?: { field: string | null; agg: Aggregation } | null;
   // KPIs only: show change vs the previous month and a monthly sparkline, using this date column.
   compare?: { dateField: string };
 };
@@ -47,8 +60,13 @@ export type Metric = { name: string; formula: string; format: ValueFormat };
 
 export type KpiTrend = { spark: number[]; change: number | null; current: string; previous: string | null };
 
+export type BoxStats = { label: string; min: number; q1: number; median: number; q3: number; max: number; outliers: number; n: number };
+
 export type QueryResult =
   | { kind: "single"; value: number | null; rows: number; trend?: KpiTrend }
+  | { kind: "matrix"; rowLabels: string[]; colLabels: string[]; cells: (number | null)[][]; rows: number }
+  | { kind: "points"; points: { x: number; y: number; size?: number; label?: string }[]; rows: number; sampled: boolean }
+  | { kind: "boxes"; boxes: BoxStats[]; rows: number }
   | { kind: "series"; points: { label: string; value: number }[]; rows: number };
 
 export type Table = { columns: ColumnInfo[]; rows: Cell[][] };
@@ -114,6 +132,95 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
     config.measure.agg === "count" || config.measure.agg === "distinct" ? raw(row, field) ?? num(row, field) : num(row, field),
   );
 
+  // Scatter: one dot per row (evenly sampled when there are many).
+  if (config.type === "scatter") {
+    const xField = config.measure.field;
+    const yField = config.y?.field;
+    if (!xField || !yField) return { kind: "points", points: [], rows: rows.length, sampled: false };
+    const all = rows.flatMap((row) => {
+      const x = num(row, xField);
+      const y = num(row, yField);
+      return x === null || y === null ? [] : [{ x, y }];
+    });
+    const step = Math.max(1, Math.ceil(all.length / MAX_POINTS));
+    return { kind: "points", points: all.filter((_, i) => i % step === 0), rows: rows.length, sampled: step > 1 };
+  }
+
+  const keyOf = (row: Cell[], g: { field: string; grain?: DateGrain }) => {
+    if (types.get(g.field) === "date") {
+      const d = toDate(raw(row, g.field));
+      return d ? bucket(d, g.grain ?? "month") : null;
+    }
+    const v = raw(row, g.field);
+    return v === null ? "(blank)" : String(v);
+  };
+  const groupRows = (g: { field: string; grain?: DateGrain }, source: Cell[][]) => {
+    const groups = new Map<string, Cell[][]>();
+    for (const row of source) {
+      const key = keyOf(row, g);
+      if (key === null) continue;
+      const list = groups.get(key);
+      if (list) list.push(row);
+      else groups.set(key, [row]);
+    }
+    return groups;
+  };
+  const isDateField = (field: string) => types.get(field) === "date";
+
+  // Bubble: per group, X = measure, Y = second measure, size = number of rows.
+  if (config.type === "bubble" && config.groupBy) {
+    const yAgg = config.y ?? { field: null, agg: "count" as const };
+    const aggregateY = (group: Cell[][]) =>
+      aggregateRows(group, yAgg, (row, field) => (yAgg.agg === "count" || yAgg.agg === "distinct" ? raw(row, field) ?? num(row, field) : num(row, field)));
+    const points = [...groupRows(config.groupBy, rows).entries()]
+      .map(([label, group]) => ({ label, x: aggregate(group), y: aggregateY(group), size: group.length }))
+      .filter((p): p is { label: string; x: number; y: number; size: number } => p.x !== null && p.y !== null)
+      .sort((a, b) => b.size - a.size)
+      .slice(0, config.limit > 0 ? config.limit : 50);
+    return { kind: "points", points, rows: rows.length, sampled: false };
+  }
+
+  // Box plot: the spread of a number column within each group.
+  if (config.type === "box" && config.groupBy && config.measure.field) {
+    const field = config.measure.field;
+    const boxes = [...groupRows(config.groupBy, rows).entries()]
+      .map(([label, group]) => boxStats(label, group.map((row) => num(row, field)).filter((v): v is number => v !== null)))
+      .filter((b): b is BoxStats => b !== null);
+    if (isDateField(config.groupBy.field)) boxes.sort((a, b) => a.label.localeCompare(b.label));
+    else boxes.sort((a, b) => b.median - a.median);
+    return { kind: "boxes", boxes: boxes.slice(0, config.limit > 0 ? config.limit : 20), rows: rows.length };
+  }
+
+  // Stacked / grouped / heatmap: group × split-by matrix. Splits beyond the top five fold into "Other".
+  if (SPLIT_TYPES.includes(config.type) && config.groupBy && config.series) {
+    const maxCols = config.type === "heatmap" ? 24 : 5;
+    const byRow = groupRows(config.groupBy, rows);
+    const colTotals = new Map<string, number>();
+    for (const [key, group] of groupRows(config.series, rows)) colTotals.set(key, aggregate(group) ?? 0);
+    const seriesIsDate = isDateField(config.series.field);
+    const ranked = [...colTotals.keys()].sort((a, b) => (seriesIsDate ? a.localeCompare(b) : colTotals.get(b)! - colTotals.get(a)!));
+    const kept = ranked.slice(0, maxCols);
+    const hasOther = ranked.length > maxCols && config.type !== "heatmap";
+    const colLabels = hasOther ? [...kept, "Other"] : kept;
+
+    let rowEntries = [...byRow.entries()].map(([label, group]) => ({ label, group, total: aggregate(group) ?? 0 }));
+    if (isDateField(config.groupBy.field)) rowEntries.sort((a, b) => a.label.localeCompare(b.label));
+    else rowEntries.sort((a, b) => b.total - a.total);
+    if (!isDateField(config.groupBy.field) && config.limit > 0) rowEntries = rowEntries.slice(0, config.limit);
+
+    const keptSet = new Set(kept);
+    const cells = rowEntries.map(({ group }) => {
+      const split = groupRows(config.series!, group);
+      const row = kept.map((col) => (split.has(col) ? aggregate(split.get(col)!) : null));
+      if (hasOther) {
+        const rest = [...split.entries()].filter(([k]) => !keptSet.has(k)).flatMap(([, g]) => g);
+        row.push(rest.length ? aggregate(rest) : null);
+      }
+      return row;
+    });
+    return { kind: "matrix", rowLabels: rowEntries.map((e) => e.label), colLabels, cells, rows: rows.length };
+  }
+
   if (!config.groupBy || config.type === "kpi") {
     const single: QueryResult = { kind: "single", value: aggregate(rows), rows: rows.length };
     if (config.type === "kpi" && config.compare && types.get(config.compare.dateField) === "date") {
@@ -158,6 +265,32 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   if (!isDate && config.limit > 0) points = points.slice(0, config.limit);
 
   return { kind: "series", points, rows: rows.length };
+}
+
+const MAX_POINTS = 1500;
+
+function boxStats(label: string, values: number[]): BoxStats | null {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const q = (p: number) => {
+    const pos = (sorted.length - 1) * p;
+    const lo = Math.floor(pos);
+    return sorted[lo] + (sorted[Math.ceil(pos)] - sorted[lo]) * (pos - lo);
+  };
+  const q1 = q(0.25);
+  const q3 = q(0.75);
+  const fence = 1.5 * (q3 - q1);
+  const inside = sorted.filter((v) => v >= q1 - fence && v <= q3 + fence);
+  return {
+    label,
+    min: inside[0] ?? sorted[0],
+    q1,
+    median: q(0.5),
+    q3,
+    max: inside[inside.length - 1] ?? sorted[sorted.length - 1],
+    outliers: sorted.length - inside.length,
+    n: sorted.length,
+  };
 }
 
 // Equal-width ranges over a number column, in order (empty ranges kept so the shape is honest).

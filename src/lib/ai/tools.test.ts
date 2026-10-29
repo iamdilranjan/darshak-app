@@ -53,6 +53,30 @@ describe("toWidgetConfig", () => {
     ).toBe("donut");
   });
 
+  it("builds two-dimension charts and checks their extra fields", () => {
+    expect(
+      toWidgetConfig(
+        { visual: "stacked", title: "t", measure_field: "Revenue", aggregation: "sum", group_by: "Region", split_by: "Order Date" },
+        fields,
+      ).series,
+    ).toEqual({ field: "Order Date", grain: "month" });
+    expect(
+      toWidgetConfig({ visual: "scatter", title: "t", measure_field: "Revenue", aggregation: "sum", y_field: "Profit" }, fields),
+    ).toMatchObject({ groupBy: null, measure: { field: "Revenue" }, y: { field: "Profit" } });
+    expect(
+      toWidgetConfig(
+        { visual: "bubble", title: "t", measure_field: "Revenue", aggregation: "sum", group_by: "Region", y_field: "Profit", y_aggregation: "max" },
+        fields,
+      ).y,
+    ).toEqual({ field: "Profit", agg: "max" });
+
+    const bad = (args: object) => () => toWidgetConfig({ title: "t", aggregation: "sum", ...args }, fields);
+    expect(bad({ visual: "stacked", measure_field: "Revenue", group_by: "Region" })).toThrow(/needs split_by/);
+    expect(bad({ visual: "heatmap", measure_field: "Revenue", group_by: "Region", split_by: "Region" })).toThrow(/different/);
+    expect(bad({ visual: "scatter", measure_field: "Revenue" })).toThrow(/y_field/);
+    expect(bad({ visual: "box", measure_field: "Region", aggregation: "count", group_by: "Order Date" })).toThrow(/number column/);
+  });
+
   it("clamps limits and falls back to safe defaults", () => {
     const c = toWidgetConfig(
       { visual: "bar", title: "", measure_field: "Profit", aggregation: "avg", group_by: "Region", limit: 999, sort: "weird", format: "x" },
