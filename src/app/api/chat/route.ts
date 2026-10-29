@@ -1,0 +1,197 @@
+import type { ChatEvent, Visual } from "@/lib/ai/events";
+import { groqConfigured, streamChat, type ChatMessage } from "@/lib/ai/groq";
+import { buildSystemPrompt } from "@/lib/ai/prompt";
+import { QUERY_TOOL, toWidgetConfig, ToolArgumentError } from "@/lib/ai/tools";
+import type { Analysis } from "@/lib/datasets/analyze";
+import type { ColumnInfo } from "@/lib/datasets/parse";
+import { loadServerTable } from "@/lib/datasets/server-table";
+import { fieldsOf, runQuery, type Metric, type QueryResult, type WidgetConfig } from "@/lib/query/engine";
+import { createClient } from "@/lib/supabase/server";
+import type { Json } from "@/lib/supabase/database.types";
+
+export const maxDuration = 60;
+
+const MAX_STEPS = 5;
+const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 100);
+
+export async function POST(request: Request) {
+  if (!groqConfigured()) return Response.json({ error: "AI is not set up yet (missing GROQ_API_KEY)." }, { status: 503 });
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "Please log in again." }, { status: 401 });
+
+  const body = (await request.json().catch(() => null)) as { chatId?: string; datasetId?: string; message?: string } | null;
+  const message = body?.message?.trim().slice(0, 2000);
+  if (!message || !body?.datasetId) return Response.json({ error: "Message and dataset are required." }, { status: 400 });
+
+  // RLS: returns the dataset only if the user is a member of its workspace.
+  const { data: dataset } = await supabase
+    .from("datasets")
+    .select("id, org_id, name, file_path, file_name, row_count, columns, analysis, dataset_metrics(name, formula, format), organizations(ai_context)")
+    .eq("id", body.datasetId)
+    .maybeSingle();
+  if (!dataset) return Response.json({ error: "Dataset not found." }, { status: 404 });
+
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count: usedToday } = await supabase
+    .from("chat_messages")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("role", "assistant")
+    .gte("created_at", since);
+  if ((usedToday ?? 0) >= DAILY_LIMIT) {
+    return Response.json({ error: `You've reached today's limit of ${DAILY_LIMIT} AI answers. Try again tomorrow.` }, { status: 429 });
+  }
+
+  // Find or create the chat.
+  let chatId = body.chatId ?? null;
+  if (chatId) {
+    const { data: chat } = await supabase.from("chats").select("id").eq("id", chatId).maybeSingle();
+    if (!chat) return Response.json({ error: "Chat not found." }, { status: 404 });
+  } else {
+    const { data: chat, error } = await supabase
+      .from("chats")
+      .insert({ org_id: dataset.org_id, dataset_id: dataset.id, title: message.slice(0, 80) })
+      .select("id")
+      .single();
+    if (error || !chat) return Response.json({ error: "Couldn't start a chat." }, { status: 500 });
+    chatId = chat.id;
+  }
+
+  const { data: history } = await supabase
+    .from("chat_messages")
+    .select("role, content, visuals")
+    .eq("chat_id", chatId)
+    .order("created_at", { ascending: false })
+    .limit(12);
+
+  await supabase.from("chat_messages").insert({ chat_id: chatId, org_id: dataset.org_id, role: "user", content: message });
+
+  const columns = dataset.columns as unknown as ColumnInfo[];
+  const metrics: Metric[] = dataset.dataset_metrics.map((m) => ({ name: m.name, formula: m.formula, format: m.format as Metric["format"] }));
+  const analysis = (dataset.analysis as unknown as Analysis | null) ?? null;
+  const fields = fieldsOf({ columns }, metrics);
+
+  const messages: ChatMessage[] = [
+    {
+      role: "system",
+      content: buildSystemPrompt({
+        datasetName: dataset.name,
+        rowCount: dataset.row_count,
+        columns,
+        metrics,
+        analysis: analysis?.version ? analysis : null,
+        aiContext: dataset.organizations?.ai_context ?? null,
+      }),
+    },
+    ...(history ?? []).reverse().map((m): ChatMessage => {
+      const shown = (m.visuals as unknown as Visual[]).map((v) => v.config.title);
+      return m.role === "user"
+        ? { role: "user", content: m.content }
+        : { role: "assistant", content: m.content + (shown.length ? `\n[Visuals shown: ${shown.join("; ")}]` : "") };
+    }),
+    { role: "user", content: message },
+  ];
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (event: ChatEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      send({ type: "chat", chatId: chatId! });
+
+      const visuals: Visual[] = [];
+      let answer = "";
+      try {
+        send({ type: "status", text: "Reading your data…" });
+        const table = await loadServerTable(supabase, { filePath: dataset.file_path, fileName: dataset.file_name });
+
+        for (let step = 0; step < MAX_STEPS; step++) {
+          let done: { content: string; toolCalls: { id: string; function: { name: string; arguments: string } }[] } | null = null;
+          for await (const event of streamChat({ messages, tools: [QUERY_TOOL], signal: request.signal })) {
+            if (event.type === "text") {
+              answer += event.delta;
+              send({ type: "text", delta: event.delta });
+            } else {
+              done = event;
+            }
+          }
+          if (!done || !done.toolCalls.length) break;
+
+          messages.push({ role: "assistant", content: done.content || null, tool_calls: done.toolCalls.map((c) => ({ ...c, type: "function" as const })) });
+          for (const call of done.toolCalls) {
+            messages.push({ role: "tool", tool_call_id: call.id, content: runTool(call.function.arguments) });
+          }
+          if (answer && !answer.endsWith("\n")) {
+            answer += "\n\n";
+            send({ type: "text", delta: "\n\n" });
+          }
+        }
+
+        function runTool(rawArgs: string) {
+          try {
+            const config = toWidgetConfig(JSON.parse(rawArgs || "{}"), fields);
+            send({ type: "status", text: `Calculating: ${config.title}` });
+            const result = runQuery(table, metrics, config);
+            const visual = { datasetId: dataset!.id, config, result };
+            visuals.push(visual);
+            send({ type: "visual", visual });
+            return JSON.stringify(summarize(config, result));
+          } catch (e) {
+            const msg = e instanceof ToolArgumentError || e instanceof SyntaxError ? e.message : "Query failed.";
+            return JSON.stringify({ error: msg });
+          }
+        }
+
+        if (!answer.trim() && !visuals.length) {
+          answer = "I couldn't find an answer to that in this dataset. Try rephrasing, or ask about one of its columns.";
+          send({ type: "text", delta: answer });
+        }
+
+        const { data: saved } = await supabase
+          .from("chat_messages")
+          .insert({
+            chat_id: chatId!,
+            org_id: dataset.org_id,
+            role: "assistant",
+            content: answer.trim(),
+            visuals: visuals as unknown as NonNullable<Json>,
+          })
+          .select("id")
+          .single();
+        await supabase.from("chats").update({ dataset_id: dataset.id }).eq("id", chatId!);
+        send({ type: "done", messageId: saved?.id ?? null });
+      } catch (e) {
+        if (!request.signal.aborted) {
+          send({ type: "error", message: e instanceof Error ? e.message : "Something went wrong." });
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+// What the model sees from a query: compact numbers, never raw rows.
+function summarize(config: WidgetConfig, result: QueryResult) {
+  if (result.kind === "single") {
+    return { title: config.title, rows_matched: result.rows, value: round(result.value), format: config.format };
+  }
+  return {
+    title: config.title,
+    rows_matched: result.rows,
+    groups: result.points.length,
+    points: result.points.slice(0, 30).map((p) => [p.label, round(p.value)]),
+    format: config.format,
+  };
+}
+
+function round(v: number | null) {
+  return v === null ? null : Math.round(v * 100) / 100;
+}

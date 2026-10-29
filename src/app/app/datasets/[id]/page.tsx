@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, Columns3Icon, HardDriveIcon, Rows3Icon, WandSparklesIcon } from "lucide-react";
+import { ChevronLeftIcon, Columns3Icon, HardDriveIcon, Rows3Icon, SparklesIcon, WandSparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -10,6 +10,7 @@ import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button
 import { InsightCard } from "@/components/datasets/insight-card";
 import { MetricsEditor } from "@/components/datasets/metrics-editor";
 import { IconTile } from "@/components/icon-tile";
+import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { fmtNum, type ColumnStats } from "@/lib/datasets/analyze";
 import { formatBytes } from "@/lib/datasets/parse";
@@ -60,6 +61,10 @@ async function DatasetContent({ params }: Pick<PageProps<"/app/datasets/[id]">, 
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href={`/app/chat?dataset=${dataset.id}`} className={buttonVariants()}>
+            <SparklesIcon />
+            Ask AI
+          </Link>
           {dataset.analysis && (
             <AnalyzeButton
               id={dataset.id}

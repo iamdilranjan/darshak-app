@@ -64,13 +64,15 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Dashboard end-to-end test (login karke)
 - [ ] Org settings: AI business context, language, currency (Phase 5 ke saath)
 
-## Phase 5 — AI chat
-- [ ] Chat UI per dataset + history (`chats` table)
-- [ ] DuckDB integration (server par, AI ke SQL ke liye)
-- [ ] LLM tool-calling → SQL → DuckDB (read-only, timeout, row limit)
-- [ ] Jawab mein generated SQL + chart dikhana
-- [ ] "Add to dashboard" from chat
-- [ ] AI usage tracking
+## Phase 5 — AI chat (Groq)
+- [x] `chats`, `chat_messages` (har user ke private) + `organizations.ai_context` + RLS (SQL test)
+- [x] AI query tool → hamara query engine (SQL/DuckDB ki jagah: safe, verifiable, dashboard-ready) + strict argument validation (tests)
+- [x] Groq streaming client, tool loop (max 5 steps), system prompt (dataset schema + stats, Hindi/Hinglish support)
+- [x] Chat UI: history sidebar, live streaming answers, markdown, har answer ke saath chart/KPI/table
+- [x] Visual card: chart type switch, "Show query", "Add to dashboard"
+- [x] Suggested questions, Ask AI button on dataset page, per-user daily limit (AI_DAILY_LIMIT)
+- [ ] GROQ_API_KEY add karke live test
+- [ ] Workspace settings page: AI business context, language, currency
 
 ## Phase 6 — Reports & sharing
 - [ ] PDF export

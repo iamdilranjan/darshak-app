@@ -80,8 +80,9 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
     );
   }
 
+  // key: remount on type change so Recharts doesn't morph bars into columns mid-animation
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer key={config.type} width="100%" height="100%">
       {config.type === "line" ? (
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />

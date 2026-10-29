@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+
+import { toWidgetConfig, ToolArgumentError, type FieldInfo } from "@/lib/ai/tools";
+
+const fields: FieldInfo[] = [
+  { name: "Order Date", type: "date" },
+  { name: "Region", type: "text" },
+  { name: "Revenue", type: "number" },
+  { name: "Profit", type: "number" },
+];
+
+describe("toWidgetConfig", () => {
+  it("builds a grouped chart config, matching field names case-insensitively", () => {
+    const c = toWidgetConfig(
+      {
+        visual: "bar",
+        title: "Revenue by region",
+        measure_field: "revenue",
+        aggregation: "sum",
+        group_by: "region",
+        filters: [{ field: "Region", op: "neq", value: "East" }],
+        limit: 5,
+        format: "currency",
+      },
+      fields,
+    );
+    expect(c).toMatchObject({
+      type: "bar",
+      measure: { field: "Revenue", agg: "sum" },
+      groupBy: { field: "Region" },
+      filters: [{ field: "Region", op: "neq", value: "East" }],
+      limit: 5,
+      format: "currency",
+    });
+  });
+
+  it("defaults the date grain to month and ignores group_by on KPIs", () => {
+    expect(
+      toWidgetConfig({ visual: "line", title: "t", measure_field: "Revenue", aggregation: "sum", group_by: "Order Date" }, fields)
+        .groupBy,
+    ).toEqual({ field: "Order Date", grain: "month" });
+    expect(
+      toWidgetConfig({ visual: "kpi", title: "t", measure_field: null, aggregation: "count", group_by: "Region" }, fields).groupBy,
+    ).toBeNull();
+  });
+
+  it("clamps limits and falls back to safe defaults", () => {
+    const c = toWidgetConfig(
+      { visual: "bar", title: "", measure_field: "Profit", aggregation: "avg", group_by: "Region", limit: 999, sort: "weird", format: "x" },
+      fields,
+    );
+    expect(c).toMatchObject({ limit: 50, sort: "value-desc", format: "number", title: "Result" });
+  });
+
+  it("explains mistakes so the model can retry", () => {
+    const bad = (args: object) => () => toWidgetConfig(args, fields);
+    expect(bad({ visual: "pie", aggregation: "sum" })).toThrow(ToolArgumentError);
+    expect(bad({ visual: "kpi", measure_field: "Sales", aggregation: "sum" })).toThrow(/Unknown measure_field "Sales". Use one of/);
+    expect(bad({ visual: "kpi", measure_field: "Region", aggregation: "sum" })).toThrow(/not numeric/);
+    expect(bad({ visual: "bar", measure_field: "Revenue", aggregation: "sum" })).toThrow(/needs group_by/);
+    expect(bad({ visual: "bar", measure_field: "Revenue", aggregation: "sum", group_by: "Profit" })).toThrow(/numeric/);
+    expect(bad({ visual: "kpi", measure_field: null, aggregation: "sum" })).toThrow(/use aggregation 'count'/);
+  });
+});

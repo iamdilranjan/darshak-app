@@ -5,7 +5,59 @@ export type Database = {
   
   "public": {
           Tables: {
-            "dashboards": {
+            "chat_messages": {
+                  Row: {
+                    "chat_id": string,"content": string,"created_at": string,"id": string,"org_id": string,"role": string,"user_id": string,"visuals": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chat_id": string,"content"?: string,"created_at"?: string,"id"?: string,"org_id": string,"role": string,"user_id"?: string,"visuals"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "chat_id"?: string,"content"?: string,"created_at"?: string,"id"?: string,"org_id"?: string,"role"?: string,"user_id"?: string,"visuals"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chat_messages_chat_id_fkey"
+      columns: ["chat_id"]
+isOneToOne: false
+      referencedRelation: "chats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_messages_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chats": {
+                  Row: {
+                    "created_at": string,"dataset_id": string | null,"id": string,"org_id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dataset_id"?: string | null,"id"?: string,"org_id": string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"dataset_id"?: string | null,"id"?: string,"org_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chats_dataset_id_fkey"
+      columns: ["dataset_id"]
+isOneToOne: false
+      referencedRelation: "datasets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chats_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dashboards": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"layout": NonNullable<Json>,"name": string,"org_id": string,"updated_at": string
                   }
@@ -93,14 +145,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"name": string
+                    "ai_context": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                    "ai_context"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     
@@ -165,6 +217,9 @@ isOneToOne: false
                            },
 "is_org_member":
 { Args: { "p_org_id": string }; Returns: boolean
+                           },
+"owns_chat":
+{ Args: { "p_chat_id": string,"p_org_id": string }; Returns: boolean
                            },
 "same_org_dashboard":
 { Args: { "p_dashboard_id": string,"p_org_id": string }; Returns: boolean

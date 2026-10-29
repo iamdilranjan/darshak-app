@@ -12,14 +12,16 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-const sections = [
+type NavItem = { href: string; label: string; icon: typeof LayoutGridIcon; soon?: boolean };
+
+const sections: { title: string; items: NavItem[] }[] = [
   {
     title: "Main",
     items: [
       { href: "/app", label: "Overview", icon: LayoutGridIcon },
       { href: "/app/datasets", label: "Datasets", icon: DatabaseIcon },
       { href: "/app/dashboards", label: "Dashboards", icon: LayoutDashboardIcon },
-      { href: "/app/chat", label: "AI Chat", icon: MessagesSquareIcon, soon: true },
+      { href: "/app/chat", label: "AI Chat", icon: MessagesSquareIcon },
     ],
   },
   {
