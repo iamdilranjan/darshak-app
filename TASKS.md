@@ -1,0 +1,88 @@
+# Darshak SaaS — Task Checklist
+
+Purane Flask app ([darshak-business-analyst-agent](https://github.com/iamdilranjan/darshak-business-analyst-agent))
+ko Next.js + TypeScript mein multi-user SaaS ke roop mein dobara banana.
+
+**Stack:** Next.js (App Router) · TypeScript · Tailwind + shadcn/ui · Supabase (Auth, Postgres, Storage, RLS) ·
+DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
+
+**Decisions (badal sakte hain):**
+- AI key: platform key, plans mein AI message limit (BYO key optional baad mein)
+- MVP customization: dashboard builder, chart customization, custom metrics, AI context
+- Baad mein (paid plans): branding/white-label, scheduled reports, alerts
+
+---
+
+## Phase 0 — Setup
+- [x] Next.js + TypeScript + Tailwind project
+- [x] shadcn/ui setup
+- [x] Basic landing page
+- [x] Task checklist + README + `.env.example`
+- [x] GitHub Actions CI (lint, typecheck, build)
+- [x] Private GitHub repo
+- [ ] Vercel par deploy (preview + production)
+
+## Phase 1 — Auth + Multi-tenant
+- [ ] Supabase project banana (dev)
+- [ ] Supabase client (browser + server) + middleware/session refresh
+- [ ] Login / signup page (Google + email magic link)
+- [ ] Protected `/app` area + logout
+- [ ] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
+- [ ] RLS policies — har org ka data alag
+- [ ] Signup par personal organization auto-create
+- [ ] Organization switcher
+- [ ] Members invite (email) + role badalna
+
+## Phase 2 — Data upload
+- [ ] Private storage bucket (path: `org_id/dataset_id/...`)
+- [ ] Upload UI (drag & drop, progress), size limit
+- [ ] `datasets` table (name, file path, schema, row count, status)
+- [ ] File parse (CSV/Excel/JSON) + schema detection
+- [ ] Datasets list, preview table, delete
+
+## Phase 3 — Analysis
+- [ ] DuckDB integration
+- [ ] Column profiling (types, nulls, unique, min/max/mean)
+- [ ] Auto insights (trends, outliers, correlations)
+- [ ] Auto chart recommendations
+- [ ] Dataset overview dashboard
+
+## Phase 4 — Customization
+- [ ] `dashboards` table (layout JSON)
+- [ ] Drag-drop dashboard builder (react-grid-layout)
+- [ ] Chart editor (type, columns, colors, filters, labels)
+- [ ] Custom metrics / formulas (Profit = Revenue - Cost)
+- [ ] Org settings: AI business context, language, currency
+
+## Phase 5 — AI chat
+- [ ] Chat UI per dataset + history (`chats` table)
+- [ ] LLM tool-calling → SQL → DuckDB (read-only, timeout, row limit)
+- [ ] Jawab mein generated SQL + chart dikhana
+- [ ] "Add to dashboard" from chat
+- [ ] AI usage tracking
+
+## Phase 6 — Reports & sharing
+- [ ] PDF export
+- [ ] Share link (read-only, expiry)
+- [ ] CSV/JSON export
+
+## Phase 7 — Billing
+- [ ] Plans: Free / Pro / Business + limits
+- [ ] Stripe ya Razorpay checkout + webhooks
+- [ ] Usage limits enforce (uploads, rows, AI messages)
+- [ ] Billing settings page
+
+## Phase 8 — Launch-ready
+- [ ] Tests: Vitest (unit) + Playwright (e2e)
+- [ ] Sentry (errors) + PostHog (analytics)
+- [ ] Rate limiting (Upstash)
+- [ ] Security headers, input validation (zod)
+- [ ] Privacy Policy, Terms (DPDP Act)
+- [ ] Custom domain + production Supabase
+- [ ] Landing page polish, pricing page, docs
+
+## Later
+- [ ] Branding / white-label
+- [ ] Scheduled email reports
+- [ ] Alerts (metric thresholds)
+- [ ] Database connectors (PostgreSQL, MySQL, Google Sheets)
