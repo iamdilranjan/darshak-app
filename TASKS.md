@@ -138,4 +138,17 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [x] Workspace ki apni Groq key (Settings → AI), warna platform key
 - [x] Background sync cron (/api/cron/sync, Vercel Cron) — SUPABASE_SECRET_KEY + CRON_SECRET chahiye
 - [ ] Razorpay checkout + webhook (plan auto-upgrade)
-- [ ] Viewer role (sirf dekh sake)
+- [x] Viewer role (sirf dekh sake + AI) — DB policies + UI (SQL test)
+
+## Features v4
+- [x] Saved views + KPI comparison (month / last year / range vs previous / same dates last year)
+- [x] Excel/CSV export (har chart + filtered data), India map (state tile grid)
+- [x] Join two reports on a key (live, re-joins on sync)
+- [x] Chart comments with @mentions
+- [x] AI: "kyun hua?" (explain_change waterfall), "report banao" + Add all, voice (EN/HI)
+- [x] Home: AI across all reports
+- [x] Automations: scheduled summary + alerts by email (Resend), templates, send test, history
+- [x] Apps: Shopify, WooCommerce, Razorpay, Zoho Books, Google Analytics 4, Tally (mapper tests; live test baaki)
+- [x] Update a report by email (Postmark-style inbound webhook)
+- [ ] Live test: har app ke asli keys se, Resend domain, inbound email provider
+- [ ] Automations ke liye har 15 min wala scheduler (Vercel Pro ya cron-job.org)

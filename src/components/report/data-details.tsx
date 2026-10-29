@@ -7,7 +7,7 @@ import { fmtNum, type ColumnStats } from "@/lib/datasets/analyze";
 import type { Report } from "@/lib/reports/queries";
 
 // The raw-data corner of a report: columns, custom metrics and a preview. Collapsed by default.
-export function DataDetails({ dataset }: { dataset: Report["dataset"] }) {
+export function DataDetails({ dataset, emailUpdates }: { dataset: Report["dataset"]; emailUpdates?: React.ReactNode }) {
   return (
     <details className="group rounded-md border border-border bg-card shadow-card">
       <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
@@ -20,6 +20,7 @@ export function DataDetails({ dataset }: { dataset: Report["dataset"] }) {
       </summary>
 
       <div className="flex flex-col gap-4 border-t border-border p-4">
+        {emailUpdates}
         <div className="grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {dataset.columns.map((col) => (
             <div key={col.name} className="flex flex-col gap-1.5 bg-card px-4 py-3">

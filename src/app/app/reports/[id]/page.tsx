@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DataDetails } from "@/components/report/data-details";
+import { EmailUpdates } from "@/components/report/email-updates";
 import { ReportView } from "@/components/report/report-view";
 import { getAiConfig } from "@/lib/ai/key";
 import { getCurrentUser, getWorkspaces } from "@/lib/auth";
@@ -51,7 +52,16 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
       permissions={{ canManage, canEdit, canDelete, userId: user.id }}
       team={team.map((m) => ({ id: m.userId, name: m.name }))}
       suggestions={suggestQuestions(report.dataset.analysis, report.dataset.columns)}
-      dataSection={<DataDetails dataset={report.dataset} />}
+      dataSection={
+        <DataDetails
+          dataset={report.dataset}
+          emailUpdates={
+            canEdit && report.dataset.source.kind === "upload" ? (
+              <EmailUpdates datasetId={report.dataset.id} token={report.dataset.inboundToken} domain={process.env.INBOUND_EMAIL_DOMAIN || null} />
+            ) : undefined
+          }
+        />
+      }
     />
   );
 }

@@ -203,14 +203,14 @@ isOneToOne: false
                   ]
                 },"datasets": {
                   Row: {
-                    "analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"source": NonNullable<Json>,"status": Database["public"]['Enums']["dataset_status"],"synced_at": string | null
+                    "inbound_token": string | null,"analysis": Json | null,"analyzed_at": string | null,"column_count": number,"columns": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id": string,"name": string,"org_id": string,"preview": NonNullable<Json>,"row_count": number,"source": NonNullable<Json>,"status": Database["public"]['Enums']["dataset_status"],"synced_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
+                    "inbound_token"?: string | null,"analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name": string,"file_path": string,"file_size": number,"file_type": string,"id"?: string,"name": string,"org_id": string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
                   }
                   Update: {
-                    "analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
+                    "inbound_token"?: string | null,"analysis"?: Json | null,"analyzed_at"?: string | null,"column_count"?: number,"columns"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"file_path"?: string,"file_size"?: number,"file_type"?: string,"id"?: string,"name"?: string,"org_id"?: string,"preview"?: NonNullable<Json>,"row_count"?: number,"source"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["dataset_status"],"synced_at"?: string | null
                   }
                   Relationships: [
                     {

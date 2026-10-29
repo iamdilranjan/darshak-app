@@ -22,6 +22,7 @@ export type Report = {
     source: DataSource;
     syncedAt: string | null;
     createdBy: string | null;
+    inboundToken: string | null;
   };
   dashboard: Dashboard | null;
   chats: { id: string; title: string }[];
@@ -73,6 +74,7 @@ export const getReport = cache(async (id: string): Promise<Report | null> => {
       source: (d.source as unknown as DataSource) ?? { kind: "upload" },
       syncedAt: d.synced_at,
       createdBy: d.created_by,
+      inboundToken: d.inbound_token,
     },
     dashboard: dash
       ? {

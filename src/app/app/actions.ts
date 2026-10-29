@@ -1,5 +1,7 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+
 import { cookies } from "next/headers";
 
 import { checkGroqKey } from "@/lib/ai/key";
@@ -171,4 +173,15 @@ export async function deleteAppConnection(id: string): Promise<Result> {
   if (error) return fail(error, "Couldn't disconnect the app.");
   if (!data?.length) return { error: "Only owners, admins or the person who connected it can remove it." };
   return {};
+}
+
+// Gives a report a secret email address (or removes it). Files emailed there by
+// editors replace the report's data.
+export async function setEmailUpdates(datasetId: string, enabled: boolean): Promise<Result & { token?: string | null }> {
+  const { supabase } = await user();
+  const token = enabled ? randomBytes(12).toString("hex") : null;
+  const { data, error } = await supabase.from("datasets").update({ inbound_token: token }).eq("id", datasetId).select("id");
+  if (error) return fail(error, "Couldn't change email updates.");
+  if (!data?.length) return { error: "Viewers can't change this report." };
+  return { token };
 }
