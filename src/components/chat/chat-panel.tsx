@@ -30,6 +30,7 @@ type Message = {
 // and able to pin any chart it makes into the report.
 export function ChatPanel({
   datasetId,
+  orgId,
   datasetName,
   chats: initialChats,
   suggestions,
@@ -40,7 +41,9 @@ export function ChatPanel({
   onClose,
   ask,
 }: {
-  datasetId: string;
+  // One report (datasetId), or every recent report in the workspace (orgId).
+  datasetId?: string;
+  orgId?: string;
   datasetName: string;
   chats: ChatSummary[];
   suggestions: string[];
@@ -113,7 +116,7 @@ export function ChatPanel({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId, datasetId, message: question, filters }),
+        body: JSON.stringify({ chatId, ...(datasetId ? { datasetId } : { orgId }), message: question, filters }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {

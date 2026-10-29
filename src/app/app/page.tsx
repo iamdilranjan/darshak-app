@@ -18,6 +18,7 @@ import { UserAvatar } from "@/components/app/user-menu";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { ActivityChart } from "@/components/home/activity-chart";
 import { ReportsGrid } from "@/components/home/reports-grid";
+import { WorkspaceAsk } from "@/components/home/workspace-ask";
 import { IconTile, type IconTone } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { Button } from "@/components/ui/button";
@@ -45,11 +46,21 @@ export default function HomePage() {
 
 async function Home() {
   const [user, workspace] = await Promise.all([getCurrentUser(), getCurrentWorkspace()]);
-  const [reports, stats, team, ai] = await Promise.all([
+  const supabase = await createClient();
+  const [reports, stats, team, ai, { data: chats }] = await Promise.all([
     listReports(workspace.id),
     getWorkspaceStats(workspace.id),
     getTeam(workspace.id),
-    createClient().then((supabase) => getAiConfig(supabase, workspace.id)),
+    getAiConfig(supabase, workspace.id),
+    // This person's own chats across all reports (chats are private).
+    supabase
+      .from("chats")
+      .select("id, title")
+      .eq("org_id", workspace.id)
+      .eq("user_id", user.id)
+      .is("dataset_id", null)
+      .order("updated_at", { ascending: false })
+      .limit(30),
   ]);
   const plan = planOf(workspace.plan);
   const firstName = user.name.split(/\s+/)[0];
@@ -88,6 +99,17 @@ async function Home() {
         </div>
         {editor && <AddDataButton orgId={workspace.id} />}
       </div>
+
+      {reports.length > 0 && (
+        <WorkspaceAsk
+          orgId={workspace.id}
+          workspaceName={workspace.name}
+          reportCount={reports.length}
+          chats={chats ?? []}
+          aiReady={ai !== null}
+          canSetUpAi={canManage}
+        />
+      )}
 
       {/* Workspace at a glance */}
       <section aria-label="Workspace overview" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
