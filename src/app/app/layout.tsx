@@ -9,20 +9,19 @@ import { getCurrentUser, getWorkspaces } from "@/lib/auth";
 export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="flex min-h-svh flex-1">
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
-        <div className="flex h-16 items-center px-5">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <div className="flex h-14 items-center border-b border-sidebar-border px-4">
           <Logo href="/app" />
         </div>
-        <div className="px-3">
-          <Suspense fallback={<div className="h-14 animate-pulse rounded-lg bg-muted" />}>
+        <div className="p-3">
+          <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-muted" />}>
             <WorkspaceCard />
           </Suspense>
         </div>
-        <div className="mt-6 flex-1 px-3">
-          <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">Workspace</p>
+        <div className="flex-1 overflow-y-auto px-3 py-2">
           <AppNav />
         </div>
-        <div className="border-t border-sidebar-border p-3">
+        <div className="border-t border-sidebar-border p-2">
           <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-muted" />}>
             <SidebarUser />
           </Suspense>
@@ -30,10 +29,15 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/60 bg-background/80 px-4 backdrop-blur-lg lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6">
           <MobileNav />
-          <Logo href="/app" />
-          <div className="ml-auto">
+          <div className="lg:hidden">
+            <Logo href="/app" />
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14] sm:inline">
+              Free plan
+            </span>
             <Suspense fallback={<div className="size-8 animate-pulse rounded-md bg-muted" />}>
               <HeaderAvatar />
             </Suspense>
@@ -50,13 +54,13 @@ async function WorkspaceCard() {
   if (!workspace) return null;
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-sidebar-border bg-background p-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-primary to-chart-5 text-sm font-semibold text-primary-foreground">
+    <div className="flex items-center gap-2.5 rounded-md border border-sidebar-border bg-background p-2">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#0A0C0C] text-sm font-semibold text-white">
         {workspace.name[0]?.toUpperCase()}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium">{workspace.name}</span>
-        <span className="text-xs capitalize text-muted-foreground">{workspace.role} · Free plan</span>
+        <span className="truncate text-sm font-medium text-foreground">{workspace.name}</span>
+        <span className="text-xs capitalize text-muted-foreground">{workspace.role}</span>
       </span>
     </div>
   );

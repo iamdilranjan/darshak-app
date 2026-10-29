@@ -7,7 +7,7 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm",
+        "inline-flex size-8 items-center justify-center rounded-md bg-gradient-to-b from-[#E41F07] to-[#FF5641] text-white",
         className,
       )}
     >
@@ -26,7 +26,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
   return (
-    <Link href={href} className={cn("flex items-center gap-2.5 font-semibold tracking-tight", className)}>
+    <Link href={href} className={cn("flex items-center gap-2.5 font-semibold tracking-tight text-foreground", className)}>
       <LogoMark />
       <span className="text-lg">Darshak</span>
     </Link>

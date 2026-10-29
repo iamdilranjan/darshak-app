@@ -18,7 +18,7 @@ const highlights = [
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="grid flex-1 lg:grid-cols-2">
-      <div className="flex flex-col px-4 py-6 sm:px-10">
+      <div className="flex flex-col bg-card px-4 py-6 sm:px-10">
         <Logo />
         <main className="flex flex-1 items-center justify-center py-12">
           <div className="w-full max-w-sm">
@@ -34,18 +34,18 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-end">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-10" />
-        <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-chart-5/30 blur-3xl" />
-        <div className="relative max-w-md">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance">
+      <aside className="hidden flex-col justify-center bg-[#0A0C0C] p-12 text-white lg:flex">
+        <div className="max-w-md">
+          <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80">
+            AI Business Analyst
+          </span>
+          <h2 className="mt-5 text-3xl font-bold tracking-tight text-balance">
             Turn your spreadsheets into answers.
           </h2>
-          <ul className="mt-8 flex flex-col gap-4">
+          <ul className="mt-8 flex flex-col gap-4 text-sm">
             {highlights.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-primary-foreground/90">
-                <CheckCircle2Icon className="mt-0.5 size-5 shrink-0" />
+              <li key={item} className="flex items-start gap-3 text-white/80">
+                <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-[#FFA201]" />
                 {item}
               </li>
             ))}

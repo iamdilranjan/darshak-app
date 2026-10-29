@@ -68,7 +68,7 @@ export function LoginForm({ next, hasError }: { next: string; hasError: boolean 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome to Darshak</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Welcome to Darshak</h1>
         <p className="text-sm text-muted-foreground">Sign in or create your free account.</p>
       </div>
 

@@ -28,7 +28,7 @@ async function CopyrightYear() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60">
+    <footer className="border-t border-border bg-card">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo />
@@ -51,7 +51,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-border/60">
+      <div className="border-t border-border">
         <p className="mx-auto w-full max-w-6xl px-4 py-6 text-xs text-muted-foreground sm:px-6">
           © <CopyrightYear /> Darshak. All rights reserved.
         </p>

@@ -1,94 +1,90 @@
 import {
+  CircleIcon,
+  DatabaseIcon,
   FileSpreadsheetIcon,
   LayoutDashboardIcon,
   MessagesSquareIcon,
   UploadCloudIcon,
   UsersIcon,
-  WandSparklesIcon,
 } from "lucide-react";
 import { Suspense } from "react";
 
+import { IconTile, type IconTone } from "@/components/icon-tile";
 import { Button } from "@/components/ui/button";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, getWorkspaces } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Overview — Darshak" };
 
 const steps = [
-  {
-    icon: UploadCloudIcon,
-    title: "Upload a dataset",
-    description: "Add a CSV, Excel or JSON file to your workspace.",
-  },
-  {
-    icon: WandSparklesIcon,
-    title: "Review AI insights",
-    description: "See trends, outliers and key metrics found automatically.",
-  },
-  {
-    icon: LayoutDashboardIcon,
-    title: "Build a dashboard",
-    description: "Arrange charts and metrics the way your team needs them.",
-  },
-  {
-    icon: MessagesSquareIcon,
-    title: "Ask a question",
-    description: "Chat with your data in plain English.",
-  },
-  {
-    icon: UsersIcon,
-    title: "Invite your team",
-    description: "Share the workspace with colleagues and set roles.",
-  },
+  { title: "Upload a dataset", description: "Add a CSV, Excel or JSON file to your workspace." },
+  { title: "Review AI insights", description: "See trends, outliers and key metrics found automatically." },
+  { title: "Build a dashboard", description: "Arrange charts and metrics the way your team needs them." },
+  { title: "Ask a question", description: "Chat with your data in plain English." },
+  { title: "Invite your team", description: "Share the workspace with colleagues and set roles." },
 ];
 
 export default function OverviewPage() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
-      <div className="flex flex-col gap-1">
-        <Suspense fallback={<div className="h-8 w-64 animate-pulse rounded-md bg-muted" />}>
-          <Greeting />
-        </Suspense>
-        <p className="text-sm text-muted-foreground">Here&apos;s what&apos;s happening in your workspace.</p>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Suspense fallback={<div className="h-7 w-56 animate-pulse rounded-md bg-muted" />}>
+            <Greeting />
+          </Suspense>
+          <p className="mt-1 text-sm text-muted-foreground">Here&apos;s what&apos;s happening in your workspace.</p>
+        </div>
+        <Button disabled>
+          <UploadCloudIcon />
+          Upload dataset
+        </Button>
       </div>
 
-      {/* Empty state */}
-      <section className="relative overflow-hidden rounded-2xl border border-dashed border-border bg-card">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-        <div className="relative flex flex-col items-center px-6 py-16 text-center">
-          <span className="flex size-14 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
-            <FileSpreadsheetIcon className="size-7" />
-          </span>
-          <h2 className="mt-6 text-lg font-semibold">Upload your first dataset</h2>
-          <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            Start with a CSV, Excel or JSON file. Darshak will analyze it and surface insights in seconds.
-          </p>
-          <Button className="mt-6" size="lg" disabled>
-            <UploadCloudIcon />
-            Upload dataset
-          </Button>
-          <p className="mt-3 text-xs text-muted-foreground">Uploads are coming in the next update.</p>
-        </div>
-      </section>
+      <Suspense fallback={<div className="h-[92px] animate-pulse rounded-md bg-muted" />}>
+        <Stats />
+      </Suspense>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Getting started</h2>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {steps.map((step, i) => (
-            <li key={step.title} className="flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4">
-              <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-                  <step.icon className="size-4" />
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium">{step.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        {/* Empty state */}
+        <section className="flex flex-col rounded-md border border-border bg-card shadow-card">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="text-base font-semibold text-foreground">Datasets</h2>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
+            <IconTile icon={FileSpreadsheetIcon} tone="primary" className="size-14 [&_svg]:size-7" />
+            <h3 className="mt-5 text-base font-semibold text-foreground">No datasets yet</h3>
+            <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+              Upload a CSV, Excel or JSON file and Darshak will analyze it in seconds.
+            </p>
+            <Button className="mt-5" disabled>
+              <UploadCloudIcon />
+              Upload dataset
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">Uploads are coming in the next update.</p>
+          </div>
+        </section>
+
+        {/* Getting started */}
+        <section className="rounded-md border border-border bg-card shadow-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="text-base font-semibold text-foreground">Getting started</h2>
+            <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
+              0 / {steps.length}
+            </span>
+          </div>
+          <ol className="flex flex-col divide-y divide-border">
+            {steps.map((step) => (
+              <li key={step.title} className="flex gap-3 px-5 py-3.5">
+                <CircleIcon className="mt-0.5 size-4 shrink-0 text-border" />
+                <div>
+                  <p className="text-sm font-medium text-foreground">{step.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{step.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </div>
   );
 }
@@ -96,5 +92,39 @@ export default function OverviewPage() {
 async function Greeting() {
   const user = await getCurrentUser();
   const firstName = user.name.split(/\s+/)[0];
-  return <h1 className="text-2xl font-semibold tracking-tight">Welcome back, {firstName}</h1>;
+  return <h1 className="text-xl font-bold tracking-tight text-foreground">Welcome back, {firstName}</h1>;
+}
+
+async function Stats() {
+  const [workspace] = await getWorkspaces();
+  let members = 0;
+  if (workspace) {
+    const supabase = await createClient();
+    const { count } = await supabase
+      .from("members")
+      .select("*", { count: "exact", head: true })
+      .eq("org_id", workspace.id);
+    members = count ?? 0;
+  }
+
+  const stats: { label: string; value: number; icon: typeof DatabaseIcon; tone: IconTone }[] = [
+    { label: "Datasets", value: 0, icon: DatabaseIcon, tone: "primary" },
+    { label: "Dashboards", value: 0, icon: LayoutDashboardIcon, tone: "secondary" },
+    { label: "AI questions", value: 0, icon: MessagesSquareIcon, tone: "info" },
+    { label: "Members", value: members, icon: UsersIcon, tone: "teal" },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {stats.map((stat) => (
+        <div key={stat.label} className="flex items-center gap-3 rounded-md border border-border bg-card p-4 shadow-card">
+          <IconTile icon={stat.icon} tone={stat.tone} className="size-11" />
+          <div>
+            <p className="text-sm text-muted-foreground">{stat.label}</p>
+            <p className="text-xl font-bold text-foreground">{stat.value}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
