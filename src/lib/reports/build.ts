@@ -4,6 +4,7 @@
 import { isIdLikeName, type Analysis } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { defaultConfig, type WidgetConfig } from "@/lib/query/engine";
+import { looksLikeStates } from "@/lib/geo/india";
 
 export type ReportWidget = { config: WidgetConfig; place: { x: number; y: number; w: number; h: number } };
 
@@ -68,7 +69,8 @@ export function buildReportWidgets(analysis: Analysis | null, columns: ColumnInf
   }
   dimColumns.slice(0, 3).forEach((dim, i) => {
     // The first breakdown is a ranking; later ones with few values read better as a share of the whole.
-    const type = i > 0 && dim.uniqueCount <= 6 ? "donut" : "bar";
+    // A column of Indian states reads best on the map.
+    const type = looksLikeStates(dim.sample) && dim.uniqueCount >= 3 ? "map" : i > 0 && dim.uniqueCount <= 6 ? "donut" : "bar";
     charts.push({
       config: defaultConfig({ type, title: `${valueName} by ${dim.name}`, measure: value, groupBy: { field: dim.name }, format, color: [1, 2, 4][i] }),
       w: 6,

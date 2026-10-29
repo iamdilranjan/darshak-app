@@ -31,7 +31,8 @@ export type WidgetType =
   | "heatmap"
   | "scatter"
   | "bubble"
-  | "box";
+  | "box"
+  | "map";
 
 // Charts that break each group down by a second column ("Split by").
 export const SPLIT_TYPES: WidgetType[] = ["stacked", "grouped", "heatmap"];
@@ -93,7 +94,8 @@ export function fieldsOf(table: Pick<Table, "columns">, metrics: Metric[]) {
   ];
 }
 
-export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig): QueryResult {
+// Column lookups, formula metrics and filter matching shared by queries and exports.
+function prepare(table: Table, metrics: Metric[]) {
   const index = new Map(table.columns.map((c, i) => [c.name, i]));
   const types = new Map(table.columns.map((c) => [c.name, c.type]));
   const compiled = new Map(
@@ -109,8 +111,6 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
     if (formula) return formula.evaluate((col) => toNumber(raw(row, col)));
     return toNumber(raw(row, field));
   };
-
-  const rows = table.rows.filter((row) => config.filters.every((f) => matches(f, row)));
 
   function matches(f: Filter, row: Cell[]) {
     const isNumeric = compiled.has(f.field) || types.get(f.field) === "integer" || types.get(f.field) === "number";
@@ -141,6 +141,19 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
     const equal = v !== null && String(v).toLowerCase() === f.value.trim().toLowerCase();
     return f.op === "neq" ? !equal : f.op === "eq" ? equal : false;
   }
+
+  return { types, compiled, raw, num, matches };
+}
+
+// The rows that pass the filters, with every column (for "download data").
+export function filterTable(table: Table, metrics: Metric[], filters: Filter[]): Cell[][] {
+  const { matches } = prepare(table, metrics);
+  return table.rows.filter((row) => filters.every((f) => matches(f, row)));
+}
+
+export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig): QueryResult {
+  const { types, compiled, raw, num, matches } = prepare(table, metrics);
+  const rows = table.rows.filter((row) => config.filters.every((f) => matches(f, row)));
 
   const aggregate = (group: Cell[][]) => aggregateRows(group, config.measure, (row, field) =>
     config.measure.agg === "count" || config.measure.agg === "distinct" ? raw(row, field) ?? num(row, field) : num(row, field),
@@ -285,7 +298,8 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   } else {
     points.sort((a, b) => (config.sort === "value-asc" ? a.value - b.value : b.value - a.value));
   }
-  if (!isDate && config.limit > 0) points = points.slice(0, config.limit);
+  // A map shows every state, so it ignores "top N".
+  if (!isDate && config.type !== "map" && config.limit > 0) points = points.slice(0, config.limit);
 
   if (isDate && config.forecast && (config.type === "line" || config.type === "area")) {
     const projected = forecastSeries(points, config.forecast, grain ?? "month");

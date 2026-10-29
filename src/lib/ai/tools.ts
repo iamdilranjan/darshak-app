@@ -6,7 +6,7 @@ import { defaultConfig, type Aggregation, type DateGrain, type FilterOp, type Wi
 
 const TYPES: WidgetType[] = [
   "kpi", "bar", "column", "line", "area", "table", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram",
-  "stacked", "grouped", "heatmap", "scatter", "bubble", "box",
+  "stacked", "grouped", "heatmap", "scatter", "bubble", "box", "map",
 ];
 const AGGS: Aggregation[] = ["sum", "avg", "count", "distinct", "min", "max"];
 const GRAINS: DateGrain[] = ["day", "week", "month", "quarter", "year"];
@@ -34,7 +34,8 @@ export const QUERY_TOOL = {
             "histogram = spread of a NUMBER column across ranges (group_by must be that number column, aggregation usually count). table = detail. " +
             "stacked/grouped = each group_by value split by split_by (e.g. revenue by region split by category). heatmap = group_by rows × split_by columns, e.g. category × month. " +
             "scatter = one dot per row: measure_field is X, y_field is Y (both numbers), no group_by. bubble = per group_by: X = measure_field+aggregation, Y = y_field+y_aggregation, size = rows. " +
-            "box = spread of the number measure_field within each group_by value (median, middle half, range).",
+            "box = spread of the number measure_field within each group_by value (median, middle half, range). " +
+            "map = India map, only when group_by is a column of Indian state / UT names.",
         },
         title: { type: "string", description: "Short chart title, e.g. 'Revenue by region'." },
         measure_field: {

@@ -23,6 +23,7 @@ import {
 } from "recharts";
 
 import { paretoPoints, waterfallSteps, type WidgetType } from "@/lib/query/engine";
+import { IndiaMap } from "@/components/dashboards/india-map";
 
 export type Point = { label: string; name: string; value: number };
 
@@ -42,7 +43,7 @@ const OTHER = "#B5B5B5";
 const UP = "#179F14";
 const DOWN = "#D81A1A";
 
-export const EXTRA_TYPES: WidgetType[] = ["area", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram"];
+export const EXTRA_TYPES: WidgetType[] = ["area", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram", "map"];
 
 export function ExtraChart({ type, data, color, fmt, measure, overTime }: Props) {
   // SVG ids can't contain "var(--…)", so the area gradient gets a generated one.
@@ -71,6 +72,9 @@ export function ExtraChart({ type, data, color, fmt, measure, overTime }: Props)
 
     case "donut":
       return <Donut data={data} fmt={fmt} measure={measure} />;
+
+    case "map":
+      return <IndiaMap data={data} color={color} fmt={fmt} measure={measure} />;
 
     case "treemap":
       return (

@@ -19,6 +19,7 @@ import {
   LineChartIcon,
   Loader2Icon,
   LollipopIcon,
+  MapIcon,
   PlusIcon,
   TableIcon,
   WaypointsIcon,
@@ -68,6 +69,7 @@ const TYPES: { id: WidgetType; label: string; icon: typeof HashIcon; hint: strin
   { id: "scatter", label: "Scatter", icon: ChartScatterIcon, hint: "Do two numbers move together?" },
   { id: "bubble", label: "Bubble", icon: CircleDotIcon, hint: "Groups by two measures, size = rows" },
   { id: "box", label: "Box plot", icon: ChartCandlestickIcon, hint: "Spread of a number in each group" },
+  { id: "map", label: "India map", icon: MapIcon, hint: "Values by state / UT" },
   { id: "table", label: "Table", icon: TableIcon, hint: "Exact values" },
 ];
 

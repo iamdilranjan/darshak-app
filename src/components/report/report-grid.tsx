@@ -3,7 +3,7 @@
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 
-import { GripVerticalIcon, Settings2Icon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { DownloadIcon, FileSpreadsheetIcon, FileTextIcon, GripVerticalIcon, Settings2Icon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useMemo } from "react";
 import ReactGridLayout, { useContainerWidth, type Layout } from "react-grid-layout";
 
@@ -12,7 +12,9 @@ import { Button } from "@/components/ui/button";
 import type { DatasetOption, LayoutItem, Widget } from "@/lib/dashboards/types";
 import { COLS } from "@/lib/dashboards/layout";
 import { useTable } from "@/lib/datasets/use-table";
-import { type CompareMode, runQuery, type Filter, type WidgetConfig } from "@/lib/query/engine";
+import { type CompareMode, type QueryResult, runQuery, type Filter, type WidgetConfig } from "@/lib/query/engine";
+import { downloadSheet, resultToSheet } from "@/lib/query/export";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const ROW_HEIGHT = 40;
@@ -113,6 +115,7 @@ function WidgetCard({
   onDelete: () => void;
   onExplain?: () => void;
 }) {
+  const { error, result } = useWidgetResult(widget.config, dataset, filters, compare);
   return (
     <div
       className={cn(
@@ -143,6 +146,7 @@ function WidgetCard({
             <span className="hidden lg:inline">Explain</span>
           </button>
         )}
+        {!editing && result && <DownloadMenu config={widget.config} result={result} />}
         {editing && (
           <>
             <Button variant="ghost" size="icon" className="size-7" aria-label="Edit" onClick={onEdit}>
@@ -155,23 +159,14 @@ function WidgetCard({
         )}
       </div>
       <div className="min-h-0 flex-1 px-3 pb-3">
-        <WidgetBody config={widget.config} dataset={dataset} filters={filters} compare={compare} />
+        <WidgetBody config={widget.config} error={error} result={result} />
       </div>
     </div>
   );
 }
 
-function WidgetBody({
-  config,
-  dataset,
-  filters,
-  compare,
-}: {
-  config: WidgetConfig;
-  dataset: DatasetOption;
-  filters: Filter[];
-  compare?: ReportCompare;
-}) {
+// Runs a widget's query against the cached data file, with the report's filters on top.
+function useWidgetResult(config: WidgetConfig, dataset: DatasetOption, filters: Filter[], compare?: ReportCompare) {
   const ref = useMemo(
     () => ({ id: dataset.id, name: dataset.name, filePath: dataset.filePath, fileName: dataset.fileName, columns: dataset.columns }),
     [dataset],
@@ -191,10 +186,36 @@ function WidgetBody({
       return null;
     }
   }, [state, dataset.metrics, config, filters, compare]);
+  return { error: state.status === "error" ? state.message : null, result };
+}
 
-  if (state.status === "error") {
-    return <p className="flex h-full items-center justify-center text-sm text-destructive">{state.message}</p>;
-  }
+function WidgetBody({ config, error, result }: { config: WidgetConfig; error: string | null; result: QueryResult | null }) {
+  if (error) return <p className="flex h-full items-center justify-center text-sm text-destructive">{error}</p>;
   if (!result) return <div className="h-full animate-pulse rounded bg-muted" />;
   return <WidgetView config={config} result={result} />;
+}
+
+function DownloadMenu({ config, result }: { config: WidgetConfig; result: QueryResult }) {
+  const save = (format: "csv" | "xlsx") => downloadSheet(resultToSheet(config, result), config.title, format);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Download ${config.title}`}
+        title="Download data"
+        className="rounded p-1 text-muted-foreground opacity-70 transition hover:bg-accent hover:text-accent-foreground hover:opacity-100 print:hidden"
+      >
+        <DownloadIcon className="size-3.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => save("xlsx")}>
+          <FileSpreadsheetIcon />
+          Excel (.xlsx)
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => save("csv")}>
+          <FileTextIcon />
+          CSV
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

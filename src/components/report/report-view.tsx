@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ChevronLeftIcon, CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, PrinterIcon, SparklesIcon } from "lucide-react";
+  ChevronLeftIcon, CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { AnalyzeButton } from "@/components/datasets/analyze-button";
 import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
 import { AddDataDialog } from "@/components/report/add-data-dialog";
 import { EMPTY_FILTERS, FilterBar, toEngineFilters, type ReportFilters } from "@/components/report/filter-bar";
+import { ExportMenu } from "@/components/report/export-menu";
 import { SavedViews } from "@/components/report/saved-views";
 import { ReportGrid } from "@/components/report/report-grid";
 import { ShareDialog } from "@/components/report/share-dialog";
@@ -238,10 +239,7 @@ export function ReportView({
                 filterText={filterText}
               />
               )}
-              <Button variant="outline" onClick={() => window.print()} disabled={editing} title="Save as PDF or print">
-                <PrinterIcon />
-                Export PDF
-              </Button>
+              <ExportMenu dataset={tableRef} name={dataset.name} metrics={dataset.metrics} filters={engineFilters} disabled={editing} />
               {dataset.source.kind !== "upload" && permissions.canEdit && (
                 <LiveSync datasetId={dataset.id} kind={dataset.source.kind} syncedAt={dataset.syncedAt} />
               )}
