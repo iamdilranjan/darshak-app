@@ -29,7 +29,8 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [x] Supabase dashboard: publishable key, redirect URLs
 - [x] Login flow end-to-end test (email magic link)
 - [ ] Google provider setup (Google Cloud OAuth client)
-- [ ] Custom SMTP (Resend) + apne domain se branded auth emails
+- [x] Custom SMTP (abhi Gmail App Password, sender "Darshak")
+- [ ] Domain lene ke baad Resend SMTP + branded auth email templates
 - [x] Protected `/app` area + logout
 - [x] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
 - [x] RLS policies — har org ka data alag (SQL test se verify kiya)
