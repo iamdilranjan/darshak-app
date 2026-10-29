@@ -23,13 +23,15 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Vercel par deploy (preview + production)
 
 ## Phase 1 — Auth + Multi-tenant
-- [ ] Supabase project banana (dev)
-- [ ] Supabase client (browser + server) + middleware/session refresh
-- [ ] Login / signup page (Google + email magic link)
-- [ ] Protected `/app` area + logout
-- [ ] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
-- [ ] RLS policies — har org ka data alag
-- [ ] Signup par personal organization auto-create
+- [x] Supabase project banana (dev, free tier)
+- [x] Supabase client (browser + server) + proxy/session refresh
+- [x] Login / signup page (Google + email magic link) — code ready
+- [ ] Supabase dashboard: publishable key, redirect URLs, Google provider
+- [ ] Login flow end-to-end test
+- [x] Protected `/app` area + logout
+- [x] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
+- [x] RLS policies — har org ka data alag (SQL test se verify kiya)
+- [x] Signup par personal organization auto-create
 - [ ] Organization switcher
 - [ ] Members invite (email) + role badalna
 
