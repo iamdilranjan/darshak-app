@@ -28,7 +28,9 @@ describe("buildReportWidgets", () => {
       "Revenue over time",
       "Revenue by Region",
       "Revenue by Category",
+      "Distribution of Revenue",
     ]);
+    expect(widgets.map((w) => w.config.type).slice(4)).toEqual(["line", "bar", "donut", "histogram"]);
     expect(widgets[0].config).toMatchObject({ format: "currency", compare: { dateField: "Date" } });
     expect(widgets.map((w) => w.place)).toEqual([
       { x: 0, y: 0, w: 3, h: 3 },
@@ -38,6 +40,7 @@ describe("buildReportWidgets", () => {
       { x: 0, y: 3, w: 12, h: 7 },
       { x: 0, y: 10, w: 6, h: 7 },
       { x: 6, y: 10, w: 6, h: 7 },
+      { x: 0, y: 17, w: 12, h: 7 },
     ]);
 
     // KPI trend: March vs February totals
@@ -49,6 +52,7 @@ describe("buildReportWidgets", () => {
     const { parsed, analysis } = await load(["City,Status", "Pune,open", "Pune,closed", "Delhi,open", "Agra,open"]);
     const widgets = buildReportWidgets(analysis, parsed.columns);
     expect(widgets.map((w) => w.config.title)).toEqual(["Records", "City count", "Records by City", "Records by Status"]);
+    expect(widgets.map((w) => w.config.type)).toEqual(["kpi", "kpi", "bar", "donut"]);
     expect(widgets[0].config.compare).toBeUndefined();
   });
 });

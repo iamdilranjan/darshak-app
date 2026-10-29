@@ -3,6 +3,8 @@
 import {
   BarChart3Icon,
   BarChartHorizontalIcon,
+  ChartAreaIcon,
+  ChartPieIcon,
   CheckIcon,
   CodeIcon,
   LineChartIcon,
@@ -22,6 +24,8 @@ const SWITCHABLE: { id: WidgetType; label: string; icon: typeof TableIcon }[] = 
   { id: "bar", label: "Bar", icon: BarChartHorizontalIcon },
   { id: "column", label: "Column", icon: BarChart3Icon },
   { id: "line", label: "Line", icon: LineChartIcon },
+  { id: "area", label: "Area", icon: ChartAreaIcon },
+  { id: "donut", label: "Donut", icon: ChartPieIcon },
   { id: "table", label: "Table", icon: TableIcon },
 ];
 
@@ -51,7 +55,7 @@ export function VisualCard({ visual, onPin }: { visual: Visual; onPin?: (config:
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{visual.config.title}</p>
 
-        {!isKpi && (
+        {!isKpi && SWITCHABLE.some((t) => t.id === visual.config.type) && (
           <div className="flex rounded-md border border-border p-0.5">
             {SWITCHABLE.map((t) => (
               <button

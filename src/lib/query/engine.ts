@@ -11,13 +11,29 @@ export type FilterOp = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains";
 export type Filter = { field: string; op: FilterOp; value: string };
 export type ValueFormat = "number" | "currency" | "percent";
 
-export type WidgetType = "kpi" | "bar" | "column" | "line" | "table";
+export type WidgetType =
+  | "kpi"
+  | "bar"
+  | "column"
+  | "line"
+  | "area"
+  | "table"
+  | "donut"
+  | "treemap"
+  | "funnel"
+  | "pareto"
+  | "lollipop"
+  | "waterfall"
+  | "histogram";
+
+// Chart types that group by a number column's ranges instead of categories or dates.
+export const BINNED_TYPES: WidgetType[] = ["histogram"];
 
 export type WidgetConfig = {
   type: WidgetType;
   title: string;
   measure: { field: string | null; agg: Aggregation };
-  groupBy: { field: string; grain?: DateGrain } | null;
+  groupBy: { field: string; grain?: DateGrain; bins?: number } | null;
   filters: Filter[];
   sort: "value-desc" | "value-asc" | "label";
   limit: number;
@@ -108,6 +124,12 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
 
   const { field, grain } = config.groupBy;
   const isDate = types.get(field) === "date";
+  const isNumericField = compiled.has(field) || types.get(field) === "integer" || types.get(field) === "number";
+
+  if (config.type === "histogram" && isNumericField) {
+    return { kind: "series", points: binned(rows, (row) => num(row, field), aggregate, config.groupBy.bins ?? 10), rows: rows.length };
+  }
+
   const groups = new Map<string, Cell[][]>();
   for (const row of rows) {
     let key: string;
@@ -136,6 +158,66 @@ export function runQuery(table: Table, metrics: Metric[], config: WidgetConfig):
   if (!isDate && config.limit > 0) points = points.slice(0, config.limit);
 
   return { kind: "series", points, rows: rows.length };
+}
+
+// Equal-width ranges over a number column, in order (empty ranges kept so the shape is honest).
+function binned(rows: Cell[][], valueOf: (row: Cell[]) => number | null, aggregate: (rows: Cell[][]) => number | null, bins: number) {
+  const values = rows.map((row) => [row, valueOf(row)] as const).filter((x): x is readonly [Cell[], number] => x[1] !== null);
+  if (!values.length) return [];
+  let min = Infinity;
+  let max = -Infinity;
+  for (const [, v] of values) {
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  if (min === max) return [{ label: fmtRange(min, max), value: aggregate(values.map(([row]) => row)) ?? 0 }];
+  const count = Math.max(2, Math.min(50, Math.round(bins)));
+  const width = (max - min) / count;
+  const groups: Cell[][][] = Array.from({ length: count }, () => []);
+  for (const [row, v] of values) groups[Math.min(count - 1, Math.floor((v - min) / width))].push(row);
+  return groups.map((group, i) => ({ label: fmtRange(min + i * width, min + (i + 1) * width), value: group.length ? (aggregate(group) ?? 0) : 0 }));
+}
+
+function fmtRange(a: number, b: number) {
+  const f = (v: number) => (Math.abs(v) >= 1e5 ? `${(v / 1e5).toFixed(1)}L` : v.toLocaleString("en-IN", { maximumFractionDigits: Math.abs(v) < 10 ? 1 : 0 }));
+  return `${f(a)}–${f(b)}`;
+}
+
+export type WaterfallStep = { label: string; start: number; end: number; delta: number; kind: "up" | "down" | "total" };
+
+// Waterfall bars: over time, each period's change from the previous one; for
+// categories, each one's contribution building up to a final Total.
+export function waterfallSteps(points: { label: string; value: number }[], overTime: boolean): WaterfallStep[] {
+  if (!points.length) return [];
+  if (overTime) {
+    const [first, ...rest] = points;
+    const steps: WaterfallStep[] = [{ label: first.label, start: 0, end: first.value, delta: first.value, kind: "total" }];
+    let prev = first.value;
+    for (const p of rest) {
+      steps.push({ label: p.label, start: prev, end: p.value, delta: p.value - prev, kind: p.value >= prev ? "up" : "down" });
+      prev = p.value;
+    }
+    return steps;
+  }
+  const steps: WaterfallStep[] = [];
+  let running = 0;
+  for (const p of points) {
+    steps.push({ label: p.label, start: running, end: running + p.value, delta: p.value, kind: p.value >= 0 ? "up" : "down" });
+    running += p.value;
+  }
+  steps.push({ label: "Total", start: 0, end: running, delta: running, kind: "total" });
+  return steps;
+}
+
+// Pareto: biggest first, with the running share of the total.
+export function paretoPoints(points: { label: string; value: number }[]) {
+  const sorted = [...points].sort((a, b) => b.value - a.value);
+  const total = sorted.reduce((s, p) => s + p.value, 0) || 1;
+  let running = 0;
+  return sorted.map((p) => {
+    running += p.value;
+    return { ...p, cumulative: running / total };
+  });
 }
 
 function monthlyTrend(rows: Cell[][], dateOf: (row: Cell[]) => Date | null, aggregate: (rows: Cell[][]) => number | null): KpiTrend | undefined {

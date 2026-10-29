@@ -4,7 +4,7 @@
 
 import { defaultConfig, type Aggregation, type DateGrain, type FilterOp, type WidgetConfig, type WidgetType } from "@/lib/query/engine";
 
-const TYPES: WidgetType[] = ["kpi", "bar", "column", "line", "table"];
+const TYPES: WidgetType[] = ["kpi", "bar", "column", "line", "area", "table", "donut", "treemap", "funnel", "pareto", "lollipop", "waterfall", "histogram"];
 const AGGS: Aggregation[] = ["sum", "avg", "count", "distinct", "min", "max"];
 const GRAINS: DateGrain[] = ["day", "week", "month", "quarter", "year"];
 const OPS: FilterOp[] = ["eq", "neq", "gt", "gte", "lt", "lte", "contains"];
@@ -25,7 +25,10 @@ export const QUERY_TOOL = {
           type: "string",
           enum: TYPES,
           description:
-            "kpi = single number (no group_by). bar = ranking categories. column = few categories or periods. line = trend over a date. table = many rows of detail.",
+            "kpi = single number (no group_by). bar = ranking categories. column = few categories or periods. line/area = trend over a date. " +
+            "donut = share of a whole with up to 6 categories. treemap = share of a whole with many categories. funnel = ordered stages. " +
+            "pareto = which few categories make 80% of the total. lollipop = ranking many categories. waterfall = how categories add up to a total, or change period to period over a date. " +
+            "histogram = spread of a NUMBER column across ranges (group_by must be that number column, aggregation usually count). table = detail.",
         },
         title: { type: "string", description: "Short chart title, e.g. 'Revenue by region'." },
         measure_field: {
@@ -33,7 +36,10 @@ export const QUERY_TOOL = {
           description: "Exact column or custom metric name to aggregate, or null to count rows.",
         },
         aggregation: { type: "string", enum: AGGS },
-        group_by: { type: ["string", "null"], description: "Exact column to group by (category or date). Null for a single number." },
+        group_by: {
+          type: ["string", "null"],
+          description: "Exact column to group by (category or date; a number column only for histogram). Null for a single number.",
+        },
         date_grain: { type: ["string", "null"], enum: [...GRAINS, null], description: "Only when group_by is a date column." },
         filters: {
           type: "array",
@@ -90,8 +96,12 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
 
   const group = type === "kpi" ? null : field(str(a.group_by) || null, "group_by");
   if (type !== "kpi" && !group) throw new ToolArgumentError(`A ${type} visual needs group_by. Use visual 'kpi' for a single number.`);
-  if (group && (group.type === "integer" || group.type === "number")) {
-    throw new ToolArgumentError(`group_by "${group.name}" is numeric; group by a category or date column instead.`);
+  const groupIsNumeric = group && (group.type === "integer" || group.type === "number");
+  if (type === "histogram" && !groupIsNumeric) {
+    throw new ToolArgumentError("A histogram needs group_by set to a number column, to split it into ranges.");
+  }
+  if (type !== "histogram" && groupIsNumeric) {
+    throw new ToolArgumentError(`group_by "${group!.name}" is numeric; group by a category or date column, or use visual 'histogram'.`);
   }
   const grainRaw = str(a.date_grain) as DateGrain | null;
   const grain = group?.type === "date" ? (grainRaw && GRAINS.includes(grainRaw) ? grainRaw : "month") : undefined;
@@ -116,7 +126,7 @@ export function toWidgetConfig(raw: unknown, fields: FieldInfo[]): WidgetConfig 
     type,
     title,
     measure: { field: measure?.name ?? null, agg },
-    groupBy: group ? { field: group.name, grain } : null,
+    groupBy: group ? (type === "histogram" ? { field: group.name, bins: 10 } : { field: group.name, grain }) : null,
     filters,
     sort,
     limit,

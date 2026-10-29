@@ -17,9 +17,8 @@ export function buildReportWidgets(analysis: Analysis | null, columns: ColumnInf
   const format = measure && MONEY.test(measure) ? "currency" : "number";
   const compare = dateField ? { dateField } : undefined;
 
-  const dims = columns
-    .filter((c) => (c.type === "text" || c.type === "boolean") && c.uniqueCount >= 2 && c.uniqueCount <= 30)
-    .map((c) => c.name);
+  const dimColumns = columns.filter((c) => (c.type === "text" || c.type === "boolean") && c.uniqueCount >= 2 && c.uniqueCount <= 30);
+  const dims = dimColumns.map((c) => c.name);
   const otherNumber = columns.find(
     (c) => (c.type === "number" || c.type === "integer") && c.name !== measure && !/\bid$|^id\b|code/i.test(c.name),
   );
@@ -57,12 +56,26 @@ export function buildReportWidgets(analysis: Analysis | null, columns: ColumnInf
       w: 12,
     });
   }
-  dims.slice(0, 3).forEach((dim, i) => {
+  dimColumns.slice(0, 3).forEach((dim, i) => {
+    // The first breakdown is a ranking; later ones with few values read better as a share of the whole.
+    const type = i > 0 && dim.uniqueCount <= 6 ? "donut" : "bar";
     charts.push({
-      config: defaultConfig({ type: "bar", title: `${valueName} by ${dim}`, measure: value, groupBy: { field: dim }, format, color: [1, 2, 4][i] }),
+      config: defaultConfig({ type, title: `${valueName} by ${dim.name}`, measure: value, groupBy: { field: dim.name }, format, color: [1, 2, 4][i] }),
       w: 6,
     });
   });
+  if (measure) {
+    charts.push({
+      config: defaultConfig({
+        type: "histogram",
+        title: `Distribution of ${measure}`,
+        measure: { field: null, agg: "count" },
+        groupBy: { field: measure, bins: 12 },
+        color: 2,
+      }),
+      w: 6,
+    });
+  }
 
   // Lay out: KPIs share the first row, then charts two per row (full-width trend first).
   const widgets: ReportWidget[] = [];

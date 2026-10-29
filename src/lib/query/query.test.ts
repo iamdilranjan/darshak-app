@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ColumnInfo } from "@/lib/datasets/parse";
-import { bucketLabel, defaultConfig, runQuery, type Table } from "@/lib/query/engine";
+import { bucketLabel, defaultConfig, paretoPoints, runQuery, waterfallSteps, type Table } from "@/lib/query/engine";
 import { compileFormula } from "@/lib/query/formula";
 
 const col = (name: string, type: ColumnInfo["type"]): ColumnInfo => ({ name, type, nullCount: 0, uniqueCount: 0, sample: [] });
@@ -98,5 +98,48 @@ describe("bucketLabel", () => {
     expect(bucketLabel("2026-Q1")).toBe("Q1 2026");
     expect(bucketLabel("2026-W05")).toBe("Wk 5, 2026");
     expect(bucketLabel("West")).toBe("West");
+  });
+});
+
+describe("new chart shapes", () => {
+  const nums: Table = {
+    columns: [col("Amount", "number")],
+    rows: [[0], [5], [9], [10], [20]],
+  };
+
+  it("bins a number column into ordered equal-width ranges, keeping empty ones", () => {
+    const r = runQuery(nums, [], defaultConfig({ type: "histogram", measure: { field: null, agg: "count" }, groupBy: { field: "Amount", bins: 4 } }));
+    expect(r.kind === "series" && r.points).toEqual([
+      { label: "0–5", value: 1 },
+      { label: "5–10", value: 2 },
+      { label: "10–15", value: 1 },
+      { label: "15–20", value: 1 },
+    ]);
+  });
+
+  it("builds waterfall steps for categories (with total) and for time (changes)", () => {
+    const pts = [
+      { label: "A", value: 10 },
+      { label: "B", value: -4 },
+    ];
+    expect(waterfallSteps(pts, false)).toEqual([
+      { label: "A", start: 0, end: 10, delta: 10, kind: "up" },
+      { label: "B", start: 10, end: 6, delta: -4, kind: "down" },
+      { label: "Total", start: 0, end: 6, delta: 6, kind: "total" },
+    ]);
+    expect(waterfallSteps([{ label: "Jan", value: 10 }, { label: "Feb", value: 7 }], true)[1]).toEqual({
+      label: "Feb",
+      start: 10,
+      end: 7,
+      delta: -3,
+      kind: "down",
+    });
+  });
+
+  it("sorts pareto points and adds the running share", () => {
+    expect(paretoPoints([{ label: "x", value: 1 }, { label: "y", value: 3 }]).map((p) => [p.label, p.cumulative])).toEqual([
+      ["y", 0.75],
+      ["x", 1],
+    ]);
   });
 });

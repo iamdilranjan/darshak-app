@@ -44,6 +44,15 @@ describe("toWidgetConfig", () => {
     ).toBeNull();
   });
 
+  it("accepts the new chart types, with histograms binning a number column", () => {
+    expect(
+      toWidgetConfig({ visual: "histogram", title: "t", measure_field: null, aggregation: "count", group_by: "Revenue" }, fields).groupBy,
+    ).toEqual({ field: "Revenue", bins: 10 });
+    expect(
+      toWidgetConfig({ visual: "donut", title: "t", measure_field: "Revenue", aggregation: "sum", group_by: "Region" }, fields).type,
+    ).toBe("donut");
+  });
+
   it("clamps limits and falls back to safe defaults", () => {
     const c = toWidgetConfig(
       { visual: "bar", title: "", measure_field: "Profit", aggregation: "avg", group_by: "Region", limit: 999, sort: "weird", format: "x" },
@@ -59,6 +68,7 @@ describe("toWidgetConfig", () => {
     expect(bad({ visual: "kpi", measure_field: "Region", aggregation: "sum" })).toThrow(/not numeric/);
     expect(bad({ visual: "bar", measure_field: "Revenue", aggregation: "sum" })).toThrow(/needs group_by/);
     expect(bad({ visual: "bar", measure_field: "Revenue", aggregation: "sum", group_by: "Profit" })).toThrow(/numeric/);
+    expect(bad({ visual: "histogram", measure_field: null, aggregation: "count", group_by: "Region" })).toThrow(/number column/);
     expect(bad({ visual: "kpi", measure_field: null, aggregation: "sum" })).toThrow(/use aggregation 'count'/);
   });
 });

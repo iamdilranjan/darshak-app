@@ -114,3 +114,7 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [ ] Scheduled email reports
 - [ ] Alerts (metric thresholds)
 - [ ] Database connectors (PostgreSQL, MySQL, Google Sheets)
+
+## Charts
+- [x] Bar, Column, Line, Area, KPI, Table, Donut, Treemap, Funnel, Pareto, Lollipop, Waterfall, Histogram
+- [ ] Next: Stacked/Grouped bar, Heatmap, Scatter/Bubble, Box plot, Radar (2 columns / 2 measures)

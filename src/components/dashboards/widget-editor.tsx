@@ -3,11 +3,19 @@
 import {
   BarChart3Icon,
   BarChartHorizontalIcon,
+  ChartAreaIcon,
+  ChartBarDecreasingIcon,
+  ChartPieIcon,
+  ChartNoAxesColumnIcon,
+  FunnelIcon,
   HashIcon,
+  LayoutDashboardIcon,
   LineChartIcon,
   Loader2Icon,
+  LollipopIcon,
   PlusIcon,
   TableIcon,
+  WaypointsIcon,
   XIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -33,13 +41,23 @@ import {
 } from "@/lib/query/engine";
 import { cn } from "@/lib/utils";
 
-const TYPES: { id: WidgetType; label: string; icon: typeof HashIcon }[] = [
-  { id: "kpi", label: "KPI", icon: HashIcon },
-  { id: "bar", label: "Bar", icon: BarChartHorizontalIcon },
-  { id: "column", label: "Column", icon: BarChart3Icon },
-  { id: "line", label: "Line", icon: LineChartIcon },
-  { id: "table", label: "Table", icon: TableIcon },
+// Grouped by what people use them for; `hint` shows on hover.
+const TYPES: { id: WidgetType; label: string; icon: typeof HashIcon; hint: string }[] = [
+  { id: "kpi", label: "KPI", icon: HashIcon, hint: "One headline number" },
+  { id: "bar", label: "Bar", icon: BarChartHorizontalIcon, hint: "Rank categories" },
+  { id: "column", label: "Column", icon: BarChart3Icon, hint: "Compare a few groups or periods" },
+  { id: "line", label: "Line", icon: LineChartIcon, hint: "Trend over time" },
+  { id: "area", label: "Area", icon: ChartAreaIcon, hint: "Trend with volume" },
+  { id: "donut", label: "Donut", icon: ChartPieIcon, hint: "Share of a whole (up to 5 + Other)" },
+  { id: "treemap", label: "Treemap", icon: LayoutDashboardIcon, hint: "Share of a whole, many groups" },
+  { id: "funnel", label: "Funnel", icon: FunnelIcon, hint: "Stages from largest to smallest" },
+  { id: "pareto", label: "Pareto", icon: ChartBarDecreasingIcon, hint: "Which few groups make 80%" },
+  { id: "lollipop", label: "Lollipop", icon: LollipopIcon, hint: "Clean ranking with many groups" },
+  { id: "waterfall", label: "Waterfall", icon: WaypointsIcon, hint: "How parts add up, or change period to period" },
+  { id: "histogram", label: "Histogram", icon: ChartNoAxesColumnIcon, hint: "How values are spread across ranges" },
+  { id: "table", label: "Table", icon: TableIcon, hint: "Exact values" },
 ];
+
 
 const OPS: { id: FilterOp; label: string; numeric?: boolean }[] = [
   { id: "eq", label: "is" },
@@ -99,7 +117,11 @@ function EditorForm({
   const dataset = datasets.find((d) => d.id === datasetId) ?? null;
   const fields = useMemo(() => (dataset ? fieldsOf(dataset, dataset.metrics) : []), [dataset]);
   const numericFields = fields.filter((f) => f.type === "integer" || f.type === "number");
-  const groupFields = fields.filter((f) => !f.metric && (f.type === "text" || f.type === "boolean" || f.type === "date"));
+  const binned = config.type === "histogram";
+  // Histograms group a number column into ranges; every other chart groups by a category or date.
+  const groupFields = binned
+    ? numericFields
+    : fields.filter((f) => !f.metric && (f.type === "text" || f.type === "boolean" || f.type === "date"));
   const groupIsDate = fields.find((f) => f.name === config.groupBy?.field)?.type === "date";
   const measureIsNumeric = numericFields.some((f) => f.name === config.measure.field);
 
@@ -129,9 +151,16 @@ function EditorForm({
   }
 
   function changeType(type: WidgetType) {
-    if (type !== "kpi" && !config.groupBy && groupFields[0]) {
-      const field = groupFields[0];
-      set({ type, groupBy: { field: field.name, grain: field.type === "date" ? "month" : undefined } });
+    if (type === "histogram") {
+      const field = numericFields.find((f) => f.name === config.measure.field) ?? numericFields[0];
+      set({ type, groupBy: field ? { field: field.name, bins: 10 } : null, measure: { field: null, agg: "count" } });
+      return;
+    }
+    const categorical = fields.filter((f) => !f.metric && (f.type === "text" || f.type === "boolean" || f.type === "date"));
+    const current = categorical.find((f) => f.name === config.groupBy?.field);
+    const field = current ?? (type === "line" || type === "area" ? categorical.find((f) => f.type === "date") : undefined) ?? categorical[0];
+    if (type !== "kpi" && field) {
+      set({ type, groupBy: { field: field.name, grain: field.type === "date" ? (config.groupBy?.grain ?? "month") : undefined } });
     } else {
       set({ type });
     }
@@ -181,15 +210,16 @@ function EditorForm({
           </Field>
 
           <Field label="Type">
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
               {TYPES.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => changeType(t.id)}
                   aria-pressed={config.type === t.id}
+                  title={t.hint}
                   className={cn(
-                    "flex flex-col items-center gap-1 rounded-md border py-2 text-xs font-medium transition-colors",
+                    "flex flex-col items-center gap-1 rounded-md border py-2 text-[11px] font-medium transition-colors",
                     config.type === t.id
                       ? "border-primary bg-accent text-accent-foreground"
                       : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -251,12 +281,18 @@ function EditorForm({
 
           {config.type !== "kpi" && (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Group by">
+              <Field label={binned ? "Ranges of" : "Group by"}>
                 <NativeSelect
                   value={config.groupBy?.field ?? ""}
                   onChange={(e) => {
                     const field = groupFields.find((f) => f.name === e.target.value);
-                    set({ groupBy: field ? { field: field.name, grain: field.type === "date" ? "month" : undefined } : null });
+                    set({
+                      groupBy: field
+                        ? binned
+                          ? { field: field.name, bins: config.groupBy?.bins ?? 10 }
+                          : { field: field.name, grain: field.type === "date" ? "month" : undefined }
+                        : null,
+                    });
                   }}
                 >
                   <option value="" disabled>
@@ -269,7 +305,20 @@ function EditorForm({
                   ))}
                 </NativeSelect>
               </Field>
-              {groupIsDate ? (
+              {binned ? (
+                <Field label="Ranges">
+                  <NativeSelect
+                    value={String(config.groupBy?.bins ?? 10)}
+                    onChange={(e) => set({ groupBy: { field: config.groupBy!.field, bins: Number(e.target.value) } })}
+                  >
+                    {[5, 10, 15, 20, 30].map((n) => (
+                      <option key={n} value={n}>
+                        {n} ranges
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+              ) : groupIsDate ? (
                 <Field label="Period">
                   <NativeSelect
                     value={config.groupBy?.grain ?? "month"}
@@ -453,6 +502,7 @@ function starterConfig(dataset: DatasetOption | undefined): WidgetConfig {
 }
 
 export function autoTitle(config: WidgetConfig) {
+  if (config.type === "histogram" && config.groupBy) return `Distribution of ${config.groupBy.field}`;
   const what = measureLabel(config);
   return config.type === "kpi" || !config.groupBy ? what : `${what} by ${config.groupBy.field}`;
 }

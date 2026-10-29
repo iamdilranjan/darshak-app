@@ -13,6 +13,7 @@ import {
   type TooltipContentProps,
 } from "recharts";
 
+import { EXTRA_TYPES, ExtraChart } from "@/components/dashboards/chart-types";
 import { fmtNum } from "@/lib/datasets/analyze";
 import { AGG_LABELS, bucketLabel, type QueryResult, type ValueFormat, type WidgetConfig } from "@/lib/query/engine";
 
@@ -95,6 +96,21 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
             ))}
           </tbody>
         </table>
+      </div>
+    );
+  }
+
+  if (EXTRA_TYPES.includes(config.type)) {
+    return (
+      <div key={config.type} className="h-full">
+        <ExtraChart
+          type={config.type}
+          data={data}
+          color={color}
+          fmt={fmt}
+          measure={measureLabel(config)}
+          overTime={Boolean(config.groupBy?.grain)}
+        />
       </div>
     );
   }
