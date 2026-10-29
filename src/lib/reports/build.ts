@@ -1,7 +1,7 @@
 // Picks a report's starting KPIs and charts from the dataset's analysis.
 // Works for any data: money columns get ₹ totals, otherwise counts and categories.
 
-import type { Analysis } from "@/lib/datasets/analyze";
+import { isIdLikeName, type Analysis } from "@/lib/datasets/analyze";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { defaultConfig, type WidgetConfig } from "@/lib/query/engine";
 
@@ -17,7 +17,9 @@ export function buildReportWidgets(analysis: Analysis | null, columns: ColumnInf
   const format = measure && MONEY.test(measure) ? "currency" : "number";
   const compare = dateField ? { dateField } : undefined;
 
-  const dimColumns = columns.filter((c) => (c.type === "text" || c.type === "boolean") && c.uniqueCount >= 2 && c.uniqueCount <= 30);
+  const dimColumns = columns.filter(
+    (c) => (c.type === "text" || c.type === "boolean") && c.uniqueCount >= 2 && c.uniqueCount <= 30 && !isIdLikeName(c.name),
+  );
   const dims = dimColumns.map((c) => c.name);
   const otherNumber = columns.find(
     (c) => (c.type === "number" || c.type === "integer") && c.name !== measure && !/\bid$|^id\b|code/i.test(c.name),

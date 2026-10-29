@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { checkSelectQuery, isPrivateAddress, sheetExportUrl, toCsv } from "@/lib/connectors/rules";
+import { checkSelectQuery, isPrivateAddress, parseSheetTabs, sheetExportUrl, sheetIdOf, tabExportUrl, toCsv } from "@/lib/connectors/rules";
+
+describe("sheet tabs", () => {
+  it("reads tab names and ids from the public sheet page, decoding escapes", () => {
+    const html = [
+      'items.push({name: "Dashboard", pageUrl: "https:\\/\\/docs.google.com\\/spreadsheets\\/d\\/X\\/htmlview?gid\\x3d2044085648", id: "1"});',
+      'items.push({name: "Sales \\x27 FY26", pageUrl: "https:\\/\\/docs.google.com\\/x?gid\\x3d811223893", id: "2"});',
+      'items.push({name: "Dashboard", pageUrl: "https:\\/\\/docs.google.com\\/x?gid\\x3d2044085648", id: "3"});',
+    ].join("\n");
+    expect(parseSheetTabs(html)).toEqual([
+      { gid: "2044085648", name: "Dashboard" },
+      { gid: "811223893", name: "Sales ' FY26" },
+    ]);
+  });
+
+  it("builds per-tab export links", () => {
+    const link = "https://docs.google.com/spreadsheets/d/1a0OlgJmKOlMbR3jcoMYI3yF1OZG8ZJE_DZuH4sD5MwU/edit?gid=5#gid=5";
+    expect(sheetIdOf(link)).toBe("1a0OlgJmKOlMbR3jcoMYI3yF1OZG8ZJE_DZuH4sD5MwU");
+    expect(tabExportUrl("abc", "7")).toBe("https://docs.google.com/spreadsheets/d/abc/export?format=csv&gid=7");
+  });
+});
 
 describe("sheetExportUrl", () => {
   const id = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789";

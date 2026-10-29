@@ -6,7 +6,19 @@ import { connect } from "node:net";
 import mysql from "mysql2/promise";
 import pg from "pg";
 
-import { checkSelectQuery, isPrivateAddress, sheetExportUrl, toCsv } from "@/lib/connectors/rules";
+import { createHash } from "node:crypto";
+
+import { combineTabs } from "@/lib/connectors/combine";
+import {
+  checkSelectQuery,
+  isPrivateAddress,
+  parseSheetTabs,
+  sheetExportUrl,
+  sheetIdOf,
+  tabExportUrl,
+  toCsv,
+  type SheetTab,
+} from "@/lib/connectors/rules";
 
 export const MAX_ROWS = 200_000;
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -38,7 +50,40 @@ export type TableData = { columns: string[]; rows: unknown[][]; truncated: boole
 export async function fetchSheetCsv(link: string): Promise<string> {
   const url = sheetExportUrl(link);
   if (!url) throw new Error("That doesn't look like a Google Sheets link.");
+  return fetchExportCsv(url);
+}
 
+// The tabs of a shared sheet, from its public read-only view.
+export async function listSheetTabs(link: string): Promise<SheetTab[]> {
+  const id = sheetIdOf(link);
+  if (!id) throw new Error("That doesn't look like a Google Sheets link.");
+  const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/htmlview`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const html = res.ok ? await res.text() : "";
+  const tabs = parseSheetTabs(html);
+  if (!tabs.length) {
+    throw new Error('Couldn\'t open the sheet. In Google Sheets, click Share → "Anyone with the link" → Viewer, then try again.');
+  }
+  return tabs;
+}
+
+// One or more tabs as a single CSV (several tabs are stacked with a "Sheet tab" column),
+// plus a fingerprint so a sync can tell whether anything changed.
+export async function fetchSheetSource(link: string, tabs: SheetTab[] | undefined): Promise<{ csv: string; hash: string }> {
+  const id = sheetIdOf(link);
+  if (!id) throw new Error("That doesn't look like a Google Sheets link.");
+  const parts = tabs?.length
+    ? await Promise.all(tabs.map(async (t) => ({ name: t.name, csv: await fetchExportCsv(tabExportUrl(id, t.gid)) })))
+    : [{ name: "Sheet", csv: await fetchSheetCsv(link) }];
+  const csv = await combineTabs(parts);
+  if (csv.length > MAX_BYTES) throw new Error("These tabs add up to more than 25 MB.");
+  return { csv, hash: fingerprint(csv) };
+}
+
+export function fingerprint(text: string) {
+  return createHash("sha256").update(text).digest("base64url");
+}
+
+async function fetchExportCsv(url: string): Promise<string> {
   const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(TIMEOUT_MS) });
   const type = res.headers.get("content-type") ?? "";
   // Private sheets redirect to a Google sign-in page (HTML) instead of returning CSV.

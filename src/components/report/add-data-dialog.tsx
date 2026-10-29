@@ -110,7 +110,7 @@ export function AddDataDialog({
       }
       await supabase.storage.from("datasets").remove([dataset.filePath]);
 
-      primeTable(dataset.id, { columns: parsed.columns, rows: parsed.rows });
+      primeTable({ id: dataset.id, filePath: path }, { columns: parsed.columns, rows: parsed.rows });
       setOpen(false);
       setFile(null);
       setState({ kind: "idle" });

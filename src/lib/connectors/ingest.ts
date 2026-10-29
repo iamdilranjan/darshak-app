@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { DataSource } from "@/lib/connectors/rules";
 import { analyzeDataset } from "@/lib/datasets/analyze";
+import { suggestTypes } from "@/lib/datasets/data-check";
 import { applyColumnTypes, parseFile, type ColumnInfo } from "@/lib/datasets/parse";
 import type { Database, Json } from "@/lib/supabase/database.types";
 
@@ -23,12 +24,25 @@ export async function saveCsvDataset(
     name: string;
     csv: string;
     source: DataSource;
-    existing?: { id: string; filePath: string; columns: Pick<ColumnInfo, "name" | "type">[] };
+    existing?: { id: string; filePath: string; columns: Pick<ColumnInfo, "name" | "type">[]; hash?: string };
   },
 ): Promise<string> {
+  const hash = "hash" in source ? source.hash : undefined;
+  // Live sync runs every few minutes; when the data hasn't changed, just record the check.
+  if (existing && hash && existing.hash === hash) {
+    await supabase.from("datasets").update({ synced_at: new Date().toISOString() }).eq("id", existing.id);
+    return existing.id;
+  }
+
   const file = new File([csv], `${name.replace(/[^\w.-]+/g, "_") || "data"}.csv`, { type: "text/csv" });
-  // A sync keeps the column types the user confirmed earlier.
-  const parsed = applyColumnTypes(await parseFile(file), existing?.columns);
+  // A sync keeps the column types the user confirmed earlier. New imports have no
+  // Data check step, so columns that are clearly numbers or dates despite a few bad
+  // cells (e.g. "abc" in a revenue column) are fixed automatically.
+  const raw = await parseFile(file);
+  const autoTypes = existing
+    ? existing.columns
+    : Object.entries(suggestTypes(raw.columns, raw.rows, 0.85)).map(([name, hint]) => ({ name, type: hint.suggested }));
+  const parsed = applyColumnTypes(raw, autoTypes);
   const analysis = analyzeDataset(parsed);
 
   const id = existing?.id ?? crypto.randomUUID();

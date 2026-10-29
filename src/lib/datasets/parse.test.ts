@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { suggestTypes } from "./data-check";
-import { applyColumnTypes, fileTypeOf, parseFile } from "./parse";
+import { applyColumnTypes, fileTypeOf, parseFile, plainNumber } from "./parse";
 
 const file = (name: string, content: string) => new File([content], name);
 
@@ -61,6 +61,19 @@ describe("fileTypeOf", () => {
   it("reads the extension case-insensitively", () => {
     expect(fileTypeOf("Report.XLSX")).toBe("xlsx");
     expect(fileTypeOf("notes.txt")).toBeNull();
+  });
+});
+
+describe("number formats", () => {
+  it("reads rupee, dollar, Indian and Western grouping, and accounting negatives", async () => {
+    const csv = ["Revenue,Cost,Note", '"₹1,23,000.00","$1,234",x', '"Rs. 500",(250),y', '"₹12,34,567","1,000,000",z'].join("\n");
+    const result = await parseFile(file("m.csv", csv));
+    expect(result.columns.map((c) => c.type)).toEqual(["number", "integer", "text"]);
+    expect(plainNumber("₹1,23,000.00")).toBe("123000.00");
+    expect(plainNumber("(250)")).toBe("-250");
+    expect(plainNumber("-₹25,000.00")).toBe("-25000.00");
+    expect(plainNumber("12,3,4")).toBeNull();
+    expect(plainNumber("abc")).toBeNull();
   });
 });
 

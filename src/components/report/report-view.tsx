@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ChatPanel } from "@/components/chat/chat-panel";
-import { SyncButton } from "@/components/connectors/sync-button";
+import { LiveSync } from "@/components/connectors/live-sync";
 import { describeQuery } from "@/components/chat/visual-card";
 import { WidgetEditor, type WidgetDraft } from "@/components/dashboards/widget-editor";
 import { AnalyzeButton } from "@/components/datasets/analyze-button";
@@ -222,7 +222,7 @@ export function ReportView({
                 Export PDF
               </Button>
               {dataset.source.kind !== "upload" && (
-                <SyncButton datasetId={dataset.id} kind={dataset.source.kind} syncedAt={dataset.syncedAt} />
+                <LiveSync datasetId={dataset.id} kind={dataset.source.kind} syncedAt={dataset.syncedAt} />
               )}
               <AddDataDialog dataset={tableRef} orgId={dataset.orgId} rowCount={dataset.rowCount} />
               {editing && (

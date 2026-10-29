@@ -2,10 +2,43 @@
 // may connect to, and which SQL we're willing to run. Kept free of I/O so they
 // can be unit-tested.
 
+export type SheetTab = { gid: string; name: string };
+
 export type DataSource =
   | { kind: "upload" }
-  | { kind: "gsheet"; url: string }
-  | { kind: "database"; connectionId: string; query: string };
+  // tabs: which tabs feed this report (several are combined, with a "Sheet tab" column).
+  // hash: fingerprint of the last fetched data, so unchanged syncs skip re-processing.
+  | { kind: "gsheet"; url: string; tabs?: SheetTab[]; hash?: string }
+  | { kind: "database"; connectionId: string; query: string; hash?: string };
+
+export function sheetIdOf(link: string): string | null {
+  const url = sheetExportUrl(link);
+  return url ? /\/d\/([a-zA-Z0-9_-]+)\//.exec(url)![1] : null;
+}
+
+export function tabExportUrl(sheetId: string, gid: string) {
+  return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${encodeURIComponent(gid)}`;
+}
+
+// Tab names and ids from a sheet's public "htmlview" page:
+//   items.push({name: "Report_Requests", pageUrl: "https:\/\/docs.google.com\/…gid\x3d811223893", …
+export function parseSheetTabs(html: string): SheetTab[] {
+  const tabs: SheetTab[] = [];
+  const re = /items\.push\(\{name: "((?:[^"\\]|\\.)*)", pageUrl: "((?:[^"\\]|\\.)*)"/g;
+  for (const m of html.matchAll(re)) {
+    const name = unescapeJs(m[1]);
+    const gid = /gid=(\d+)/.exec(unescapeJs(m[2]))?.[1];
+    if (gid && !tabs.some((t) => t.gid === gid)) tabs.push({ gid, name });
+  }
+  return tabs;
+}
+
+function unescapeJs(s: string) {
+  return s
+    .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\(.)/g, "$1");
+}
 
 // https://docs.google.com/spreadsheets/d/<id>/edit#gid=<gid>  →  CSV export URL
 export function sheetExportUrl(link: string): string | null {

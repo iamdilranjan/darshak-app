@@ -29,7 +29,8 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
 
   return (
     <ReportView
-      key={`${report.dataset.id}-${report.dataset.filePath}`}
+      // Keyed by report only: new data from a sync flows in without resetting filters or chat.
+      key={report.dataset.id}
       report={report}
       reports={reports.map((r) => ({ id: r.id, name: r.name }))}
       aiReady={groqConfigured()}

@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { BackToSources, useDialogOpen, type SourceDialogProps } from "@/components/connectors/source-dialog-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -53,10 +54,10 @@ const steps: { id: Step; label: string }[] = [
 ];
 
 // Upload → Data check (confirm column types) → report.
-export function UploadDialog({ orgId, trigger }: { orgId: string; trigger?: React.ReactElement }) {
+export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } & SourceDialogProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(control);
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [state, setState] = useState<State>({ kind: "pick" });
@@ -128,7 +129,7 @@ export function UploadDialog({ orgId, trigger }: { orgId: string; trigger?: Reac
         throw new Error(insertError.message);
       }
 
-      primeTable(id, { columns: parsed.columns, rows: parsed.rows });
+      primeTable({ id, filePath: path }, { columns: parsed.columns, rows: parsed.rows });
       setOpen(false);
       reset();
       router.push(`/app/reports/${id}`);
@@ -149,16 +150,18 @@ export function UploadDialog({ orgId, trigger }: { orgId: string; trigger?: Reac
         if (!next) reset();
       }}
     >
-      <DialogTrigger
-        render={
-          trigger ?? (
-            <Button>
-              <UploadCloudIcon />
-              Upload file
-            </Button>
-          )
-        }
-      />
+      {trigger !== null && (
+        <DialogTrigger
+          render={
+            trigger ?? (
+              <Button>
+                <UploadCloudIcon />
+                Upload file
+              </Button>
+            )
+          }
+        />
+      )}
       <DialogContent className={cn(state.kind === "check" ? "sm:max-w-2xl" : "sm:max-w-lg")}>
         {state.kind === "check" ? (
           <>
@@ -245,6 +248,7 @@ export function UploadDialog({ orgId, trigger }: { orgId: string; trigger?: Reac
         ) : (
           <>
             <DialogHeader>
+              <BackToSources onBack={control.onBack} disabled={busy} />
               <DialogTitle>Upload a file</DialogTitle>
               <DialogDescription>CSV, Excel (.xlsx, .xls) or JSON, up to 25 MB. The first row should be column names.</DialogDescription>
             </DialogHeader>

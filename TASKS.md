@@ -127,4 +127,7 @@ DuckDB Â· ECharts Â· LLM (text-to-SQL) Â· Stripe/Razorpay Â· Vercel
 - [x] Google Sheets (link share) import + Sync
 - [x] PostgreSQL / MySQL: encrypted connections, read-only SELECT, preview, import, Sync, SSRF guard, SSL modes + CA cert
 - [ ] Production: set DATA_ENCRYPTION_KEY in hosting env (same value as local if connections exist)
-- [ ] Later: Google OAuth for private sheets, scheduled auto-sync
+- [x] Sheet tab picker (multi-select, combine) + live auto-sync while open
+- [x] One Add data button with source picker
+- [ ] Later: Google OAuth for private sheets, background sync when nobody is viewing
+

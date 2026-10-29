@@ -15,11 +15,14 @@ export type DatasetRef = {
   columns?: Pick<ColumnInfo, "name" | "type">[];
 };
 
-// One download + parse per dataset per page session, shared by every widget using it.
+// One download + parse per dataset version (its file path) per page session,
+// shared by every widget using it. A sync writes a new file, so it gets a new key.
 const cache = new Map<string, Promise<Table>>();
+const keyOf = (ref: Pick<DatasetRef, "id" | "filePath">) => `${ref.id}:${ref.filePath}`;
 
 export function loadTable(ref: DatasetRef): Promise<Table> {
-  let pending = cache.get(ref.id);
+  const key = keyOf(ref);
+  let pending = cache.get(key);
   if (!pending) {
     pending = (async () => {
       const { data, error } = await createClient().storage.from("datasets").download(ref.filePath);
@@ -27,15 +30,15 @@ export function loadTable(ref: DatasetRef): Promise<Table> {
       const parsed = applyColumnTypes(await parseFile(new File([data], ref.fileName)), ref.columns);
       return { columns: parsed.columns, rows: parsed.rows };
     })();
-    pending.catch(() => cache.delete(ref.id));
-    cache.set(ref.id, pending);
+    pending.catch(() => cache.delete(key));
+    cache.set(key, pending);
   }
   return pending;
 }
 
 // Seed the cache with a table we already parsed (e.g. right after upload).
-export function primeTable(id: string, table: Table) {
-  cache.set(id, Promise.resolve(table));
+export function primeTable(ref: Pick<DatasetRef, "id" | "filePath">, table: Table) {
+  cache.set(keyOf(ref), Promise.resolve(table));
 }
 
 type State = { status: "idle" | "loading" } | { status: "ready"; table: Table } | { status: "error"; message: string };
@@ -47,9 +50,9 @@ export function useTable(ref: DatasetRef | null) {
     if (!ref) return;
     let cancelled = false;
     loadTable(ref).then(
-      (table) => !cancelled && setState({ status: "ready", table, id: ref.id }),
+      (table) => !cancelled && setState({ status: "ready", table, id: keyOf(ref) }),
       (e: unknown) =>
-        !cancelled && setState({ status: "error", message: e instanceof Error ? e.message : "Failed to load.", id: ref.id }),
+        !cancelled && setState({ status: "error", message: e instanceof Error ? e.message : "Failed to load.", id: keyOf(ref) }),
     );
     return () => {
       cancelled = true;
@@ -58,6 +61,6 @@ export function useTable(ref: DatasetRef | null) {
 
   // A stale result for a different dataset counts as loading.
   if (!ref) return { status: "idle" } as const;
-  if (state.id !== ref.id) return { status: "loading" } as const;
+  if (state.id !== keyOf(ref)) return { status: "loading" } as const;
   return state;
 }

@@ -2,9 +2,7 @@ import { ChevronRightIcon, FileSpreadsheetIcon, MessagesSquareIcon, TrendingUpIc
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { DatabaseDialog } from "@/components/connectors/database-dialog";
-import { SheetDialog } from "@/components/connectors/sheet-dialog";
-import { UploadDialog } from "@/components/datasets/upload-dialog";
+import { AddDataButton } from "@/components/connectors/add-data-button";
 import { IconTile } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { Button } from "@/components/ui/button";
@@ -36,16 +34,11 @@ async function Home() {
             <TypeOnce text={`Welcome back, ${firstName}`} speed={40} />
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Upload a file and Darshak turns it into a report — summary, KPIs, charts and an AI analyst, all on one screen.
+            Add a file, Google Sheet or database and Darshak turns it into a report — summary, KPIs, charts and an AI analyst,
+            all on one screen.
           </p>
         </div>
-        {reports.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <SheetDialog orgId={workspace.id} />
-            <DatabaseDialog orgId={workspace.id} />
-            <UploadDialog orgId={workspace.id} />
-          </div>
-        )}
+        {reports.length > 0 && <AddDataButton orgId={workspace.id} />}
       </div>
 
       {reports.length === 0 ? (
@@ -57,19 +50,15 @@ async function Home() {
             filter, customize and ask questions about.
           </p>
           <div className="mt-6">
-            <UploadDialog
+            <AddDataButton
               orgId={workspace.id}
               trigger={
                 <Button size="lg" className="h-11 px-6">
                   <UploadCloudIcon />
-                  Upload a file
+                  Add data
                 </Button>
               }
             />
-          </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <SheetDialog orgId={workspace.id} />
-            <DatabaseDialog orgId={workspace.id} />
           </div>
           <div className="mt-10 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-3">
             {[

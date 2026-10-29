@@ -2,7 +2,7 @@
 // ready-to-render chart data. Pure and deterministic, so it runs in the browser
 // at upload time and is easy to test.
 
-import type { Cell, ColumnInfo, ColumnType } from "@/lib/datasets/parse";
+import { plainNumber, type Cell, type ColumnInfo, type ColumnType } from "@/lib/datasets/parse";
 
 export const ANALYSIS_VERSION = 1;
 
@@ -56,7 +56,12 @@ const MEASURE_PRIORITY = [
   /price|rate|score/i,
 ];
 const MEASURE_HINT = new RegExp(MEASURE_PRIORITY.map((r) => r.source).join("|"), "i");
-const ID_HINT = /(^|[\s_-])(id|code|no|number|#|key)$|^id[\s_-]|uuid|phone|pin|zip/i;
+const ID_HINT = /(^|[\s_-])(id|code|no|number|#|key)$|^id[\s_-]|uuid|phone|pin|zip|e-?mail/i;
+
+// Columns that identify rows (IDs, codes, emails) rather than group them.
+export function isIdLikeName(name: string) {
+  return ID_HINT.test(name.trim());
+}
 
 export function analyzeDataset({ columns, rows }: { columns: ColumnInfo[]; rows: Cell[][] }): Analysis {
   const rowCount = rows.length;
@@ -243,7 +248,8 @@ function looksLikeId(col: ColumnInfo, rowCount: number) {
 export function toNumber(cell: Cell): number | null {
   if (typeof cell === "number") return Number.isFinite(cell) ? cell : null;
   if (typeof cell !== "string") return null;
-  const n = Number(cell.replace(/[,%₹$€£\s]/g, ""));
+  const plain = plainNumber(cell);
+  const n = plain === null ? NaN : Number(plain.replace(/%$/, ""));
   return Number.isFinite(n) ? n : null;
 }
 

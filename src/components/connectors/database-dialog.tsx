@@ -2,8 +2,9 @@
 
 import { CheckCircle2Icon, DatabaseIcon, Loader2Icon, PlayIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { BackToSources, useDialogOpen, type SourceDialogProps } from "@/components/connectors/source-dialog-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,9 +42,9 @@ async function call<T>(body: object): Promise<T> {
   return json as T;
 }
 
-export function DatabaseDialog({ orgId }: { orgId: string }) {
+export function DatabaseDialog({ orgId, trigger, ...control }: { orgId: string } & SourceDialogProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useDialogOpen(control);
   const [saved, setSaved] = useState<Saved[] | null>(null);
   const [connectionId, setConnectionId] = useState<string>("");
   const [adding, setAdding] = useState(false);
@@ -54,12 +55,26 @@ export function DatabaseDialog({ orgId }: { orgId: string }) {
   const [busy, setBusy] = useState<null | "test" | "save" | "preview" | "import">(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  async function load() {
-    const { data } = await createClient().from("connections").select("id, name, engine, host, database").eq("org_id", orgId).order("created_at");
-    setSaved(data ?? []);
-    setConnectionId(data?.[0]?.id ?? "");
-    setAdding(!data?.length);
+  function applyConnections(data: Saved[]) {
+    setSaved(data);
+    setConnectionId(data[0]?.id ?? "");
+    setAdding(!data.length);
   }
+
+  // Load saved connections whenever the dialog opens (by its button or from the source picker).
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    createClient()
+      .from("connections")
+      .select("id, name, engine, host, database")
+      .eq("org_id", orgId)
+      .order("created_at")
+      .then(({ data }) => !cancelled && applyConnections(data ?? []));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, orgId]);
 
   const dbPayload = () => ({ ...form, port: Number(form.port) });
 
@@ -116,19 +131,21 @@ export function DatabaseDialog({ orgId }: { orgId: string }) {
       onOpenChange={(next) => {
         if (busy) return;
         setOpen(next);
-        if (next) load();
-        else {
+        if (!next) {
           setPreview(null);
           setMessage(null);
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" />}>
-        <DatabaseIcon className="text-[#2F80ED]" />
-        Database
-      </DialogTrigger>
+      {trigger !== null && (
+        <DialogTrigger render={trigger ?? <Button variant="outline" />}>
+          <DatabaseIcon className="text-[#2F80ED]" />
+          Database
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
+          <BackToSources onBack={control.onBack} disabled={!!busy} />
           <DialogTitle>Import from a database</DialogTitle>
           <DialogDescription>
             Connect PostgreSQL or MySQL and run a read-only SELECT query. The result becomes a report you can sync any time. Use a

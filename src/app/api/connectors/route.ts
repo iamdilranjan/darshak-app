@@ -1,7 +1,7 @@
 import { decryptSecret, encryptSecret } from "@/lib/connectors/crypto";
-import { fetchSheetCsv, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
+import { fetchSheetSource, fingerprint, listSheetTabs, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
 import { saveCsvDataset } from "@/lib/connectors/ingest";
-import type { DataSource } from "@/lib/connectors/rules";
+import type { DataSource, SheetTab } from "@/lib/connectors/rules";
 import type { ColumnInfo } from "@/lib/datasets/parse";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,7 +11,8 @@ type Body =
   | { action: "test"; connection: DbInput }
   | { action: "save-connection"; orgId: string; name: string; connection: DbInput }
   | { action: "preview"; connectionId: string; query: string }
-  | { action: "import-sheet"; orgId: string; url: string; name?: string }
+  | { action: "sheet-tabs"; url: string }
+  | { action: "import-sheet"; orgId: string; url: string; tabs: SheetTab[]; combine: boolean; name?: string }
   | { action: "import-db"; orgId: string; connectionId: string; query: string; name?: string }
   | { action: "sync"; datasetId: string };
 
@@ -71,15 +72,34 @@ export async function POST(request: Request) {
         return Response.json({ columns: data.columns, rows: data.rows.map((r) => r.map(display)) });
       }
 
+      case "sheet-tabs": {
+        return Response.json({ tabs: await listSheetTabs(body.url) });
+      }
+
       case "import-sheet": {
-        const csv = await fetchSheetCsv(body.url);
-        const id = await saveCsvDataset(supabase, {
-          orgId: body.orgId,
-          name: (body.name?.trim() || "Google Sheet").slice(0, 200),
-          csv,
-          source: { kind: "gsheet", url: body.url.trim() },
-        });
-        return Response.json({ datasetId: id });
+        const url = body.url.trim();
+        const tabs = (Array.isArray(body.tabs) ? body.tabs : [])
+          .filter((t) => /^\d{1,12}$/.test(String(t?.gid)) && typeof t?.name === "string")
+          .slice(0, 20)
+          .map((t) => ({ gid: String(t.gid), name: t.name.slice(0, 100) }));
+        if (!tabs.length) throw new Error("Pick at least one tab.");
+        // One report for all tabs, or one report per tab.
+        const groups = body.combine || tabs.length === 1 ? [tabs] : tabs.map((t) => [t]);
+        const ids: string[] = [];
+        for (const group of groups) {
+          const { csv, hash } = await fetchSheetSource(url, group);
+          const label = group.length === 1 ? group[0].name : `${group.length} tabs`;
+          const base = body.name?.trim();
+          ids.push(
+            await saveCsvDataset(supabase, {
+              orgId: body.orgId,
+              name: (base ? (groups.length > 1 ? `${base} · ${label}` : base) : label).slice(0, 200),
+              csv,
+              source: { kind: "gsheet", url, tabs: group, hash },
+            }),
+          );
+        }
+        return Response.json({ datasetIds: ids });
       }
 
       case "import-db": {
@@ -88,7 +108,7 @@ export async function POST(request: Request) {
           orgId: body.orgId,
           name: (body.name?.trim() || "Database query").slice(0, 200),
           csv: tableToCsv(data),
-          source: { kind: "database", connectionId: body.connectionId, query: body.query },
+          source: { kind: "database", connectionId: body.connectionId, query: body.query, hash: fingerprint(tableToCsv(data)) },
         });
         return Response.json({ datasetId: id, truncated: data.truncated });
       }
@@ -102,18 +122,20 @@ export async function POST(request: Request) {
         if (!ds) return Response.json({ error: "Report not found." }, { status: 404 });
         const source = ds.source as unknown as DataSource;
         let csv: string;
-        if (source.kind === "gsheet") csv = await fetchSheetCsv(source.url);
+        if (source.kind === "gsheet") csv = (await fetchSheetSource(source.url, source.tabs)).csv;
         else if (source.kind === "database") csv = tableToCsv(await runSelect(await loadDb(supabase, source.connectionId), source.query));
         else return Response.json({ error: "This report was uploaded from a file, so there's nothing to sync." }, { status: 400 });
 
+        const hash = fingerprint(csv);
+        const changed = hash !== source.hash;
         await saveCsvDataset(supabase, {
           orgId: ds.org_id,
           name: ds.name,
           csv,
-          source,
-          existing: { id: ds.id, filePath: ds.file_path, columns: ds.columns as unknown as ColumnInfo[] },
+          source: { ...source, hash },
+          existing: { id: ds.id, filePath: ds.file_path, columns: ds.columns as unknown as ColumnInfo[], hash: source.hash },
         });
-        return Response.json({ ok: true });
+        return Response.json({ ok: true, changed });
       }
     }
   } catch (e) {

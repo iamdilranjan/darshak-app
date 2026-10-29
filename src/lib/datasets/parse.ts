@@ -134,8 +134,24 @@ function normalize(value: unknown): Cell {
   return text === "" ? null : text;
 }
 
-const INTEGER = /^[-+]?\d{1,3}(,\d{3})*$|^[-+]?\d+$/;
-const NUMBER = /^[-+]?(\d{1,3}(,\d{3})+|\d*)(\.\d+)?([eE][-+]?\d+)?%?$/;
+const INTEGER = /^[-+]?\d+$/;
+const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?%?$/;
+// Thousands separators in Western (1,234,567) or Indian (12,34,567) style.
+const GROUPED = /^[-+]?\d{1,3}(,\d{2})*(,\d{3})?(\.\d+)?%?$|^[-+]?\d{1,3}(,\d{3})+(\.\d+)?%?$/;
+
+// Strips currency symbols/codes and thousands separators so "₹1,23,000.00" reads as 123000.00.
+export function plainNumber(text: string): string | null {
+  // The sign may come before the symbol: "-₹25,000.00".
+  let t = text
+    .trim()
+    .replace(/^([-+]?)\s*(₹|rs\.?|inr|\$|usd|€|eur|£|gbp)\s*/i, "$1")
+    .replace(/\s*(₹|inr|usd|eur|gbp)$/i, "");
+  if (/^\(.*\)$/.test(t)) t = `-${t.slice(1, -1)}`; // accounting negatives: (250) → -250
+  const body = t.replace(/^[-+]/, "");
+  if (body.includes(",") && !GROUPED.test(body)) return null;
+  t = t.replace(/,/g, "");
+  return NUMBER.test(t) ? t : null;
+}
 const BOOLEAN = /^(true|false|yes|no)$/i;
 const DATE = /^\d{4}-\d{1,2}-\d{1,2}([ T]\d{1,2}:\d{2}(:\d{2})?.*)?$|^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/;
 
@@ -159,9 +175,10 @@ function inferType(values: Exclude<Cell, null>[]): ColumnType {
   const share = (test: (v: Exclude<Cell, null>) => boolean) => sample.filter(test).length / sample.length;
 
   if (share((v) => typeof v === "boolean" || (typeof v === "string" && BOOLEAN.test(v))) >= 0.95) return "boolean";
-  if (share((v) => (typeof v === "number" && Number.isInteger(v)) || (typeof v === "string" && INTEGER.test(v))) >= 0.95)
+  const plain = (v: Exclude<Cell, null>) => (typeof v === "string" ? plainNumber(v) : null);
+  if (share((v) => (typeof v === "number" && Number.isInteger(v)) || (typeof v === "string" && INTEGER.test(plain(v) ?? "x"))) >= 0.95)
     return "integer";
-  if (share((v) => typeof v === "number" || (typeof v === "string" && v !== "" && NUMBER.test(v))) >= 0.95)
+  if (share((v) => typeof v === "number" || (typeof v === "string" && plain(v) !== null)) >= 0.95)
     return "number";
   // ISO-style dates must actually parse; d/m/y and m/d/y are accepted by shape.
   const isDate = (v: string) => DATE.test(v) && (!/^\d{4}/.test(v) || !Number.isNaN(Date.parse(v)));
