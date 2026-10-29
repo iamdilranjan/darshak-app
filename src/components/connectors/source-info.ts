@@ -1,6 +1,7 @@
-import { DatabaseIcon, FileSpreadsheetIcon, MergeIcon, SheetIcon, type LucideIcon } from "lucide-react";
+import { BlocksIcon, DatabaseIcon, FileSpreadsheetIcon, MergeIcon, SheetIcon, type LucideIcon } from "lucide-react";
 
 import type { IconTone } from "@/components/icon-tile";
+import { appInfo } from "@/lib/connectors/apps/catalog";
 import type { DataSource } from "@/lib/connectors/rules";
 
 // How each kind of data source is named and drawn across the app.
@@ -9,6 +10,11 @@ export const SOURCE_INFO: Record<DataSource["kind"], { label: string; icon: Luci
   gsheet: { label: "Google Sheets", icon: SheetIcon, tone: "success" },
   database: { label: "Database", icon: DatabaseIcon, tone: "info" },
   join: { label: "Joined reports", icon: MergeIcon, tone: "indigo" },
+  app: { label: "App", icon: BlocksIcon, tone: "secondary" },
 };
 
-export const sourceInfo = (kind: string | undefined) => SOURCE_INFO[(kind ?? "upload") as DataSource["kind"]] ?? SOURCE_INFO.upload;
+// For app sources, `app` names the app (Shopify, Razorpay…).
+export const sourceInfo = (kind: string | undefined, app?: string) => {
+  const info = SOURCE_INFO[(kind ?? "upload") as DataSource["kind"]] ?? SOURCE_INFO.upload;
+  return kind === "app" && app ? { ...info, label: appInfo(app)?.name ?? info.label } : info;
+};

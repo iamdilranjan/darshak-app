@@ -1,8 +1,9 @@
-import { DatabaseIcon, PlugZapIcon, Sheet as SheetIcon, Trash2Icon } from "lucide-react";
+import { BlocksIcon, DatabaseIcon, PlugZapIcon, Sheet as SheetIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { deleteConnection } from "@/app/app/actions";
+import { deleteAppConnection, deleteConnection } from "@/app/app/actions";
+import { appInfo } from "@/lib/connectors/apps/catalog";
 import { ActionButton, SyncNowButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { AddDataButton } from "@/components/connectors/add-data-button";
@@ -38,14 +39,16 @@ async function Connections() {
   const canManage = isManager(workspace.role);
   const editor = canEdit(workspace.role);
   const supabase = await createClient();
-  const [{ data: connections }, { data: datasets }] = await Promise.all([
+  const [{ data: connections }, { data: datasets }, { data: apps }] = await Promise.all([
     supabase
       .from("connections")
       .select("id, name, engine, host, port, database, username, ssl_mode, created_at, created_by")
       .eq("org_id", workspace.id)
       .order("created_at", { ascending: false }),
     supabase.from("datasets").select("id, name, source, synced_at").eq("org_id", workspace.id).order("created_at", { ascending: false }),
+    supabase.from("app_connections").select("id, app, name, created_at, created_by").eq("org_id", workspace.id).order("created_at", { ascending: false }),
   ]);
+  const appNames = new Map((apps ?? []).map((a) => [a.id, a.name]));
   const live = (datasets ?? [])
     .map((d) => ({ ...d, source: d.source as unknown as DataSource }))
     .filter((d) => d.source?.kind && d.source.kind !== "upload");
@@ -72,7 +75,7 @@ async function Connections() {
         ) : (
           <ul className={`${cardClass} divide-y divide-border`}>
             {live.map((d) => {
-              const info = sourceInfo(d.source.kind);
+              const info = sourceInfo(d.source.kind, d.source.kind === "app" ? d.source.app : undefined);
               const detail =
                 d.source.kind === "gsheet"
                   ? `${d.source.tabs?.length ? `${d.source.tabs.length} tab${d.source.tabs.length > 1 ? "s" : ""}` : "Google Sheet"}`
@@ -80,7 +83,9 @@ async function Connections() {
                     ? (nameOf.get(d.source.connectionId) ?? "Deleted connection")
                     : d.source.kind === "join"
                       ? `on ${d.source.leftKey}`
-                      : "";
+                      : d.source.kind === "app"
+                        ? (appNames.get(d.source.connectionId) ?? "Deleted connection")
+                        : "";
               return (
                 <li key={d.id} className="flex flex-wrap items-center gap-3 p-3">
                   <IconTile icon={info.icon} tone={info.tone} size="sm" />
@@ -100,6 +105,47 @@ async function Connections() {
           </ul>
         )}
       </section>
+
+      {(apps?.length ?? 0) > 0 && (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Connected apps ({apps!.length})</h2>
+            <p className="text-xs text-muted-foreground">Keys are stored encrypted and never shown again.</p>
+          </div>
+          <ul className={`${cardClass} divide-y divide-border`}>
+            {apps!.map((a) => {
+              const used = live.filter((d) => d.source.kind === "app" && d.source.connectionId === a.id).length;
+              return (
+                <li key={a.id} className="flex flex-wrap items-center gap-3 p-3">
+                  <IconTile icon={BlocksIcon} tone="secondary" size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">{a.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {appInfo(a.app)?.name ?? a.app}
+                      {used ? ` · used by ${used} report${used > 1 ? "s" : ""}` : ""}
+                    </p>
+                  </div>
+                  {(canManage || a.created_by === user.id) && (
+                    <ActionButton
+                      variant="ghost"
+                      size="icon"
+                      run={deleteAppConnection.bind(null, a.id)}
+                      confirm={{
+                        title: `Disconnect “${a.name}”?`,
+                        text: used ? `${used} report${used > 1 ? "s" : ""} keep their data but stop syncing.` : "The saved keys are removed from Darshak.",
+                        action: "Disconnect",
+                      }}
+                    >
+                      <Trash2Icon />
+                      <span className="sr-only">Disconnect</span>
+                    </ActionButton>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         <div>

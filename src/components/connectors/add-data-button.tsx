@@ -3,6 +3,7 @@
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
+import { AppDialog } from "@/components/connectors/app-dialog";
 import { DatabaseDialog } from "@/components/connectors/database-dialog";
 import { JoinDialog } from "@/components/connectors/join-dialog";
 import { SheetDialog } from "@/components/connectors/sheet-dialog";
@@ -25,6 +26,7 @@ const SOURCES: { id: Source; text: string; badge?: string }[] = [
   { id: "file", text: "CSV, Excel or JSON from your computer, up to 25 MB." },
   { id: "sheet", text: "Pick one or more tabs. Stays live — refreshes automatically.", badge: "Live" },
   { id: "database", text: "PostgreSQL or MySQL with a read-only SELECT query.", badge: "Live" },
+  { id: "app", text: "Shopify, WooCommerce, Razorpay, Zoho Books, Google Analytics or Tally.", badge: "Live" },
   { id: "join", text: "Combine two of your reports on a shared column, e.g. Sales + Products by Product ID.", badge: "Live" },
 ];
 
@@ -96,6 +98,7 @@ export function AddDataButton({ orgId, trigger }: { orgId: string; trigger?: Rea
       <UploadDialog orgId={orgId} {...child("file")} />
       <SheetDialog orgId={orgId} {...child("sheet")} />
       <DatabaseDialog orgId={orgId} {...child("database")} />
+      <AppDialog orgId={orgId} {...child("app")} />
       <JoinDialog orgId={orgId} {...child("join")} />
     </>
   );

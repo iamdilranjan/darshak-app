@@ -2,6 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import type { AppId } from "@/lib/connectors/apps/catalog";
+import { fetchApp } from "@/lib/connectors/apps/fetch";
 import { decryptSecret } from "@/lib/connectors/crypto";
 import { fetchSheetSource, fingerprint, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
 import { saveCsvDataset } from "@/lib/connectors/ingest";
@@ -42,6 +44,7 @@ export async function syncDataset(supabase: Client, datasetId: string): Promise<
   if (source.kind === "gsheet") csv = (await fetchSheetSource(source.url, source.tabs)).csv;
   else if (source.kind === "database") csv = tableToCsv(await runSelect(await loadDb(supabase, source.connectionId), source.query));
   else if (source.kind === "join") csv = (await joinReports(supabase, source)).csv;
+  else if (source.kind === "app") csv = await appCsv(supabase, source.connectionId, source.resource);
   else throw new Error("This report was uploaded from a file, so there's nothing to sync.");
 
   const hash = fingerprint(csv);
@@ -71,4 +74,16 @@ export async function joinReports(
   const csv = toCsv(joined.columns, joined.rows);
   if (csv.length > 25 * 1024 * 1024) throw new Error("The joined data is over 25 MB. Join smaller reports or use an inner join.");
   return { csv, matched: joined.matched, unmatched: joined.unmatched, truncated: joined.truncated };
+}
+
+// Reads one resource of a saved app connection as CSV (decrypting its keys on the server).
+export async function appCsv(supabase: Client, connectionId: string, resource: string): Promise<string> {
+  const { data } = await supabase.from("app_connections").select("app, config, secret_encrypted").eq("id", connectionId).maybeSingle();
+  if (!data) throw new Error("The app connection was deleted.");
+  const secrets = JSON.parse(decryptSecret(data.secret_encrypted)) as Record<string, string>;
+  const rows = await fetchApp(data.app as AppId, data.config as Record<string, string>, secrets, resource);
+  if (!rows.rows.length) throw new Error("The app returned no data for this choice yet.");
+  const csv = toCsv(rows.columns, rows.rows);
+  if (csv.length > 25 * 1024 * 1024) throw new Error("That's more than 25 MB of data.");
+  return csv;
 }

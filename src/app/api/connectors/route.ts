@@ -1,7 +1,9 @@
 import { encryptSecret } from "@/lib/connectors/crypto";
 import { fetchSheetSource, fingerprint, listSheetTabs, runSelect, tableToCsv, type DbConfig } from "@/lib/connectors/fetchers";
 import { saveCsvDataset } from "@/lib/connectors/ingest";
-import { joinReports, loadDb, syncDataset } from "@/lib/connectors/sync";
+import { appInfo, type AppId } from "@/lib/connectors/apps/catalog";
+import { fetchApp } from "@/lib/connectors/apps/fetch";
+import { appCsv, joinReports, loadDb, syncDataset } from "@/lib/connectors/sync";
 import type { SheetTab } from "@/lib/connectors/rules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +17,10 @@ type Body =
   | { action: "import-sheet"; orgId: string; url: string; tabs: SheetTab[]; combine: boolean; name?: string }
   | { action: "import-db"; orgId: string; connectionId: string; query: string; name?: string }
   | { action: "sync"; datasetId: string }
-  | { action: "join"; orgId: string; leftId: string; rightId: string; leftKey: string; rightKey: string; how: "left" | "inner"; name?: string };
+  | { action: "join"; orgId: string; leftId: string; rightId: string; leftKey: string; rightKey: string; how: "left" | "inner"; name?: string }
+  | { action: "app-test"; app: string; config: Record<string, string>; secrets: Record<string, string> }
+  | { action: "app-save"; orgId: string; app: string; name: string; config: Record<string, string>; secrets: Record<string, string> }
+  | { action: "app-import"; orgId: string; connectionId: string; resource: string; name?: string };
 
 type DbInput = {
   engine: string;
@@ -114,6 +119,42 @@ export async function POST(request: Request) {
         return Response.json({ datasetId: id, truncated: data.truncated });
       }
 
+      case "app-test": {
+        const { app, config, secrets } = cleanApp(body.app, body.config, body.secrets);
+        const info = appInfo(app)!;
+        const sample = await fetchApp(app, config, secrets, info.resources[0].id, { test: true });
+        return Response.json({ ok: true, rows: sample.rows.length });
+      }
+
+      case "app-save": {
+        const { app, config, secrets } = cleanApp(body.app, body.config, body.secrets);
+        const info = appInfo(app)!;
+        await fetchApp(app, config, secrets, info.resources[0].id, { test: true });
+        const { data, error } = await supabase
+          .from("app_connections")
+          .insert({ org_id: body.orgId, app, name: (body.name?.trim() || info.name).slice(0, 80), config, secret_encrypted: encryptSecret(JSON.stringify(secrets)) })
+          .select("id, app, name")
+          .single();
+        if (error || !data) throw new Error(error?.message ?? "Couldn't save the connection.");
+        return Response.json({ connection: data });
+      }
+
+      case "app-import": {
+        const { data: conn } = await supabase.from("app_connections").select("app, name").eq("id", body.connectionId).maybeSingle();
+        if (!conn) return Response.json({ error: "Connection not found." }, { status: 404 });
+        const info = appInfo(conn.app);
+        const resource = info?.resources.find((r) => r.id === body.resource);
+        if (!info || !resource) return Response.json({ error: "Choose what to import." }, { status: 400 });
+        const csv = await appCsv(supabase, body.connectionId, resource.id);
+        const id = await saveCsvDataset(supabase, {
+          orgId: body.orgId,
+          name: (body.name?.trim() || `${info.name} ${resource.label}`).slice(0, 200),
+          csv,
+          source: { kind: "app", app: info.id, connectionId: body.connectionId, resource: resource.id, hash: fingerprint(csv) },
+        });
+        return Response.json({ datasetId: id });
+      }
+
       case "join": {
         if (body.leftId === body.rightId) return Response.json({ error: "Pick two different reports." }, { status: 400 });
         const how = body.how === "inner" ? "inner" : "left";
@@ -176,4 +217,18 @@ function display(v: unknown) {
   if (v === null || v === undefined) return null;
   if (v instanceof Date) return v.toISOString();
   return typeof v === "object" ? JSON.stringify(v) : (v as string | number | boolean);
+}
+
+// Keeps only the fields the app declares, as trimmed strings.
+function cleanApp(app: unknown, config: unknown, secrets: unknown) {
+  const info = appInfo(String(app));
+  if (!info) throw new Error("Choose an app.");
+  const pick = (src: unknown, secret: boolean) =>
+    Object.fromEntries(
+      info.fields
+        .filter((f) => Boolean(f.secret) === secret)
+        .map((f) => [f.key, String((src as Record<string, unknown> | null)?.[f.key] ?? "").trim().slice(0, f.multiline ? 10_000 : 500)])
+        .filter(([, v]) => v),
+    ) as Record<string, string>;
+  return { app: info.id as AppId, config: pick(config, false), secrets: pick(secrets, true) };
 }

@@ -15,6 +15,7 @@ import { AnalyzeButton } from "@/components/datasets/analyze-button";
 import { DeleteDatasetButton } from "@/components/datasets/delete-dataset-button";
 import { AddDataDialog } from "@/components/report/add-data-dialog";
 import { EMPTY_FILTERS, FilterBar, toEngineFilters, type ReportFilters } from "@/components/report/filter-bar";
+import { sourceInfo } from "@/components/connectors/source-info";
 import { ExportMenu } from "@/components/report/export-menu";
 import { CommentsDialog, useComments, type Teammate } from "@/components/report/comments";
 import { SavedViews } from "@/components/report/saved-views";
@@ -223,7 +224,7 @@ export function ReportView({
                 )}
                 <p className="text-xs text-muted-foreground">
                   {dataset.rowCount.toLocaleString("en-IN")} rows · {dataset.columnCount} columns ·{" "}
-                  {dataset.source.kind === "gsheet" ? "Google Sheet" : dataset.source.kind === "database" ? "Database" : dataset.source.kind === "join" ? "Joined reports" : formatBytes(dataset.fileSize)}
+                  {dataset.source.kind === "upload" ? formatBytes(dataset.fileSize) : sourceInfo(dataset.source.kind, "app" in dataset.source ? dataset.source.app : undefined).label}
                   {saving && <Loader2Icon className="ml-2 inline size-3 animate-spin" aria-label="Saving" />}
                 </p>
               </div>

@@ -164,3 +164,11 @@ export async function revokeShare(id: string): Promise<Result> {
   const { error } = await supabase.from("report_shares").delete().eq("id", id);
   return error ? fail(error, "Couldn't turn off the link.") : {};
 }
+
+export async function deleteAppConnection(id: string): Promise<Result> {
+  const { supabase } = await user();
+  const { data, error } = await supabase.from("app_connections").delete().eq("id", id).select("id");
+  if (error) return fail(error, "Couldn't disconnect the app.");
+  if (!data?.length) return { error: "Only owners, admins or the person who connected it can remove it." };
+  return {};
+}

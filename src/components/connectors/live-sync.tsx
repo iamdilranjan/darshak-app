@@ -7,13 +7,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 // Sheets are cheap to re-read; database queries can be heavy, so they refresh less often.
-const INTERVAL = { gsheet: 5 * 60_000, database: 15 * 60_000, join: 15 * 60_000 };
+// Apps rate-limit their APIs, so they refresh least often.
+const INTERVAL = { gsheet: 5 * 60_000, database: 15 * 60_000, join: 15 * 60_000, app: 30 * 60_000 };
 const STALE_ON_OPEN = 2 * 60_000;
 
 // Keeps a connected report fresh while it's open: refreshes when opened (if
 // stale), then on an interval while the tab is visible. Only reloads the page
 // data when the source actually changed.
-export function LiveSync({ datasetId, kind, syncedAt }: { datasetId: string; kind: "gsheet" | "database" | "join"; syncedAt: string | null }) {
+export function LiveSync({ datasetId, kind, syncedAt }: { datasetId: string; kind: "gsheet" | "database" | "join" | "app"; syncedAt: string | null }) {
   const router = useRouter();
   const [checkedAt, setCheckedAt] = useState<number | null>(syncedAt ? Date.parse(syncedAt) : null);
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,7 @@ export function LiveSync({ datasetId, kind, syncedAt }: { datasetId: string; kin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sync, kind]);
 
-  const source = kind === "gsheet" ? "Google Sheet" : kind === "join" ? "joined reports" : "database";
+  const source = kind === "gsheet" ? "Google Sheet" : kind === "join" ? "joined reports" : kind === "app" ? "the app" : "database";
   return (
     <div className="flex items-center gap-1.5 print:hidden">
       <span

@@ -11,7 +11,9 @@ export type DataSource =
   | { kind: "gsheet"; url: string; tabs?: SheetTab[]; hash?: string }
   | { kind: "database"; connectionId: string; query: string; hash?: string }
   // Two reports joined on a key column; re-joined on sync so it follows its sources.
-  | { kind: "join"; leftId: string; rightId: string; leftKey: string; rightKey: string; how: "left" | "inner"; hash?: string };
+  | { kind: "join"; leftId: string; rightId: string; leftKey: string; rightKey: string; how: "left" | "inner"; hash?: string }
+  // A business app (Shopify, Razorpay, Tally…) through a saved app connection.
+  | { kind: "app"; app: string; connectionId: string; resource: string; hash?: string };
 
 export function sheetIdOf(link: string): string | null {
   const url = sheetExportUrl(link);

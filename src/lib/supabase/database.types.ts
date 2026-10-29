@@ -109,6 +109,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_connections": {
+                  Row: {
+                    "app": string,"config": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"name": string,"org_id": string,"secret_encrypted": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app": string,"config"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"org_id": string,"secret_encrypted": string
+                  }
+                  Update: {
+                    "app"?: string,"config"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"org_id"?: string,"secret_encrypted"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_connections_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"connections": {
                   Row: {
                     "ca_cert": string | null,"created_at": string,"created_by": string | null,"database": string,"engine": string,"host": string,"id": string,"name": string,"org_id": string,"password_encrypted": string,"port": number,"ssl_mode": string,"username": string
