@@ -18,8 +18,9 @@ export function sheetExportUrl(link: string): string | null {
   if (url.protocol !== "https:" || url.hostname !== "docs.google.com") return null;
   const id = /^\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/.exec(url.pathname)?.[1];
   if (!id) return null;
-  const gid = /(?:^|[#&?])gid=(\d+)/.exec(url.hash + "&" + url.search)?.[1] ?? "0";
-  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+  const gid = /(?:^|[#&?])gid=(\d+)/.exec(url.hash + "&" + url.search)?.[1];
+  // Without a tab id, Google exports the first tab (gid=0 isn't guaranteed to exist).
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? `&gid=${gid}` : ""}`;
 }
 
 // Blocks loopback, private, link-local and other non-public addresses so a

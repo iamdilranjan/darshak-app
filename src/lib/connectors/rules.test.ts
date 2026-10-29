@@ -6,7 +6,10 @@ describe("sheetExportUrl", () => {
   const id = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789";
   it("turns share/edit links into CSV export links, keeping the tab", () => {
     expect(sheetExportUrl(`https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`)).toBe(
-      `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=0`,
+      `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`,
+    );
+    expect(sheetExportUrl(`https://docs.google.com/spreadsheets/d/${id}/edit?gid=42#gid=42`)).toBe(
+      `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=42`,
     );
     expect(sheetExportUrl(`https://docs.google.com/spreadsheets/d/${id}/edit#gid=123456`)).toBe(
       `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=123456`,

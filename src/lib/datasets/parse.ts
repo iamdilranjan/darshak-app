@@ -90,7 +90,19 @@ async function readJson(file: File): Promise<RawTable> {
   return { headers, rows: records.map((r) => headers.map((h) => r[h])) };
 }
 
-function summarize({ headers, rows }: RawTable): ParsedDataset {
+// Many sheets start with a title ("Monthly report") or blank rows before the real
+// header. Use the first of the top rows that fills at least half the columns.
+function findHeader({ headers, rows }: RawTable): RawTable {
+  const all = [headers, ...rows];
+  const filled = (row: unknown[]) => row.filter((v) => v !== null && v !== undefined && String(v).trim() !== "").length;
+  const width = Math.max(...all.slice(0, 50).map(filled));
+  const at = all.slice(0, 10).findIndex((row) => filled(row) >= Math.max(2, Math.ceil(width / 2)));
+  if (at <= 0) return { headers, rows };
+  return { headers: all[at].map((h) => (h == null ? "" : String(h))), rows: all.slice(at + 1) };
+}
+
+function summarize(raw: RawTable): ParsedDataset {
+  const { headers, rows } = findHeader(raw);
   const width = Math.max(headers.length, ...rows.slice(0, 1000).map((r) => r.length));
   if (width === 0 || rows.length === 0) throw new Error("The file has no data rows.");
   if (width > MAX_COLUMNS) throw new Error(`Too many columns (max ${MAX_COLUMNS}).`);

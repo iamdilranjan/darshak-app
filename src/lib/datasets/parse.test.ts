@@ -64,6 +64,20 @@ describe("fileTypeOf", () => {
   });
 });
 
+describe("header detection", () => {
+  it("skips a title row and blank rows above the real header", async () => {
+    const csv = ["Monthly Sales Report,,", ",,", "Region,Month,Revenue", "West,Jan,100", "South,Jan,200"].join("\n");
+    const result = await parseFile(file("t.csv", csv));
+    expect(result.columns.map((c) => c.name)).toEqual(["Region", "Month", "Revenue"]);
+    expect(result.rowCount).toBe(2);
+  });
+
+  it("keeps a normal first-row header", async () => {
+    const result = await parseFile(file("t.csv", "a,b\n1,2"));
+    expect(result.columns.map((c) => c.name)).toEqual(["a", "b"]);
+  });
+});
+
 describe("applyColumnTypes", () => {
   it("re-applies saved types by column name", async () => {
     const parsed = await parseFile(file("x.csv", "Code,Amount\n001,5\n002,N/A"));
