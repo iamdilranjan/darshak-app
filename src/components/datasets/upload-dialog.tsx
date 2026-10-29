@@ -1,27 +1,21 @@
 "use client";
 
-import {
-  AlertTriangleIcon,
-  CheckCircle2Icon,
-  ChevronLeftIcon,
-  FileSpreadsheetIcon,
-  Loader2Icon,
-  UploadCloudIcon,
-} from "lucide-react";
+import { AlertTriangleIcon, ChevronLeftIcon, FileSpreadsheetIcon, Loader2Icon, UploadCloudIcon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { BackToSources, useDialogOpen, type SourceDialogProps } from "@/components/connectors/source-dialog-state";
-import { Button } from "@/components/ui/button";
+import { useDialogOpen, type SourceDialogProps } from "@/components/connectors/source-dialog-state";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  CreatingReport,
+  FieldBlock,
+  SOURCE_DIALOG_CLASS,
+  SourceError,
+  SourceFooter,
+  SourceHeader,
+} from "@/components/connectors/source-shell";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { analyzeDataset } from "@/lib/datasets/analyze";
 import { suggestTypes, TYPE_LABELS, type TypeHint } from "@/lib/datasets/data-check";
@@ -39,68 +33,63 @@ import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
 
-type Step = "analyzing" | "uploading" | "saving";
-type State =
-  | { kind: "pick" }
-  | { kind: "reading" }
-  | { kind: "check"; parsed: ParsedDataset; types: Record<string, ColumnType>; hints: Record<string, TypeHint> }
-  | { kind: "working"; step: Step }
-  | { kind: "error"; message: string };
+type Checked = { file: File; parsed: ParsedDataset; types: Record<string, ColumnType>; hints: Record<string, TypeHint> };
 
-const steps: { id: Step; label: string }[] = [
-  { id: "analyzing", label: "Finding insights" },
-  { id: "uploading", label: "Uploading securely" },
-  { id: "saving", label: "Building your report" },
-];
-
-// Upload → Data check (confirm column types) → report.
+// Choose file → Check columns (confirm types) → Create report.
 export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } & SourceDialogProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useDialogOpen(control);
-  const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [state, setState] = useState<State>({ kind: "pick" });
-  const busy = state.kind === "working" || state.kind === "reading";
+  const [reading, setReading] = useState<string | null>(null);
+  const [checked, setChecked] = useState<Checked | null>(null);
+  const [name, setName] = useState("");
+  const [stage, setStage] = useState<0 | 1 | 2 | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const busy = reading !== null || stage !== null;
+  const step = stage !== null ? 2 : checked ? 1 : 0;
 
-  async function pick(next: File | undefined) {
-    if (!next) return;
-    if (!fileTypeOf(next.name)) return setState({ kind: "error", message: "Please choose a CSV, Excel (.xlsx, .xls) or JSON file." });
-    if (next.size > MAX_FILE_SIZE) return setState({ kind: "error", message: `That file is ${formatBytes(next.size)}. The limit is 25 MB.` });
-    setFile(next);
-    setState({ kind: "reading" });
+  function reset() {
+    setChecked(null);
+    setReading(null);
+    setStage(null);
+    setError(null);
+    setName("");
+  }
+
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    if (!fileTypeOf(file.name)) return setError("Please choose a CSV, Excel (.xlsx, .xls) or JSON file.");
+    if (file.size > MAX_FILE_SIZE) return setError(`That file is ${formatBytes(file.size)}. The limit is 25 MB.`);
+    setReading(file.name);
     try {
-      const parsed = await parseFile(next);
-      setState({
-        kind: "check",
+      const parsed = await parseFile(file);
+      setChecked({
+        file,
         parsed,
         types: Object.fromEntries(parsed.columns.map((c) => [c.name, c.type])),
         hints: suggestTypes(parsed.columns, parsed.rows),
       });
+      setName(file.name.replace(/\.[^.]+$/, ""));
     } catch (e) {
-      setState({ kind: "error", message: e instanceof Error ? e.message : "Couldn't read that file." });
+      setError(e instanceof Error ? e.message : "Couldn't read that file.");
+    } finally {
+      setReading(null);
     }
   }
 
-  function reset() {
-    setFile(null);
-    setState({ kind: "pick" });
-  }
-
-  async function upload() {
-    if (!file || state.kind !== "check") return;
-    const fileType = fileTypeOf(file.name)!;
+  async function create() {
+    if (!checked) return;
+    const { file } = checked;
     const parsed = applyColumnTypes(
-      state.parsed,
-      Object.entries(state.types).map(([name, type]) => ({ name, type })),
+      checked.parsed,
+      Object.entries(checked.types).map(([n, type]) => ({ name: n, type })),
     );
     const supabase = createClient();
-
+    setError(null);
     try {
-      setState({ kind: "working", step: "analyzing" });
-      const analysis = analyzeDataset(parsed);
-
-      setState({ kind: "working", step: "uploading" });
+      setStage(0);
       const id = crypto.randomUUID();
       const path = `${orgId}/${id}/${file.name.replace(/[^\w.-]+/g, "_")}`;
       const { error: uploadError } = await supabase.storage
@@ -108,14 +97,17 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
         .upload(path, file, { contentType: file.type || undefined, upsert: false });
       if (uploadError) throw new Error(uploadError.message);
 
-      setState({ kind: "working", step: "saving" });
+      setStage(1);
+      const analysis = analyzeDataset(parsed);
+
+      setStage(2);
       const { error: insertError } = await supabase.from("datasets").insert({
         id,
         org_id: orgId,
-        name: file.name.replace(/\.[^.]+$/, ""),
+        name: (name.trim() || file.name.replace(/\.[^.]+$/, "")).slice(0, 200),
         file_name: file.name,
         file_path: path,
-        file_type: fileType,
+        file_type: fileTypeOf(file.name)!,
         file_size: file.size,
         row_count: parsed.rowCount,
         column_count: parsed.columns.length,
@@ -130,16 +122,18 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
       }
 
       primeTable({ id, filePath: path }, { columns: parsed.columns, rows: parsed.rows });
-      setOpen(false);
-      reset();
       router.push(`/app/reports/${id}`);
       router.refresh();
-    } catch (error) {
-      setState({ kind: "error", message: error instanceof Error ? error.message : "Upload failed. Please try again." });
+      setOpen(false);
+      reset();
+    } catch (e) {
+      // Stay on the check step with everything kept, so trying again is one click.
+      setStage(null);
+      setError(e instanceof Error ? e.message : "Upload failed. Please try again.");
     }
   }
 
-  const hintCount = state.kind === "check" ? Object.keys(state.hints).filter((n) => state.types[n] === "text").length : 0;
+  const hintCount = checked ? Object.keys(checked.hints).filter((n) => checked.types[n] === "text").length : 0;
 
   return (
     <Dialog
@@ -162,15 +156,77 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
           }
         />
       )}
-      <DialogContent className={cn(state.kind === "check" ? "sm:max-w-2xl" : "sm:max-w-lg")}>
-        {state.kind === "check" ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>Check your columns</DialogTitle>
-              <DialogDescription>
-                Darshak detected these types. Fix anything that looks off — correct types mean correct KPIs, charts and AI answers.
-              </DialogDescription>
-            </DialogHeader>
+      <DialogContent className={SOURCE_DIALOG_CLASS}>
+        <SourceHeader
+          source="file"
+          step={step}
+          onBack={control.onBack}
+          busy={busy}
+          description={
+            step === 0
+              ? "CSV, Excel (.xlsx, .xls) or JSON, up to 25 MB. The first row should be column names."
+              : "Darshak detected these column types. Fix anything that looks off — correct types mean correct KPIs, charts and AI answers."
+          }
+        />
+
+        {stage !== null ? (
+          <CreatingReport stage={stage} />
+        ) : !checked ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              pick(e.dataTransfer.files[0]);
+            }}
+            className={cn(
+              "flex flex-col items-center gap-3 rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors",
+              dragging ? "border-primary bg-accent" : "border-border hover:border-primary/50 hover:bg-muted/50",
+            )}
+          >
+            {reading ? (
+              <>
+                <Loader2Icon className="size-8 animate-spin text-primary" />
+                <span className="text-sm">
+                  Reading <span className="font-medium">{reading}</span>…
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="flex size-12 items-center justify-center rounded-md bg-accent text-primary">
+                  <UploadCloudIcon className="size-6" />
+                </span>
+                <span className="text-sm">
+                  <span className="font-medium text-primary">Click to choose a file</span> or drag and drop it here
+                </span>
+                <span className="text-xs text-muted-foreground">CSV, XLSX, XLS or JSON · max 25 MB</span>
+              </>
+            )}
+          </button>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3 rounded-md border border-border p-3">
+              <span className="flex size-9 items-center justify-center rounded-md bg-[#EBF2F1] text-[#0E9384]">
+                <FileSpreadsheetIcon className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{checked.file.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {checked.parsed.rowCount.toLocaleString("en-IN")} rows · {checked.parsed.columns.length} columns ·{" "}
+                  {formatBytes(checked.file.size)}
+                </p>
+              </div>
+              <Button variant="ghost" size="icon" aria-label="Choose a different file" onClick={reset}>
+                <XIcon />
+              </Button>
+            </div>
 
             {hintCount > 0 && (
               <p className="flex items-center gap-2 rounded-md bg-[#FFF6E6] px-3 py-2 text-sm text-[#8A5700]">
@@ -179,7 +235,7 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
               </p>
             )}
 
-            <div className="max-h-[50svh] overflow-y-auto rounded-md border border-border">
+            <div className="max-h-[40svh] overflow-y-auto rounded-md border border-border">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
                   <tr>
@@ -189,9 +245,9 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {state.parsed.columns.map((col) => {
-                    const hint = state.hints[col.name];
-                    const showHint = hint && state.types[col.name] === "text";
+                  {checked.parsed.columns.map((col) => {
+                    const hint = checked.hints[col.name];
+                    const showHint = hint && checked.types[col.name] === "text";
                     return (
                       <tr key={col.name} className={showHint ? "bg-[#FFF6E6]/50" : undefined}>
                         <td className="px-3 py-2">
@@ -199,7 +255,7 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
                           {showHint && (
                             <button
                               type="button"
-                              onClick={() => setState({ ...state, types: { ...state.types, [col.name]: hint.suggested } })}
+                              onClick={() => setChecked({ ...checked, types: { ...checked.types, [col.name]: hint.suggested } })}
                               className="mt-0.5 text-left text-xs text-[#8A5700] underline-offset-2 hover:underline"
                             >
                               ⚠ {hint.reason} — use {TYPE_LABELS[hint.suggested]}?
@@ -212,9 +268,9 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
                         <td className="w-40 px-3 py-2">
                           <NativeSelect
                             aria-label={`Type of ${col.name}`}
-                            value={state.types[col.name]}
+                            value={checked.types[col.name]}
                             onChange={(e) =>
-                              setState({ ...state, types: { ...state.types, [col.name]: e.target.value as ColumnType } })
+                              setChecked({ ...checked, types: { ...checked.types, [col.name]: e.target.value as ColumnType } })
                             }
                           >
                             {(Object.keys(TYPE_LABELS) as ColumnType[]).map((t) => (
@@ -230,90 +286,35 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {state.parsed.rowCount.toLocaleString("en-IN")} rows · {state.parsed.columns.length} columns from {file?.name}
-            </p>
 
-            <DialogFooter>
-              <Button variant="ghost" onClick={reset}>
-                <ChevronLeftIcon />
-                Choose another file
-              </Button>
-              <Button onClick={upload}>
-                <CheckCircle2Icon />
-                Looks good — create report
-              </Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <BackToSources onBack={control.onBack} disabled={busy} />
-              <DialogTitle>Upload a file</DialogTitle>
-              <DialogDescription>CSV, Excel (.xlsx, .xls) or JSON, up to 25 MB. The first row should be column names.</DialogDescription>
-            </DialogHeader>
+            <FieldBlock label="Report name">
+              <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+            </FieldBlock>
+          </div>
+        )}
 
-            {state.kind === "working" ? (
-              <ol className="flex flex-col gap-3 rounded-md border border-border bg-muted/50 p-4">
-                {steps.map((s, i) => {
-                  const current = steps.findIndex((x) => x.id === state.step);
-                  const status = i < current ? "done" : i === current ? "active" : "pending";
-                  return (
-                    <li key={s.id} className="flex items-center gap-3 text-sm">
-                      {status === "done" ? (
-                        <CheckCircle2Icon className="size-4 text-[#179F14]" />
-                      ) : status === "active" ? (
-                        <Loader2Icon className="size-4 animate-spin text-primary" />
-                      ) : (
-                        <span className="size-4 rounded-full border border-border" />
-                      )}
-                      <span className={cn(status === "pending" && "text-muted-foreground")}>{s.label}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : state.kind === "reading" ? (
-              <div className="flex items-center gap-3 rounded-md border border-border p-4 text-sm">
-                <FileSpreadsheetIcon className="size-5 text-[#0E9384]" />
-                <span className="min-w-0 flex-1 truncate">{file?.name}</span>
-                <Loader2Icon className="size-4 animate-spin text-primary" />
-                <span className="text-muted-foreground">Reading…</span>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragging(false);
-                  pick(e.dataTransfer.files[0]);
-                }}
-                className={cn(
-                  "flex flex-col items-center gap-3 rounded-md border-2 border-dashed px-6 py-10 text-center transition-colors",
-                  dragging ? "border-primary bg-accent" : "border-border hover:border-primary/50 hover:bg-muted/50",
-                )}
-              >
-                <span className="flex size-12 items-center justify-center rounded-md bg-accent text-primary">
-                  <UploadCloudIcon className="size-6" />
-                </span>
-                <span className="text-sm">
-                  <span className="font-medium text-primary">Click to choose a file</span> or drag and drop it here
-                </span>
-                <span className="text-xs text-muted-foreground">CSV, XLSX, XLS or JSON · max 25 MB</span>
-              </button>
-            )}
+        <SourceError message={error} />
 
-            {state.kind === "error" && (
-              <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {state.message}
-              </p>
-            )}
-          </>
+        {stage === null && (
+          <SourceFooter
+            secondary={
+              checked && (
+                <Button variant="ghost" onClick={reset}>
+                  <ChevronLeftIcon />
+                  Back
+                </Button>
+              )
+            }
+            primary={
+              checked ? (
+                <Button onClick={create}>Create report</Button>
+              ) : (
+                <Button onClick={() => inputRef.current?.click()} disabled={busy}>
+                  Choose file
+                </Button>
+              )
+            }
+          />
         )}
 
         <input

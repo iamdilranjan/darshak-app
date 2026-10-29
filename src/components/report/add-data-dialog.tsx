@@ -134,11 +134,11 @@ export function AddDataDialog({
     >
       <DialogTrigger render={<Button variant="outline" />}>
         <FilePlus2Icon />
-        Add data
+        Append rows
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add more data to this report</DialogTitle>
+          <DialogTitle>Append rows to this report</DialogTitle>
           <DialogDescription>
             Upload another file with the same columns — like next month&apos;s export. Rows are added and every KPI, chart and
             insight updates.

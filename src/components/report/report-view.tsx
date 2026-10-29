@@ -2,7 +2,7 @@
 
 import { CheckIcon, FileSpreadsheetIcon, Loader2Icon, PencilIcon, PlusIcon, PrinterIcon, SparklesIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { LiveSync } from "@/components/connectors/live-sync";
@@ -17,7 +17,6 @@ import { ShareDialog } from "@/components/report/share-dialog";
 import { SummaryCard } from "@/components/report/summary-card";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { Dashboard, LayoutItem, Widget } from "@/lib/dashboards/types";
 import { placeNew, sameLayout, withAllWidgets } from "@/lib/dashboards/layout";
 import { formatBytes } from "@/lib/datasets/parse";
@@ -26,15 +25,9 @@ import { ensureReport } from "@/lib/reports/ensure";
 import type { Report } from "@/lib/reports/queries";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
+import { cn } from "@/lib/utils";
 
-const WIDE = "(min-width: 1280px)";
 const OP_TEXT: Record<string, string> = { eq: "=", neq: "≠", gt: ">", gte: "from", lt: "<", lte: "to", contains: "contains" };
-const subscribeWide = (cb: () => void) => {
-  const mql = window.matchMedia(WIDE);
-  mql.addEventListener("change", cb);
-  return () => mql.removeEventListener("change", cb);
-};
-
 export function ReportView({
   report,
   reports,
@@ -64,7 +57,6 @@ export function ReportView({
   const [ask, setAsk] = useState<{ id: number; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => true);
 
   const dateField = dataset.analysis?.dateColumn ?? null;
   const engineFilters = useMemo(() => toEngineFilters(filters, dateField), [filters, dateField]);
@@ -94,6 +86,13 @@ export function ReportView({
   }, [report.dashboard, dataset]);
 
   useEffect(() => () => clearTimeout(saveTimer.current), []);
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setChatOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chatOpen]);
 
   async function persistLayout(next: LayoutItem[]) {
     if (!dashboard) return;
@@ -145,7 +144,7 @@ export function ReportView({
       id: Date.now(),
       text: `Explain the chart "${widget.config.title}" (${describeQuery(widget.config)}). What stands out, and what might be driving it?`,
     });
-    if (!wide) setChatOpen(true);
+    setChatOpen(true);
   }
 
   async function deleteWidget(id: string) {
@@ -174,7 +173,7 @@ export function ReportView({
   return (
     <div className="flex h-[calc(100svh-3.5rem)] min-h-0 print:block print:h-auto">
       <div className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:p-6">
           {/* Header */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -207,6 +206,10 @@ export function ReportView({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <Button onClick={() => setChatOpen(true)} aria-expanded={chatOpen} aria-controls="ask-darshak">
+                <SparklesIcon />
+                Ask AI
+              </Button>
               <ShareDialog
                 dataset={tableRef}
                 orgId={dataset.orgId}
@@ -294,25 +297,37 @@ export function ReportView({
         </div>
       </div>
 
-      {wide ? (
-        <aside className="sticky top-0 hidden h-full w-[400px] shrink-0 border-l border-border xl:block print:hidden">{renderChat()}</aside>
-      ) : (
-        <>
-          <Button
-            className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-5 shadow-card-lg print:hidden"
-            onClick={() => setChatOpen(true)}
-          >
-            <SparklesIcon />
-            Ask AI
-          </Button>
-          <Sheet open={chatOpen} onOpenChange={setChatOpen}>
-            <SheetContent side="right" showCloseButton={false} className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-              <SheetTitle className="sr-only">Ask Darshak</SheetTitle>
-              {renderChat(() => setChatOpen(false))}
-            </SheetContent>
-          </Sheet>
-        </>
+      {!chatOpen && (
+        <Button
+          className="fixed right-5 bottom-5 z-40 h-11 rounded-full px-5 shadow-card-lg print:hidden"
+          onClick={() => setChatOpen(true)}
+          aria-controls="ask-darshak"
+        >
+          <SparklesIcon />
+          Ask AI
+        </Button>
       )}
+      <div
+        aria-hidden="true"
+        onClick={() => setChatOpen(false)}
+        className={cn(
+          "fixed inset-0 z-40 bg-black/20 transition-opacity duration-200 print:hidden",
+          chatOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <aside
+        id="ask-darshak"
+        role="dialog"
+        aria-label="Ask Darshak"
+        aria-modal="false"
+        inert={!chatOpen}
+        className={cn(
+          "fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-card shadow-card-lg transition-transform duration-300 ease-out sm:w-[440px] print:hidden",
+          chatOpen ? "translate-x-0" : "translate-x-full",
+        )}
+      >
+        {renderChat(() => setChatOpen(false))}
+      </aside>
 
       <WidgetEditor
         open={editor.open}
