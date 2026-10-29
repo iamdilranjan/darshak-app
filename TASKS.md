@@ -26,8 +26,10 @@ DuckDB · ECharts · LLM (text-to-SQL) · Stripe/Razorpay · Vercel
 - [x] Supabase project banana (dev, free tier)
 - [x] Supabase client (browser + server) + proxy/session refresh
 - [x] Login / signup page (Google + email magic link) — code ready
-- [ ] Supabase dashboard: publishable key, redirect URLs, Google provider
-- [ ] Login flow end-to-end test
+- [x] Supabase dashboard: publishable key, redirect URLs
+- [x] Login flow end-to-end test (email magic link)
+- [ ] Google provider setup (Google Cloud OAuth client)
+- [ ] Custom SMTP (Resend) + apne domain se branded auth emails
 - [x] Protected `/app` area + logout
 - [x] DB tables: `profiles`, `organizations`, `members` (roles: owner/admin/member)
 - [x] RLS policies — har org ka data alag (SQL test se verify kiya)
