@@ -1,0 +1,57 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { cache } from "react";
+
+import { createClient } from "@/lib/supabase/server";
+
+export type CurrentUser = {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl: string | null;
+};
+
+export type Workspace = {
+  id: string;
+  name: string;
+  role: "owner" | "admin" | "member";
+};
+
+// Deduped per request, so layout and page can both call it.
+export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, avatar_url")
+    .eq("id", user.id)
+    .single();
+
+  const email = user.email ?? "";
+  return {
+    id: user.id,
+    email,
+    name: profile?.full_name || email.split("@")[0],
+    avatarUrl: profile?.avatar_url ?? null,
+  };
+});
+
+export const getWorkspaces = cache(async (): Promise<Workspace[]> => {
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("members")
+    .select("role, organizations (id, name)")
+    .eq("user_id", user.id)
+    .order("created_at");
+
+  return (data ?? []).flatMap((m) =>
+    m.organizations ? [{ id: m.organizations.id, name: m.organizations.name, role: m.role }] : [],
+  );
+});
