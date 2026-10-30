@@ -1,34 +1,23 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  BellRingIcon,
-  CalendarClockIcon,
   CheckIcon,
   DatabaseIcon,
   EyeIcon,
-  FileDownIcon,
   KeyRoundIcon,
   LanguagesIcon,
   LockIcon,
-  MapIcon,
-  MergeIcon,
-  MessageSquareIcon,
-  MicIcon,
   PlayIcon,
   ShieldCheckIcon,
-  SparklesIcon,
-  TrendingUpIcon,
-  UploadCloudIcon,
-  WorkflowIcon,
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/connectors/brand-logo";
+import { FeatureTabs } from "@/components/marketing/feature-tabs";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
-import { IconBox, InsightCard, SoftBadge, TCard, TCardHeader } from "@/components/marketing/template-ui";
+import { IconBox, TCard, TCardHeader } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
-import { TypeOnce } from "@/components/motion/type-once";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
@@ -47,17 +36,6 @@ const integrations: { brand: string; name: string; kind: string }[] = [
   { brand: "mysql", name: "MySQL", kind: "Database" },
 ];
 
-const features: { icon: React.ComponentType; title: string; text: string }[] = [
-  { icon: SparklesIcon, title: "Explains why numbers changed", text: "Ask “Revenue kyun gira?” and see which region, product or channel moved the total." },
-  { icon: TrendingUpIcon, title: "Instant report & forecast", text: "Summary, KPIs with change vs last month, charts and a 3-month forecast with a likely range." },
-  { icon: WorkflowIcon, title: "Daily summaries & alerts", text: "Your numbers by email every morning, and an alert the moment sales drop." },
-  { icon: MicIcon, title: "Hindi, English, Hinglish", text: "Type or speak. Answers come with charts you can pin to the report." },
-  { icon: MapIcon, title: "20+ charts, India map", text: "Bars, trends, funnels, waterfalls, heatmaps and a state-wise map of India." },
-  { icon: MergeIcon, title: "Join two reports", text: "Sales + Products by Product ID — like VLOOKUP, for whole files." },
-  { icon: CalendarClockIcon, title: "Compare any period", text: "This month vs last, vs last year, or any date range. Save views you reuse." },
-  { icon: MessageSquareIcon, title: "Comments & roles", text: "@mention teammates on a chart. Owner, admin, member and view-only access." },
-  { icon: FileDownIcon, title: "PDF, Excel & links", text: "Export any chart or report, or share a read-only link without the raw data." },
-];
 
 const faqs = [
   { q: "Do I need to know SQL, formulas or coding?", a: "No. Add your data and ask in plain English, Hindi or Hinglish. Every chart shows the calculation behind it, so you can check it." },
@@ -90,8 +68,6 @@ export default function Home() {
         <Sources />
         <Features />
         <HowItWorks />
-        <AiSection />
-        <Automations />
         <Pricing />
         <Security />
         <Faq />
@@ -184,28 +160,34 @@ function Sources() {
 }
 
 function Features() {
+  const more = [
+    { title: "Hindi, English, Hinglish", text: "Type or speak your question." },
+    { title: "20+ charts and an India map", text: "Funnels, waterfalls, heatmaps, state-wise maps." },
+    { title: "Join two reports", text: "Sales + Products by Product ID." },
+    { title: "Compare any period", text: "vs last month, last year or any range." },
+    { title: "Comments and roles", text: "@mentions, owner/admin/member/viewer." },
+    { title: "Ask across all reports", text: "One question, every report at once." },
+  ];
   return (
     <section id="features" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
       <div className={cn(section, "py-20")}>
-        <SectionTitle title="Everything you'd ask an analyst for" text="One screen per report: summary, KPIs, charts, and an AI that explains them." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, i) => (
-            <Reveal key={f.title} delay={(i % 3) * 80}>
-              <InsightCard>
-                <div className="flex items-start gap-3">
-                  <IconBox accent={i === 0}>
-                    <f.icon />
-                  </IconBox>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className={cn("text-[15px] font-semibold", heading)}>{f.title}</h3>
-                    </div>
-                    <p className="mt-1 text-sm leading-relaxed text-[#707070]">{f.text}</p>
-                  </div>
-                </div>
-              </InsightCard>
-            </Reveal>
-          ))}
+        <div className="flex max-w-2xl flex-col gap-3">
+          <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>Everything you&apos;d ask an analyst for</h2>
+          <p className={cn("text-[15px] leading-relaxed", body)}>Pick a feature to see it the way it looks in Darshak.</p>
+        </div>
+        <div className="mt-10">
+          <FeatureTabs />
+        </div>
+        <div className="mt-14 border-t border-[#E2E8F0] pt-8">
+          <p className={cn("text-sm font-semibold", heading)}>Also included</p>
+          <dl className="mt-4 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((m) => (
+              <div key={m.title}>
+                <dt className={cn("text-[15px] font-medium", heading)}>{m.title}</dt>
+                <dd className="mt-0.5 text-sm text-[#707070]">{m.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
@@ -213,180 +195,37 @@ function Features() {
 }
 
 function HowItWorks() {
-  const steps: { icon: React.ComponentType; label: string; title: string; text: string; border: string }[] = [
-    { icon: UploadCloudIcon, label: "Step 1 · Add data", title: "Upload or connect", text: "Excel, Google Sheets, Tally, Shopify, Razorpay, Zoho or a database.", border: "border-l-[#1F2020]" },
-    { icon: TrendingUpIcon, label: "Step 2 · Report", title: "Get the report in seconds", text: "Summary, KPIs, charts and a forecast — built automatically.", border: "border-l-[#CDCDCD]" },
-    { icon: SparklesIcon, label: "Step 3 · Act", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share links or PDFs.", border: "border-l-[#CDCDCD]" },
+  const steps = [
+    { n: "1", title: "Add your data", text: "Upload Excel or CSV, or connect Google Sheets, Tally, Shopify, Razorpay, Zoho or a database.", proof: "sales_2026.xlsx · 12,480 rows" },
+    { n: "2", title: "Get the report", text: "Summary, KPIs with change, charts and a forecast are built for you — no setup.", proof: "Report ready in 6 seconds" },
+    { n: "3", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share a link or a PDF with your team.", proof: "Summary emailed · 9:00 AM" },
   ];
   return (
     <section id="how-it-works" className="scroll-mt-16">
-      <div className={cn(section, "grid items-center gap-12 py-20 lg:grid-cols-2")}>
-        <SectionTitle
-          center={false}
-          title="From spreadsheet to decision in three steps"
-          text="No setup and no data team. If you can open Excel, you can use Darshak. Most people see their first report in under a minute."
-        />
-        <div className="flex flex-col items-stretch">
-          {steps.map((s, i) => (
-            <Reveal key={s.title} delay={i * 100} className="flex flex-col items-center">
-              <div className={cn("w-full rounded-lg border border-l-[3px] border-[#E2E8F0] bg-white px-4 py-3.5 shadow-[0px_4px_74px_0px_rgba(208,208,208,0.25)]", s.border)}>
-                <div className="flex items-start gap-3">
-                  <IconBox>
-                    <s.icon />
-                  </IconBox>
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-wide text-[#E41F07] uppercase">{s.label}</p>
-                    <p className={cn("text-[15px] font-semibold", heading)}>{s.title}</p>
-                    <p className="mt-0.5 text-sm text-[#707070]">{s.text}</p>
-                  </div>
-                </div>
-              </div>
-              {i < steps.length - 1 && <span aria-hidden="true" className="h-6 w-px border-l border-dashed border-[#B5B5B5]" />}
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AiSection() {
-  const drivers = [
-    { g: "South", before: "₹6.2L", now: "₹4.6L", c: -1.6 },
-    { g: "Bags", before: "₹3.1L", now: "₹2.2L", c: -0.9 },
-    { g: "North", before: "₹4.0L", now: "₹3.7L", c: -0.3 },
-    { g: "West", before: "₹5.5L", now: "₹5.9L", c: 0.4 },
-  ];
-  return (
-    <section className="border-y border-[#E2E8F0] bg-white">
-      <div className={cn(section, "grid items-center gap-12 py-20 lg:grid-cols-2")}>
-        <Reveal>
-          <TCard>
-            <TCardHeader
-              title={
-                <span className="flex items-center gap-2">
-                  <SparklesIcon className="size-4 text-[#E41F07]" />
-                  Ask Darshak
-                </span>
-              }
-            />
-            <div className="flex flex-col gap-4 p-5">
-              <div className="ml-auto flex max-w-xs items-center gap-2 rounded-[5px] bg-[#E41F07] px-3.5 py-2 text-sm text-white">
-                <MicIcon className="size-3.5 shrink-0" />
-                <TypeOnce text="March mein sales kyun giri?" delay={400} speed={40} />
-              </div>
-              <p className="min-h-[3lh] text-sm leading-relaxed text-[#1F2020]">
-                <TypeOnce text="Sales fell ₹2.4L (−9%) from February. South and the Bags category explain most of the drop; West grew." delay={1600} speed={16}>
-                  Sales fell <span className="font-semibold text-[#EF1E1E]">₹2.4L (−9%)</span> from February. <b>South</b> and the <b>Bags</b> category
-                  explain most of the drop; West grew.
-                </TypeOnce>
-              </p>
-              <div className="overflow-hidden rounded-[5px] border border-[#E2E8F0]">
-                <table className="w-full text-left text-[13px]">
-                  <thead className="bg-[#F7F8F9] text-[#1F2020]">
-                    <tr>
-                      <th className="px-3 py-2 font-semibold">Group</th>
-                      <th className="px-3 py-2 font-semibold">Feb</th>
-                      <th className="px-3 py-2 font-semibold">Mar</th>
-                      <th className="px-3 py-2 text-right font-semibold">Change</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-[#707070]">
-                    {drivers.map((d) => (
-                      <tr key={d.g} className="border-t border-[#E2E8F0]">
-                        <td className="px-3 py-2 font-medium text-[#1F2020]">{d.g}</td>
-                        <td className="px-3 py-2 tabular-nums">{d.before}</td>
-                        <td className="px-3 py-2 tabular-nums">{d.now}</td>
-                        <td className="px-3 py-2 text-right">
-                          <SoftBadge tone={d.c < 0 ? "primary" : "success"}>
-                            {d.c > 0 ? "+" : "−"}₹{Math.abs(d.c)}L
-                          </SoftBadge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </TCard>
-        </Reveal>
-        <div>
-          <SectionTitle
-            center={false}
-            title="Ask why — get the reason, not just the number"
-            text="Darshak runs real calculations on your data and shows its work, in English, Hindi or Hinglish — by typing or by voice."
-          />
-          <ul className="mt-8 flex flex-col gap-3 text-sm text-[#1F2020]">
-            {[
-              "Finds which region, product or channel moved your total",
-              "“Build me a monthly review” creates the charts for you",
-              "Ask across all your reports at once from Home",
-              "Every chart shows the calculation behind it",
-            ].map((t) => (
-              <li key={t} className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#F7F8F9] text-[#1F2020] ring-1 ring-[#E2E8F0]">
-                  <CheckIcon className="size-3" />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Automations() {
-  const rows: { name: string; kind: "Summary" | "Alert"; when: string; to: string; status: "Active" | "Paused"; next: string }[] = [
-    { name: "Sales — daily summary", kind: "Summary", when: "Every day, 9:00 AM", to: "3 people", status: "Active", next: "Tomorrow, 9:00 AM" },
-    { name: "Revenue drop alert", kind: "Alert", when: "Drops 20% vs yesterday", to: "Owner", status: "Active", next: "Checks at 8:00 PM" },
-    { name: "Weekly review", kind: "Summary", when: "Every Monday, 9:00 AM", to: "Team", status: "Active", next: "Mon, 3 Nov" },
-    { name: "Low stock warning", kind: "Alert", when: "Stock below 50", to: "Warehouse", status: "Paused", next: "—" },
-  ];
-  return (
-    <section id="automations" className="scroll-mt-16">
       <div className={cn(section, "py-20")}>
-        <SectionTitle title="Your numbers come to you" text="Set it once. Darshak checks your data and emails your team — no need to open a dashboard." />
-        <Reveal className="mt-12">
-          <TCard>
-            <TCardHeader title="Automations" action={<SoftBadge tone="success">4 running</SoftBadge>} />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-[#F7F8F9] text-[13px] text-[#1F2020]">
-                  <tr>
-                    {["Automation", "Type", "When", "Send to", "Status", "Next run"].map((h) => (
-                      <th key={h} className="px-5 py-2.5 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="text-[#707070]">
-                  {rows.map((r) => (
-                    <tr key={r.name} className="border-t border-[#E2E8F0]">
-                      <td className="px-5 py-3">
-                        <span className="flex items-center gap-2.5 font-medium text-[#1F2020]">
-                          <IconBox className="size-8">
-                            {r.kind === "Alert" ? <BellRingIcon /> : <CalendarClockIcon />}
-                          </IconBox>
-                          {r.name}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3">{r.kind}</td>
-                      <td className="px-5 py-3">{r.when}</td>
-                      <td className="px-5 py-3">{r.to}</td>
-                      <td className="px-5 py-3">
-                        <SoftBadge tone={r.status === "Active" ? "success" : "warning"}>{r.status}</SoftBadge>
-                      </td>
-                      <td className="px-5 py-3">{r.next}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>From spreadsheet to decision in three steps</h2>
+            <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>No setup and no data team. If you can open Excel, you can use Darshak.</p>
+          </div>
+          <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E41F07] hover:underline">
+            Try it with your data
+            <ArrowRightIcon className="size-4" />
+          </Link>
+        </div>
+        <TCard className="mt-10 grid divide-y divide-[#E2E8F0] md:grid-cols-3 md:divide-x md:divide-y-0">
+          {steps.map((s) => (
+            <div key={s.n} className="flex flex-col p-6 sm:p-7">
+              <span className="text-[44px] leading-none font-bold text-[#E2E8F0] tabular-nums">{s.n}</span>
+              <h3 className={cn("mt-5 text-lg font-semibold", heading)}>{s.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#707070]">{s.text}</p>
+              <p className="mt-6 flex items-center gap-2 border-t border-dashed border-[#E2E8F0] pt-4 text-[13px] text-[#1F2020]">
+                <CheckIcon className="size-4 shrink-0 text-[#139411]" />
+                {s.proof}
+              </p>
             </div>
-          </TCard>
-        </Reveal>
+          ))}
+        </TCard>
       </div>
     </section>
   );
