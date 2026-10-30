@@ -25,7 +25,7 @@ export function InviteForm({ orgId, workspaceName, full }: { orgId: string; work
   const [role, setRole] = useState<InvitableRole>("member");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ email: string; link: string } | null>(null);
+  const [created, setCreated] = useState<{ email: string; link: string; emailed: boolean; note?: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const submit = () =>
@@ -33,7 +33,12 @@ export function InviteForm({ orgId, workspaceName, full }: { orgId: string; work
       const res = await inviteMember({ orgId, email, role });
       if (res.error || !res.token) return setError(res.error ?? "Couldn't create the invite.");
       setError(null);
-      setCreated({ email: email.trim().toLowerCase(), link: `${window.location.origin}/invite/${res.token}` });
+      setCreated({
+        email: email.trim().toLowerCase(),
+        link: `${window.location.origin}/invite/${res.token}`,
+        emailed: Boolean(res.emailed),
+        note: res.emailNote,
+      });
       setEmail("");
       router.refresh();
     });
@@ -75,15 +80,21 @@ export function InviteForm({ orgId, workspaceName, full }: { orgId: string; work
         </div>
         <Button type="submit" disabled={pending || full || !email.trim()}>
           {pending ? <Loader2Icon className="animate-spin" /> : <UserPlusIcon />}
-          Create invite
+          Send invite
         </Button>
       </form>
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       {created && (
-        <div className="flex flex-col gap-2 rounded-md border border-[#179F14]/30 bg-[#E8F9E8]/60 p-3">
-          <p className="text-sm font-medium text-foreground">Invite ready for {created.email}</p>
-          <p className="text-xs text-muted-foreground">Send them this link (WhatsApp, email, Slack). They sign in with that email and join. It works for 7 days.</p>
+        <div className="flex flex-col gap-2 rounded-md border border-border bg-[#F8FAFC] p-3 dark:bg-muted/40">
+          <p className="text-sm font-medium text-foreground">
+            {created.emailed ? `Invite emailed to ${created.email}` : `Invite ready for ${created.email}`}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {created.emailed
+              ? "They click the button in the email to sign in and join. You can also share this link. It works for 7 days."
+              : `${created.note ?? "The email didn't go out."} Share this link (WhatsApp, email, Slack); they sign in with that email and join. It works for 7 days.`}
+          </p>
           <div className="flex flex-wrap gap-2">
             <Input readOnly value={created.link} className="min-w-0 flex-1 font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button

@@ -2,11 +2,12 @@
 
 import { randomBytes } from "node:crypto";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { checkGroqKey } from "@/lib/ai/key";
 import { WORKSPACE_COOKIE } from "@/lib/auth";
 import { encryptSecret } from "@/lib/connectors/crypto";
+import { sendInviteEmail } from "@/lib/email/invite";
 import { createClient } from "@/lib/supabase/server";
 
 // Workspace admin actions. Each runs as the signed-in user, so RLS and the
@@ -94,11 +95,15 @@ export async function removeAiKey(orgId: string): Promise<Result> {
   return error ? fail(error, "Couldn't remove the key.") : {};
 }
 
-export async function inviteMember(input: { orgId: string; email: string; role: Role }): Promise<Result & { token?: string }> {
+export async function inviteMember(input: {
+  orgId: string;
+  email: string;
+  role: Role;
+}): Promise<Result & { token?: string; emailed?: boolean; emailNote?: string }> {
   const email = input.email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
   if (!ROLES.includes(input.role)) return { error: "Choose a role." };
-  const { supabase } = await user();
+  const { supabase, user: me } = await user();
   // A fresh invite to the same email replaces the old link.
   await supabase.from("invites").delete().eq("org_id", input.orgId).eq("email", email);
   const { data, error } = await supabase
@@ -109,7 +114,22 @@ export async function inviteMember(input: { orgId: string; email: string; role: 
   if (error || !data) {
     return fail(error?.code === "42501" ? { message: "Only owners and admins can invite people." } : error, "Couldn't create the invite.");
   }
-  return { token: data.token };
+  // Email them a link that signs them in and opens the invite.
+  const [{ data: org }, { data: profile }, h] = await Promise.all([
+    supabase.from("organizations").select("name").eq("id", input.orgId).single(),
+    supabase.from("profiles").select("full_name, email").eq("id", me.id).single(),
+    headers(),
+  ]);
+  const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || h.get("origin") || "http://localhost:3000";
+  const mail = await sendInviteEmail({
+    email,
+    token: data.token,
+    orgName: org?.name ?? "a workspace",
+    inviter: profile?.full_name || profile?.email || "A teammate",
+    role: input.role,
+    origin,
+  });
+  return { token: data.token, emailed: mail.sent, emailNote: mail.note };
 }
 
 export async function revokeInvite(id: string): Promise<Result> {

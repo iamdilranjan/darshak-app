@@ -102,7 +102,7 @@ async function LoginFormWithParams({ searchParams }: Pick<PageProps<"/login">, "
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : null);
 
-  return <LoginForm next={next} hasError={params.error === "auth"} googleReady={await googleEnabled()} />;
+  return <LoginForm next={next} hasError={params.error === "auth" || params.error === "link"} googleReady={await googleEnabled()} />;
 }
 
 // Whether Google is switched on in Supabase (Authentication → Providers). Until it is,
