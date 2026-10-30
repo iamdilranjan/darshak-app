@@ -32,9 +32,9 @@ const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth
   method: "PATCH",
   headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
   body: JSON.stringify({
-    mailer_subjects_magic_link: "Your sign-in link for Darshak",
+    mailer_subjects_magic_link: "Sign in to Darshak",
     mailer_templates_magic_link_content: read("magic-link.html"),
-    mailer_subjects_confirmation: "Confirm your email for Darshak",
+    mailer_subjects_confirmation: "Confirm your email address for Darshak",
     mailer_templates_confirmation_content: read("confirmation.html"),
   }),
 });

@@ -1,58 +1,45 @@
 <!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
-    <span style="display:none;max-height:0;overflow:hidden">Your secure link to sign in to Darshak. It works once and expires in 1 hour.</span>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 12px">
+  <body style="margin:0;padding:0;background:#ffffff">
+    <span style="display:none;max-height:0;overflow:hidden">Use this link to sign in to Darshak. It expires in 1 hour.</span>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
       <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">
-            <!-- Indigo header band -->
+        <td style="padding:40px 20px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f172a">
             <tr>
-              <td style="background:#3538cd;padding:20px 28px">
+              <td style="padding-bottom:32px">
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="width:32px;height:32px;background:#ffffff;border-radius:8px;color:#3538cd;font-weight:bold;font-size:17px;text-align:center;line-height:32px">D</td>
-                    <td style="padding-left:10px;font-size:18px;font-weight:bold;color:#ffffff">Darshak</td>
+                    <td style="width:24px;height:24px;background:#0f172a;border-radius:6px;color:#ffffff;font-weight:700;font-size:13px;text-align:center;line-height:24px">D</td>
+                    <td style="padding-left:8px;font-size:15px;font-weight:600;color:#0f172a">Darshak</td>
                   </tr>
                 </table>
               </td>
             </tr>
-            <!-- Body -->
             <tr>
-              <td style="padding:32px 28px 8px">
-                <h1 style="margin:0 0 10px;font-size:22px;line-height:1.3;color:#0f172a">Sign in to Darshak</h1>
-                <p style="margin:0 0 4px;font-size:15px;line-height:1.6;color:#475569">Hi{{ if .Email }} <strong style="color:#0f172a">{{ .Email }}</strong>{{ end }},</p>
-                <p style="margin:0 0 26px;font-size:15px;line-height:1.6;color:#475569">
-                  Click the button below to sign in. If this is your first time, it creates your free account too.
+              <td>
+                <h1 style="margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.4">Your sign-in link for Darshak</h1>
+                <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#334155">
+                  Click the button below to sign in. This link expires in 1 hour and can only be used once.
                 </p>
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="border-radius:6px;background:#3538cd">
-                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Sign in to Darshak</a>
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px">Sign in to Darshak</a>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#64748b">
-                  The link works once and expires in <strong style="color:#0f172a">1 hour</strong>. Open it on the same device where you asked for it.
-                </p>
+                <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#64748b">If you didn't request this email, you can safely ignore it.</p>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 28px 28px">
-                <p style="margin:0;padding-top:18px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.6;color:#64748b">
-                  Button not working? Copy this link into your browser:<br />
-                  <a href="{{ .ConfirmationURL }}" style="color:#3538cd;word-break:break-all">{{ .ConfirmationURL }}</a>
+              <td style="padding-top:32px">
+                <hr style="border:none;border-top:1px solid #e2e8f0;margin:0 0 16px" />
+                <p style="margin:0 0 8px;font-size:12px;line-height:1.6;color:#94a3b8">
+                  Trouble with the button? Paste this link into your browser:<br />
+                  <a href="{{ .ConfirmationURL }}" style="color:#64748b;word-break:break-all">{{ .ConfirmationURL }}</a>
                 </p>
-              </td>
-            </tr>
-          </table>
-          <!-- Footer -->
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-            <tr>
-              <td style="padding:18px 6px 0;font-size:12px;line-height:1.6;color:#7c8698">
-                You're getting this because someone asked to sign in to Darshak with this address. If it wasn't you, you can safely ignore it —
-                nothing happens without the link.<br />
-                <strong style="color:#475569">Darshak</strong> · Your AI business analyst
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8">Darshak · AI business analyst</p>
               </td>
             </tr>
           </table>
