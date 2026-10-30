@@ -19,7 +19,7 @@ const links = [
 ];
 
 const lightButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] border border-[#E8E8E8] bg-[#F7F8F9] px-3.5 text-sm font-medium text-[#1F2020] transition-colors hover:bg-[#EEF2F6]";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9]";
 const primaryButton =
   "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#3538CD] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#2A2DA8]";
 
@@ -62,7 +62,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Logo />
 
-        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 rounded-[5px] border border-[#E8E8E8] bg-[#F7F8F9] p-1 md:flex">
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] p-1 md:flex">
           {links.map((l) => {
             const current = onHome && active === l.id;
             return (
@@ -72,7 +72,7 @@ export function SiteHeader() {
                 aria-current={current ? "location" : undefined}
                 className={cn(
                   "rounded-[4px] px-3 py-1.5 text-sm font-medium transition-colors",
-                  current ? "bg-white text-[#1F2020] shadow-[0px_1px_2px_rgba(16,24,40,0.08)]" : "text-[#707070] hover:text-[#1F2020]",
+                  current ? "bg-white text-[#0F172A] shadow-[0px_1px_2px_rgba(16,24,40,0.08)]" : "text-[#64748B] hover:text-[#0F172A]",
                 )}
               >
                 {l.label}
@@ -106,10 +106,10 @@ export function SiteHeader() {
                   key={l.id}
                   render={<Link href={`/#${l.id}`} />}
                   nativeButton={false}
-                  className="flex items-center justify-between rounded-[5px] px-3 py-3 text-[15px] font-medium text-[#1F2020] hover:bg-[#F7F8F9]"
+                  className="flex items-center justify-between rounded-[5px] px-3 py-3 text-[15px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   {l.label}
-                  <ChevronRightIcon className="size-4 text-[#9D9D9D]" />
+                  <ChevronRightIcon className="size-4 text-[#7C8698]" />
                 </SheetClose>
               ))}
             </nav>

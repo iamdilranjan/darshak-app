@@ -29,7 +29,7 @@ export function TCard({ className, children }: { className?: string; children: R
 export function TCardHeader({ title, action, className }: { title: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-3.5", className)}>
-      <h3 className="text-base font-semibold text-[#1F2020]">{title}</h3>
+      <h3 className="text-base font-semibold text-[#0F172A]">{title}</h3>
       {action}
     </div>
   );
@@ -50,7 +50,7 @@ export function IconBox({ accent, children, className }: { tone?: Tone; accent?:
     <span
       className={cn(
         "inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border [&_svg]:size-[18px]",
-        accent ? "border-[#3538CD]/20 bg-[#EAEDF7] text-[#3538CD]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
+        accent ? "border-[#3538CD]/20 bg-[#EAEDF7] text-[#3538CD]" : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]",
         className,
       )}
     >

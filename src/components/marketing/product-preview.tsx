@@ -63,7 +63,7 @@ export function ProductPreview() {
               <div key={kpi.label} className="rounded-md border border-border bg-card p-3 shadow-card">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                  <span className="hidden size-7 items-center justify-center rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020] @xl:flex"><kpi.icon className="size-3.5" /></span>
+                  <span className="hidden size-7 items-center justify-center rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] @xl:flex"><kpi.icon className="size-3.5" /></span>
                 </div>
                 <p className="mt-1 text-base font-semibold @xl:text-lg">{kpi.value}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">

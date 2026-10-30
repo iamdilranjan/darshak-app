@@ -50,13 +50,13 @@ const faqs = [
   },
 ];
 
-const heading = "text-[#1F2020]";
-const body = "text-[#707070]";
+const heading = "text-[#0F172A]";
+const body = "text-[#64748B]";
 const section = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col bg-[#F7F8F9]">
+    <div className="flex flex-1 flex-col bg-[#F8FAFC]">
       <SiteHeader />
       <main className="flex-1">
         <Hero />
@@ -101,13 +101,13 @@ function Hero() {
             </Link>
             <Link
               href="#how-it-works"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[5px] border border-[#E8E8E8] bg-[#F7F8F9] px-5 text-sm font-medium text-[#1F2020] transition-colors hover:bg-[#EEF2F6]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9]"
             >
               <PlayIcon className="size-4 text-[#3538CD]" />
               See how it works
             </Link>
           </div>
-          <div style={{ animationDelay: "320ms" }} className="mt-8 grid w-full max-w-md animate-fade-up grid-cols-3 divide-x divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9]">
+          <div style={{ animationDelay: "320ms" }} className="mt-8 grid w-full max-w-md animate-fade-up grid-cols-3 divide-x divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC]">
             {[
               { v: "10", l: "data sources" },
               { v: "20+", l: "chart types" },
@@ -115,7 +115,7 @@ function Hero() {
             ].map((s) => (
               <div key={s.l} className="px-3 py-2.5">
                 <p className={cn("text-base font-bold", heading)}>{s.v}</p>
-                <p className="text-xs text-[#707070]">{s.l}</p>
+                <p className="text-xs text-[#64748B]">{s.l}</p>
               </div>
             ))}
           </div>
@@ -145,11 +145,11 @@ function Sources() {
           />
           <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 lg:grid-cols-5">
             {integrations.map((i, n) => (
-              <Reveal key={i.name} delay={(n % 5) * 50} className="flex items-center gap-3 rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] p-2.5">
+              <Reveal key={i.name} delay={(n % 5) * 50} className="flex items-center gap-3 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                 <BrandLogo brand={i.brand} size="sm" />
                 <div className="min-w-0">
                   <p className={cn("truncate text-sm font-medium", heading)}>{i.name}</p>
-                  <p className="text-[11px] text-[#9D9D9D]">{i.kind}</p>
+                  <p className="text-[11px] text-[#7C8698]">{i.kind}</p>
                 </div>
               </Reveal>
             ))}
@@ -179,7 +179,7 @@ function Features() {
 
 // Each extra shown as a tiny piece of the real UI rather than an icon.
 function AlsoIncluded() {
-  const chip = "inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#1F2020] shadow-[0px_1px_2px_rgba(16,24,40,0.05)]";
+  const chip = "inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#0F172A] shadow-[0px_1px_2px_rgba(16,24,40,0.05)]";
   const items: { title: string; text: string; demo: React.ReactNode }[] = [
     {
       title: "Hindi, English, Hinglish",
@@ -192,7 +192,7 @@ function AlsoIncluded() {
       demo: (
         <span className="flex h-7 items-end gap-1" aria-hidden="true">
           {[40, 65, 50, 85, 60, 100].map((h, i) => (
-            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#3538CD]" : "bg-[#CDCDCD]")} style={{ height: `${h}%` }} />
+            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#3538CD]" : "bg-[#CBD5E1]")} style={{ height: `${h}%` }} />
           ))}
         </span>
       ),
@@ -203,7 +203,7 @@ function AlsoIncluded() {
       demo: (
         <span className="flex items-center gap-1.5 text-xs">
           <span className={chip}>Sales</span>
-          <span className="text-[#9D9D9D]">+ Product ID +</span>
+          <span className="text-[#7C8698]">+ Product ID +</span>
           <span className={chip}>Products</span>
         </span>
       ),
@@ -233,9 +233,9 @@ function AlsoIncluded() {
         <span className={chip}>
           Searching <b>8 reports</b>
           <span className="flex gap-0.5" aria-hidden="true">
-            <span className="size-1 rounded-full bg-[#9D9D9D]" />
-            <span className="size-1 rounded-full bg-[#9D9D9D]" />
-            <span className="size-1 rounded-full bg-[#9D9D9D]" />
+            <span className="size-1 rounded-full bg-[#7C8698]" />
+            <span className="size-1 rounded-full bg-[#7C8698]" />
+            <span className="size-1 rounded-full bg-[#7C8698]" />
           </span>
         </span>
       ),
@@ -260,7 +260,7 @@ function AlsoIncluded() {
           >
             <div className="flex h-9 items-center">{m.demo}</div>
             <p className={cn("mt-4 text-[15px] font-semibold", heading)}>{m.title}</p>
-            <p className="mt-1 text-sm text-[#707070]">{m.text}</p>
+            <p className="mt-1 text-sm text-[#64748B]">{m.text}</p>
           </div>
         ))}
       </TCard>
@@ -292,8 +292,8 @@ function HowItWorks() {
             <div key={s.n} className="flex flex-col p-6 sm:p-7">
               <span className="text-[44px] leading-none font-bold text-[#C9CBF2] tabular-nums">{s.n}</span>
               <h3 className={cn("mt-5 text-lg font-semibold", heading)}>{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#707070]">{s.text}</p>
-              <p className="mt-6 flex items-center gap-2 border-t border-dashed border-[#E2E8F0] pt-4 text-[13px] text-[#1F2020]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">{s.text}</p>
+              <p className="mt-6 flex items-center gap-2 border-t border-dashed border-[#E2E8F0] pt-4 text-[13px] text-[#0F172A]">
                 <CheckIcon className="size-4 shrink-0 text-[#139411]" />
                 {s.proof}
               </p>
@@ -315,22 +315,22 @@ function Pricing() {
             const pro = p.id === "pro";
             return (
               <Reveal key={p.id} delay={i * 80}>
-                <TCard className={cn("flex h-full flex-col", pro && "border-[#1F2020] ring-1 ring-[#1F2020]")}>
+                <TCard className={cn("flex h-full flex-col", pro && "border-[#0F172A] ring-1 ring-[#0F172A]")}>
                   <div className="border-b border-[#E2E8F0] px-6 py-5">
                     <div className="flex items-center justify-between">
                       <h3 className={cn("text-lg font-semibold", heading)}>{p.name}</h3>
-                      {pro && <span className="rounded-[5px] bg-[#1F2020] px-2 py-0.5 text-[11px] font-medium text-white">Most popular</span>}
+                      {pro && <span className="rounded-[5px] bg-[#0F172A] px-2 py-0.5 text-[11px] font-medium text-white">Most popular</span>}
                     </div>
-                    <p className="mt-1 text-sm text-[#707070]">{p.blurb}</p>
+                    <p className="mt-1 text-sm text-[#64748B]">{p.blurb}</p>
                     <p className={cn("mt-4 text-[34px] font-bold tracking-tight", heading)}>
                       {p.price}
-                      <span className="text-sm font-normal text-[#707070]"> / month</span>
+                      <span className="text-sm font-normal text-[#64748B]"> / month</span>
                     </p>
                   </div>
-                  <ul className="flex flex-1 flex-col gap-2.5 px-6 py-5 text-sm text-[#1F2020]">
+                  <ul className="flex flex-1 flex-col gap-2.5 px-6 py-5 text-sm text-[#0F172A]">
                     {p.features.map((f) => (
                       <li key={f} className="flex gap-2.5">
-                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#1F2020]" />
+                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#0F172A]" />
                         {f}
                       </li>
                     ))}
@@ -340,7 +340,7 @@ function Pricing() {
                       href="/login"
                       className={cn(
                         "inline-flex h-10 w-full items-center justify-center rounded-[5px] text-sm font-medium transition-colors",
-                        pro ? "bg-[#3538CD] text-white hover:bg-[#2A2DA8]" : "border border-[#E8E8E8] bg-[#F7F8F9] text-[#1F2020] hover:bg-[#EEF2F6]",
+                        pro ? "bg-[#3538CD] text-white hover:bg-[#2A2DA8]" : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#F1F5F9]",
                       )}
                     >
                       {p.id === "free" ? "Start free" : `Choose ${p.name}`}
@@ -373,10 +373,10 @@ function Security() {
           <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>
             Bring your actual sales, ledgers and payments. Every workspace is sealed off from every other, and you decide who sees what.
           </p>
-          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#1F2020]">
+          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#0F172A]">
             {["Delete any report and its file goes with it", "Hosted on trusted cloud infrastructure", "Written for India's DPDP Act, 2023"].map((t) => (
               <li key={t} className="flex items-start gap-2.5">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#1F2020]" />
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#0F172A]" />
                 {t}
               </li>
             ))}
@@ -392,23 +392,23 @@ function Security() {
             <TCardHeader
               title={
                 <span className="flex items-center gap-2">
-                  <ShieldCheckIcon className="size-4 text-[#1F2020]" />
+                  <ShieldCheckIcon className="size-4 text-[#0F172A]" />
                   Data protection
                 </span>
               }
-              action={<span className="text-xs text-[#9D9D9D]">Every workspace</span>}
+              action={<span className="text-xs text-[#7C8698]">Every workspace</span>}
             />
             <ul className="divide-y divide-[#E2E8F0]">
               {rows.map((r) => (
                 <li key={r.label} className="flex items-center gap-4 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className={cn("text-sm font-medium", heading)}>{r.label}</p>
-                    <p className="text-xs text-[#707070]">{r.detail}</p>
+                    <p className="text-xs text-[#64748B]">{r.detail}</p>
                   </div>
                   <span
                     className={cn(
                       "inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2 py-1 text-xs font-medium",
-                      r.good ? "border-[#1ABE17]/25 bg-[#e8f9e8] text-[#139411]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
+                      r.good ? "border-[#1ABE17]/25 bg-[#e8f9e8] text-[#139411]" : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]",
                     )}
                   >
                     {r.good && <CheckIcon className="size-3" />}
@@ -433,8 +433,8 @@ function Faq() {
           <Accordion className="w-full">
             {faqs.map((f) => (
               <AccordionItem key={f.q} value={f.q}>
-                <AccordionTrigger className="py-4 text-left text-[15px] font-medium text-[#1F2020]">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-[#707070]">{f.a}</AccordionContent>
+                <AccordionTrigger className="py-4 text-left text-[15px] font-medium text-[#0F172A]">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-[#64748B]">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

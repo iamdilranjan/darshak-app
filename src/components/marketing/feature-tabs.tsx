@@ -64,11 +64,11 @@ export function FeatureTabs() {
                   type="button"
                   aria-current={on ? "step" : undefined}
                   onClick={() => items.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" })}
-                  className={cn("pl-7 text-left transition-opacity duration-300", on ? "opacity-100" : "opacity-40 hover:opacity-70")}
+                  className={cn("pl-7 text-left transition-opacity duration-300", on ? "opacity-100" : "opacity-55 hover:opacity-80")}
                 >
                   <span className="text-xs font-semibold text-[#3538CD] tabular-nums">0{i + 1}</span>
-                  <p className="mt-1.5 text-xl font-semibold text-[#1F2020]">{t.title}</p>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#707070]">{t.text}</p>
+                  <p className="mt-1.5 text-xl font-semibold text-[#0F172A]">{t.title}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#64748B]">{t.text}</p>
                 </button>
               </li>
             );
@@ -95,8 +95,8 @@ export function FeatureTabs() {
           return (
             <div key={t.id}>
               <span className="text-xs font-semibold text-[#3538CD]">0{i + 1}</span>
-              <p className="mt-1 text-lg font-semibold text-[#1F2020]">{t.title}</p>
-              <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#707070]">{t.text}</p>
+              <p className="mt-1 text-lg font-semibold text-[#0F172A]">{t.title}</p>
+              <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#64748B]">{t.text}</p>
               <P />
             </div>
           );
@@ -131,17 +131,17 @@ function WhyPanel() {
         </span>
       }
     >
-      <div className="ml-auto flex w-fit items-center gap-2 rounded-[5px] bg-[#1F2020] px-3.5 py-2 text-sm text-white">
+      <div className="ml-auto flex w-fit items-center gap-2 rounded-[5px] bg-[#0F172A] px-3.5 py-2 text-sm text-white">
         <MicIcon className="size-3.5" />
         March mein sales kyun giri?
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-[#1F2020]">
+      <p className="mt-4 text-sm leading-relaxed text-[#0F172A]">
         Sales fell <b className="text-[#EF1E1E]">₹2.4L (−9%)</b> from February. <b>South</b> and the <b>Bags</b> category explain most of the drop; West
         grew.
       </p>
       <div className="mt-4 overflow-hidden rounded-[5px] border border-[#E2E8F0]">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-[#F7F8F9] text-[#1F2020]">
+          <thead className="bg-[#F8FAFC] text-[#0F172A]">
             <tr>
               <th className="px-3 py-2 font-semibold">Group</th>
               <th className="px-3 py-2 font-semibold">Feb</th>
@@ -149,10 +149,10 @@ function WhyPanel() {
               <th className="px-3 py-2 text-right font-semibold">Change</th>
             </tr>
           </thead>
-          <tbody className="text-[#707070]">
+          <tbody className="text-[#64748B]">
             {rows.map((r) => (
               <tr key={r.g} className="border-t border-[#E2E8F0]">
-                <td className="px-3 py-2 font-medium text-[#1F2020]">{r.g}</td>
+                <td className="px-3 py-2 font-medium text-[#0F172A]">{r.g}</td>
                 <td className="px-3 py-2 tabular-nums">{r.a}</td>
                 <td className="px-3 py-2 tabular-nums">{r.b}</td>
                 <td className={cn("px-3 py-2 text-right font-medium tabular-nums", r.c < 0 ? "text-[#EF1E1E]" : "text-[#139411]")}>
@@ -171,8 +171,8 @@ function ReportPanel() {
   const months = [42, 48, 45, 58, 62, 71, 68, 82];
   const max = 90;
   return (
-    <Panel title="Sales 2026" action={<span className="text-xs text-[#9D9D9D]">12,480 rows</span>}>
-      <p className="rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] px-3.5 py-2.5 text-sm text-[#1F2020]">
+    <Panel title="Sales 2026" action={<span className="text-xs text-[#7C8698]">12,480 rows</span>}>
+      <p className="rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A]">
         Revenue totals <b>₹48.2L</b>, up <b>12.4%</b> on last month. <b>West</b> leads with 38%. Next month: about <b>₹52L</b> (likely ₹47–57L).
       </p>
       <div className="mt-4 grid grid-cols-3 gap-3">
@@ -182,8 +182,8 @@ function ReportPanel() {
           { k: "Avg. order", v: "₹1,232", c: "+3.9%" },
         ].map((m) => (
           <div key={m.k} className="rounded-[5px] border border-[#E2E8F0] p-3">
-            <p className="text-xs text-[#707070]">{m.k}</p>
-            <p className="mt-0.5 text-lg font-bold text-[#1F2020]">{m.v}</p>
+            <p className="text-xs text-[#64748B]">{m.k}</p>
+            <p className="mt-0.5 text-lg font-bold text-[#0F172A]">{m.v}</p>
             <p className="text-xs font-medium text-[#139411]">{m.c} vs last month</p>
           </div>
         ))}
@@ -208,25 +208,25 @@ function AutomatePanel() {
     { icon: BellRingIcon, name: "Stock below 50", when: "Checked daily", status: "Paused" },
   ];
   return (
-    <Panel title="Automations" action={<span className="text-xs text-[#9D9D9D]">Times in IST</span>}>
+    <Panel title="Automations" action={<span className="text-xs text-[#7C8698]">Times in IST</span>}>
       <ul className="divide-y divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0]">
         {rows.map((r) => (
           <li key={r.name} className="flex items-center gap-3 px-3.5 py-3">
-            <span className="flex size-8 items-center justify-center rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]">
+            <span className="flex size-8 items-center justify-center rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
               <r.icon className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1F2020]">{r.name}</p>
-              <p className="text-xs text-[#707070]">{r.when}</p>
+              <p className="truncate text-sm font-medium text-[#0F172A]">{r.name}</p>
+              <p className="text-xs text-[#64748B]">{r.when}</p>
             </div>
             <SoftBadge tone={r.status === "Active" ? "success" : "warning"}>{r.status}</SoftBadge>
           </li>
         ))}
       </ul>
       <div className="mt-4 rounded-[5px] border border-[#E2E8F0] p-3.5">
-        <p className="text-xs text-[#9D9D9D]">Email · today 9:00 AM</p>
-        <p className="mt-1 text-sm font-semibold text-[#1F2020]">Sales 2026: Revenue ₹4.8L yesterday</p>
-        <p className="mt-0.5 text-sm text-[#707070]">Up 6% on the day, led by West. Bags still below last week.</p>
+        <p className="text-xs text-[#7C8698]">Email · today 9:00 AM</p>
+        <p className="mt-1 text-sm font-semibold text-[#0F172A]">Sales 2026: Revenue ₹4.8L yesterday</p>
+        <p className="mt-0.5 text-sm text-[#64748B]">Up 6% on the day, led by West. Bags still below last week.</p>
       </div>
     </Panel>
   );
@@ -241,16 +241,16 @@ function ConnectPanel() {
     { brand: "postgres", name: "Sales DB", src: "PostgreSQL", t: "15 min ago" },
   ];
   return (
-    <Panel title="Live reports" action={<span className="text-xs text-[#9D9D9D]">Refresh on their own</span>}>
+    <Panel title="Live reports" action={<span className="text-xs text-[#7C8698]">Refresh on their own</span>}>
       <ul className="divide-y divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0]">
         {items.map((i) => (
           <li key={i.name} className="flex items-center gap-3 px-3.5 py-2.5">
             <BrandLogo brand={i.brand} size="sm" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1F2020]">{i.name}</p>
-              <p className="text-xs text-[#707070]">{i.src}</p>
+              <p className="truncate text-sm font-medium text-[#0F172A]">{i.name}</p>
+              <p className="text-xs text-[#64748B]">{i.src}</p>
             </div>
-            <span className="flex items-center gap-1.5 text-xs text-[#707070]">
+            <span className="flex items-center gap-1.5 text-xs text-[#64748B]">
               <span className="size-1.5 rounded-full bg-[#1ABE17]" />
               Synced {i.t}
             </span>
@@ -264,28 +264,28 @@ function ConnectPanel() {
 function SharePanel() {
   return (
     <Panel title="Share “Sales 2026”">
-      <p className="text-sm text-[#707070]">Anyone with the link sees the KPIs and charts — never the raw data file.</p>
+      <p className="text-sm text-[#64748B]">Anyone with the link sees the KPIs and charts — never the raw data file.</p>
       <div className="mt-3 flex items-center gap-2">
-        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] px-3 font-mono text-xs text-[#5A5B5B]">
+        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs text-[#475569]">
           <Link2Icon className="size-3.5 shrink-0" />
           <span className="truncate">darshak.app/share/9f3c…a71b</span>
         </div>
-        <span className="inline-flex h-9 items-center gap-1.5 rounded-[5px] border border-[#E8E8E8] bg-white px-3 text-sm font-medium text-[#1F2020]">
+        <span className="inline-flex h-9 items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-3 text-sm font-medium text-[#0F172A]">
           <CopyIcon className="size-3.5" />
           Copy
         </span>
       </div>
-      <ul className="mt-4 flex flex-col gap-2 text-sm text-[#1F2020]">
+      <ul className="mt-4 flex flex-col gap-2 text-sm text-[#0F172A]">
         {["Expires in 30 days", "Shows current filters: South · Q2", "Turn off anytime"].map((t) => (
           <li key={t} className="flex items-center gap-2">
-            <CheckIcon className="size-4 text-[#1F2020]" />
+            <CheckIcon className="size-4 text-[#0F172A]" />
             {t}
           </li>
         ))}
       </ul>
       <div className="mt-5 grid grid-cols-3 gap-2">
         {["Report as PDF", "Data as Excel", "Data as CSV"].map((t) => (
-          <span key={t} className="inline-flex items-center justify-center gap-1.5 rounded-[5px] border border-[#E2E8F0] px-2 py-2 text-xs font-medium text-[#1F2020]">
+          <span key={t} className="inline-flex items-center justify-center gap-1.5 rounded-[5px] border border-[#E2E8F0] px-2 py-2 text-xs font-medium text-[#0F172A]">
             <FileDownIcon className="size-3.5" />
             {t}
           </span>

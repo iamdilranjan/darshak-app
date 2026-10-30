@@ -16,7 +16,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Logo />
-          <Link href="/" className="text-sm font-medium text-[#707070] hover:text-[#1F2020]">
+          <Link href="/" className="text-sm font-medium text-[#64748B] hover:text-[#0F172A]">
             ← Back to home
           </Link>
         </div>
@@ -27,13 +27,13 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             </Suspense>
           </div>
         </main>
-        <p className="text-center text-xs text-[#9D9D9D]">
+        <p className="text-center text-xs text-[#7C8698]">
           By continuing you agree to our{" "}
-          <Link href="/terms" className="text-[#707070] underline underline-offset-4 hover:text-[#1F2020]">
+          <Link href="/terms" className="text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]">
             Terms
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="text-[#707070] underline underline-offset-4 hover:text-[#1F2020]">
+          <Link href="/privacy" className="text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]">
             Privacy Policy
           </Link>
           .
@@ -46,10 +46,10 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           className="absolute inset-0 [background-image:radial-gradient(rgba(53,56,205,0.16)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]"
         />
         <div className="relative mx-auto w-full max-w-[460px] px-10">
-          <h2 className="text-[30px] leading-tight font-bold tracking-tight text-[#1F2020]">
+          <h2 className="text-[30px] leading-tight font-bold tracking-tight text-[#0F172A]">
             Your numbers, explained <span className="text-[#3538CD]">every morning</span>
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#5A5B5B]">Connect your data once. Darshak builds the report and tells you what changed and why.</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#475569]">Connect your data once. Darshak builds the report and tells you what changed and why.</p>
 
           {/* A glimpse of the product (sample numbers). */}
           <div className="mt-8 flex flex-col gap-3">
@@ -57,11 +57,11 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
               <div className="flex items-center gap-2.5">
                 <BrandLogo brand="shopify" size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#1F2020]">Shopify orders</p>
-                  <p className="text-xs text-[#9D9D9D]">Synced 2 min ago</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">Shopify orders</p>
+                  <p className="text-xs text-[#7C8698]">Synced 2 min ago</p>
                 </div>
                 <span className="text-right">
-                  <span className="block text-lg font-bold text-[#1F2020]">₹48.2L</span>
+                  <span className="block text-lg font-bold text-[#0F172A]">₹48.2L</span>
                   <span className="text-xs font-semibold text-[#139411]">▲ 12.4%</span>
                 </span>
               </div>
@@ -76,13 +76,13 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
                 <SparklesIcon className="size-3.5" />
                 Darshak
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#1F2020]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#0F172A]">
                 Revenue rose <b>12.4%</b> this month. <b>West</b> led the growth; Bags are still below last month.
               </p>
             </div>
           </div>
 
-          <ul className="mt-8 flex flex-col gap-2.5 text-sm text-[#1F2020]">
+          <ul className="mt-8 flex flex-col gap-2.5 text-sm text-[#0F172A]">
             {["Excel, Google Sheets, Tally, Shopify and more", "Ask in English, Hindi or Hinglish", "Daily summaries and alerts by email"].map((t) => (
               <li key={t} className="flex items-center gap-2.5">
                 <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#3538CD] ring-1 ring-[#3538CD]/20">

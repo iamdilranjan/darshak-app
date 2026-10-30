@@ -48,12 +48,12 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
         <span className="flex size-12 items-center justify-center rounded-[8px] border border-[#3538CD]/20 bg-[#EAEDF7] text-[#3538CD]">
           <MailCheckIcon className="size-6" />
         </span>
-        <h1 className="mt-6 text-[26px] font-bold tracking-tight text-[#1F2020]">Check your inbox</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-[#707070]">
-          We sent a sign-in link to <span className="font-medium text-[#1F2020]">{status.email}</span>. Open it on this device to continue. It
+        <h1 className="mt-6 text-[26px] font-bold tracking-tight text-[#0F172A]">Check your inbox</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#64748B]">
+          We sent a sign-in link to <span className="font-medium text-[#0F172A]">{status.email}</span>. Open it on this device to continue. It
           works for one hour.
         </p>
-        <div className="mt-6 w-full rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] px-4 py-3 text-sm text-[#707070]">
+        <div className="mt-6 w-full rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#64748B]">
           Not there? Check Spam or Promotions, or wait a minute and try again.
         </div>
         <button type="button" onClick={() => setStatus({ kind: "idle" })} className="mt-5 text-sm font-medium text-[#3538CD] hover:underline">
@@ -67,27 +67,27 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
 
   return (
     <div className="flex flex-col">
-      <h1 className="text-[28px] font-bold tracking-tight text-[#1F2020]">Sign in to Darshak</h1>
-      <p className="mt-1.5 text-[15px] text-[#707070]">New here? The same steps create your free account.</p>
+      <h1 className="text-[28px] font-bold tracking-tight text-[#0F172A]">Sign in to Darshak</h1>
+      <p className="mt-1.5 text-[15px] text-[#64748B]">New here? The same steps create your free account.</p>
 
       <button
         type="button"
         onClick={signInWithGoogle}
         disabled={loading}
-        className="mt-8 inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[5px] border border-[#E2E8F0] bg-white text-[15px] font-medium text-[#1F2020] shadow-[0px_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:bg-[#F7F8F9] disabled:opacity-60"
+        className="mt-8 inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[5px] border border-[#E2E8F0] bg-white text-[15px] font-medium text-[#0F172A] shadow-[0px_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
       >
         {status.kind === "loading" && status.via === "google" ? <Loader2Icon className="size-4 animate-spin" /> : <GoogleIcon />}
         Continue with Google
       </button>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-[#9D9D9D]">
+      <div className="my-6 flex items-center gap-3 text-xs text-[#7C8698]">
         <span className="h-px flex-1 bg-[#E2E8F0]" />
         or use your email
         <span className="h-px flex-1 bg-[#E2E8F0]" />
       </div>
 
       <form onSubmit={signInWithEmail} className="flex flex-col gap-3">
-        <label htmlFor="email" className="text-sm font-medium text-[#1F2020]">
+        <label htmlFor="email" className="text-sm font-medium text-[#0F172A]">
           Work email
         </label>
         <input
@@ -98,7 +98,7 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
           placeholder="you@company.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="h-11 w-full rounded-[5px] border border-[#E2E8F0] bg-white px-3.5 text-[15px] text-[#1F2020] outline-none placeholder:text-[#9D9D9D] focus:border-[#3538CD] focus:ring-3 focus:ring-[#3538CD]/15"
+          className="h-11 w-full rounded-[5px] border border-[#E2E8F0] bg-white px-3.5 text-[15px] text-[#0F172A] outline-none placeholder:text-[#7C8698] focus:border-[#3538CD] focus:ring-3 focus:ring-[#3538CD]/15"
         />
         <button
           type="submit"
@@ -117,7 +117,7 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
         </p>
       )}
 
-      <p className="mt-5 text-[13px] text-[#9D9D9D]">No password needed. We&apos;ll email you a secure link that signs you in.</p>
+      <p className="mt-5 text-[13px] text-[#7C8698]">No password needed. We&apos;ll email you a secure link that signs you in.</p>
     </div>
   );
 }
