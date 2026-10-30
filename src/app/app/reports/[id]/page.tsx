@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { Bone, ChartCardSkeleton, Loading, StatTilesSkeleton } from "@/components/app/skeletons";
 import { DataDetails } from "@/components/report/data-details";
 import { EmailUpdates } from "@/components/report/email-updates";
 import { ReportView } from "@/components/report/report-view";
@@ -68,11 +69,29 @@ async function ReportContent({ params }: Pick<PageProps<"/app/reports/[id]">, "p
 
 function ReportSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-6">
-      <div className="h-12 w-72 animate-pulse rounded-md bg-muted" />
-      <div className="h-14 animate-pulse rounded-md bg-muted" />
-      <div className="h-40 animate-pulse rounded-md bg-muted" />
-      <div className="h-72 animate-pulse rounded-md bg-muted" />
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 sm:p-6 lg:px-8">
+      <Loading>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Bone className="size-10 rounded-md" />
+            <div className="flex flex-col gap-2">
+              <Bone className="h-5 w-56" />
+              <Bone className="h-3 w-40" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Bone className="h-9 w-24 rounded-md" />
+            <Bone className="h-9 w-24 rounded-md" />
+          </div>
+        </div>
+        <Bone className="h-11 w-full rounded-md" />
+        <StatTilesSkeleton />
+        <Bone className="h-32 w-full rounded-md" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ChartCardSkeleton />
+          <ChartCardSkeleton />
+        </div>
+      </Loading>
     </div>
   );
 }

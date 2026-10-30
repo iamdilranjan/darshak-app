@@ -163,12 +163,33 @@
   }
 }
 
+/* Loading placeholders: a soft light sweep across slate blocks */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #EEF2F6;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+.dark .skeleton { background: var(--muted); }
+.dark .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent); }
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-grow-up,
   .animate-fade-up,
   [class*="animate-[grow-x"] {
     animation: none;
   }
+  .skeleton::after { animation: none; }
 }
 
 /* Dashboard grid: brand-tinted drop placeholder and a subtle resize handle */

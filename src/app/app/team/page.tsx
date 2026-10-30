@@ -6,6 +6,7 @@ import { removeMember, revokeInvite } from "@/app/app/actions";
 import { ActionButton, CopyButton } from "@/components/app/action-button";
 import { Meter } from "@/components/app/meter";
 import { cardClass, PageHeader, pageClass } from "@/components/app/page-header";
+import { Bone, ListSkeleton, Loading, PageHeaderSkeleton } from "@/components/app/skeletons";
 import { InviteForm, ROLE_TEXT, RoleSelect } from "@/components/app/team-forms";
 import { UserAvatar } from "@/components/app/user-menu";
 import { getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
@@ -20,7 +21,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 export default function TeamPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton action={false} /><Bone className="h-28 w-full rounded-md" /><ListSkeleton rows={3} avatar /></Loading>}>
         <Team />
       </Suspense>
     </div>

@@ -2,6 +2,7 @@ import { MailWarningIcon, WorkflowIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { PageHeader, pageClass } from "@/components/app/page-header";
+import { Bone, ListSkeleton, Loading, PageHeaderSkeleton } from "@/components/app/skeletons";
 import { type ReportChoice } from "@/components/automations/automation-dialog";
 import { AutomationsBoard, type AutomationItem } from "@/components/automations/automations-board";
 import { canEdit, getCurrentUser, getCurrentWorkspace, isManager } from "@/lib/auth";
@@ -17,7 +18,7 @@ export const metadata = { title: "Automations — Darshak" };
 export default function AutomationsPage({ searchParams }: PageProps<"/app/automations">) {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton /><Bone className="h-10 w-full rounded-md" /><ListSkeleton rows={3} /></Loading>}>
         <Automations searchParams={searchParams} />
       </Suspense>
     </div>

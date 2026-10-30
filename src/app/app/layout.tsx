@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app/app-nav";
 import { Meter } from "@/components/app/meter";
 import { MobileNav } from "@/components/app/mobile-nav";
 import { UserAvatar, UserMenu } from "@/components/app/user-menu";
+import { Bone } from "@/components/app/skeletons";
 import { WorkspaceSwitcher } from "@/components/app/workspace-switcher";
 import { Logo } from "@/components/brand/logo";
 import { getCurrentUser, getCurrentWorkspace, getWorkspaces } from "@/lib/auth";
@@ -37,7 +38,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
             <Logo href="/app" />
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <Suspense fallback={<div className="size-8 animate-pulse rounded-md bg-muted" />}>
+            <Suspense fallback={<Bone className="size-8 rounded-full" />}>
               <HeaderRight />
             </Suspense>
           </div>
@@ -104,9 +105,17 @@ async function HeaderRight() {
 
 function SidebarSkeleton() {
   return (
-    <div className="flex flex-1 flex-col gap-3 p-3">
-      <div className="h-12 animate-pulse rounded-md bg-muted" />
-      <div className="h-64 animate-pulse rounded-md bg-muted" />
+    <div aria-hidden="true" className="flex flex-1 flex-col gap-5 p-3">
+      <Bone className="h-11 w-full rounded-md" />
+      <div className="flex flex-col gap-1">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="flex items-center gap-3 px-2 py-2">
+            <Bone className="size-4" />
+            <Bone className="h-3.5" style={{ width: `${[60, 72, 54, 80, 48, 66][i]}%` }} />
+          </div>
+        ))}
+      </div>
+      <Bone className="mt-auto h-20 w-full rounded-md" />
     </div>
   );
 }

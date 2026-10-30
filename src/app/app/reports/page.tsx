@@ -2,6 +2,7 @@ import { FileBarChart2Icon, UploadCloudIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
+import { CardGridSkeleton, Loading, PageHeaderSkeleton } from "@/components/app/skeletons";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { ReportsGrid } from "@/components/home/reports-grid";
 import { canEdit, getCurrentWorkspace } from "@/lib/auth";
@@ -12,7 +13,7 @@ export const metadata = { title: "Reports — Darshak" };
 export default function ReportsPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton /><CardGridSkeleton /></Loading>}>
         <Reports />
       </Suspense>
     </div>

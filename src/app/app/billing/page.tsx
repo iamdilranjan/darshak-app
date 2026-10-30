@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Meter } from "@/components/app/meter";
 import { cardClass, PageHeader, pageClass } from "@/components/app/page-header";
+import { CardGridSkeleton, Loading, PageHeaderSkeleton, StatTilesSkeleton } from "@/components/app/skeletons";
 import { Button } from "@/components/ui/button";
 import { getCurrentWorkspace } from "@/lib/auth";
 import { PLANS, planOf } from "@/lib/plans";
@@ -16,7 +17,7 @@ const SALES_EMAIL = process.env.NEXT_PUBLIC_SALES_EMAIL || "dilranjan.connect@gm
 export default function BillingPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton action={false} /><StatTilesSkeleton count={3} className="md:grid-cols-3" /><CardGridSkeleton count={3} /></Loading>}>
         <Billing />
       </Suspense>
     </div>

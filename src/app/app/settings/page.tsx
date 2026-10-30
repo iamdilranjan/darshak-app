@@ -2,6 +2,7 @@ import { BotIcon, Building2Icon, SettingsIcon, UserIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { cardClass, PageHeader, pageClass } from "@/components/app/page-header";
+import { FormCardSkeleton, Loading, PageHeaderSkeleton } from "@/components/app/skeletons";
 import { AiKeyForm, WorkspaceForm } from "@/components/app/settings-forms";
 import { UserAvatar } from "@/components/app/user-menu";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ export const metadata = { title: "Settings — Darshak" };
 export default function SettingsPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton action={false} /><FormCardSkeleton /><FormCardSkeleton fields={1} /><FormCardSkeleton /></Loading>}>
         <Settings />
       </Suspense>
     </div>

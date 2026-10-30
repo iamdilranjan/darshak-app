@@ -14,6 +14,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { pageClass } from "@/components/app/page-header";
+import { Bone, CardGridSkeleton, ChartCardSkeleton, ListSkeleton, Loading, StatTilesSkeleton } from "@/components/app/skeletons";
 import { Meter } from "@/components/app/meter";
 import { UserAvatar } from "@/components/app/user-menu";
 import { AddDataButton } from "@/components/connectors/add-data-button";
@@ -262,14 +263,20 @@ function PlanUsage({
 
 function HomeSkeleton() {
   return (
-    <>
-      <div className="h-12 w-80 animate-pulse rounded-md bg-muted" />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-md bg-muted" />
-        ))}
+    <Loading>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <Bone className="h-3 w-36" />
+          <Bone className="h-6 w-64" />
+        </div>
+        <Bone className="h-9 w-28 rounded-md" />
       </div>
-      <div className="h-56 animate-pulse rounded-md bg-muted" />
-    </>
+      <StatTilesSkeleton count={6} className="md:grid-cols-3 xl:grid-cols-6" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <ChartCardSkeleton />
+        <ListSkeleton rows={4} />
+      </div>
+      <CardGridSkeleton count={3} />
+    </Loading>
   );
 }

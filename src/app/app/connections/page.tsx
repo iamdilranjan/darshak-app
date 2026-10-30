@@ -2,6 +2,7 @@ import { PlugZapIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { PageHeader, pageClass } from "@/components/app/page-header";
+import { ListSkeleton, Loading, PageHeaderSkeleton, StatTilesSkeleton } from "@/components/app/skeletons";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { ConnectionsBoard, type AccountItem, type LiveItem } from "@/components/connectors/connections-board";
 import { sourceInfo } from "@/components/connectors/source-info";
@@ -28,7 +29,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 export default function ConnectionsPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton /><StatTilesSkeleton /><ListSkeleton rows={4} /></Loading>}>
         <Connections />
       </Suspense>
     </div>

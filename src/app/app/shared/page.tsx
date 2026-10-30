@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { revokeShare } from "@/app/app/actions";
 import { ActionButton, CopyButton } from "@/components/app/action-button";
 import { cardClass, EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
+import { ListSkeleton, Loading, PageHeaderSkeleton } from "@/components/app/skeletons";
 import { Button } from "@/components/ui/button";
 import { canEdit, getCurrentWorkspace } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "n
 export default function SharedPage() {
   return (
     <div className={pageClass}>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
+      <Suspense fallback={<Loading><PageHeaderSkeleton action={false} /><ListSkeleton rows={4} /></Loading>}>
         <Shared />
       </Suspense>
     </div>
