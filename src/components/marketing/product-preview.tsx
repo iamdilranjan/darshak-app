@@ -29,6 +29,9 @@ const months = [
   { m: "Oct", v: 91, f: true },
 ];
 
+// Template chart colours, one per region.
+const REGION_COLORS = ["#E41F07", "#2F80ED", "#FFA201", "#0E9384"];
+
 const regions = [
   { name: "West", share: 38 },
   { name: "South", share: 29 },
@@ -78,7 +81,7 @@ export function ProductPreview() {
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Monthly revenue</p>
               <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <span className="size-2 rounded-sm border border-dashed border-[#9D9D9D]" /> Forecast
+                <span className="size-2 rounded-sm border border-dashed border-[#E41F07]/60" /> Forecast
               </span>
             </div>
             <div className="mt-4 flex h-32 items-end gap-2">
@@ -88,7 +91,7 @@ export function ProductPreview() {
                     <div
                       className={cn(
                         "w-full origin-bottom animate-grow-up rounded-t",
-                        d.f ? "border border-b-0 border-dashed border-[#9D9D9D] bg-[#F1F4F7]" : i === months.length - 3 ? "bg-[#E41F07]" : "bg-[#CDCDCD]",
+                        d.f ? "border border-b-0 border-dashed border-[#E41F07]/60 bg-[#FDF1EF]" : i === months.length - 3 ? "bg-[#E41F07]" : "bg-[#F6C3BB]",
                       )}
                       style={{ height: `${(d.v / max) * 100}%`, animationDelay: `${300 + i * 80}ms` }}
                     />
@@ -107,8 +110,8 @@ export function ProductPreview() {
                   <span className="w-10 text-muted-foreground">{r.name}</span>
                   <div className="h-1.5 flex-1 rounded-full bg-muted">
                     <div
-                      className="h-1.5 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-[#1F2020]"
-                      style={{ width: `${r.share * 2.4}%`, animationDelay: `${600 + regions.indexOf(r) * 120}ms` }}
+                      className="h-1.5 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full"
+                      style={{ background: REGION_COLORS[regions.indexOf(r)], width: `${r.share * 2.4}%`, animationDelay: `${600 + regions.indexOf(r) * 120}ms` }}
                     />
                   </div>
                   <span className="w-8 text-right font-medium tabular-nums">{r.share}%</span>

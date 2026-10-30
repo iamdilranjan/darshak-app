@@ -82,7 +82,7 @@ export function FeatureTabs() {
             </div>
             <div className="mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
               {TABS.map((t, i) => (
-                <span key={t.id} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-[#1F2020]" : "w-1.5 bg-[#CDCDCD]")} />
+                <span key={t.id} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-[#E41F07]" : "w-1.5 bg-[#F6C3BB]")} />
               ))}
             </div>
           </div>
@@ -190,10 +190,10 @@ function ReportPanel() {
       </div>
       <div className="mt-4 flex h-28 items-end gap-2 rounded-[5px] border border-[#E2E8F0] p-3">
         {months.map((v, i) => (
-          <div key={i} className={cn("flex-1 rounded-t-[3px]", i === months.length - 1 ? "bg-[#E41F07]" : "bg-[#CDCDCD]")} style={{ height: `${(v / max) * 100}%` }} />
+          <div key={i} className={cn("flex-1 rounded-t-[3px]", i === months.length - 1 ? "bg-[#E41F07]" : "bg-[#F6C3BB]")} style={{ height: `${(v / max) * 100}%` }} />
         ))}
         {[86, 91].map((v) => (
-          <div key={v} className="flex-1 rounded-t-[3px] border border-b-0 border-dashed border-[#9D9D9D] bg-[#F1F4F7]" style={{ height: `${(v / max) * 100}%` }} />
+          <div key={v} className="flex-1 rounded-t-[3px] border border-b-0 border-dashed border-[#E41F07]/60 bg-[#FDF1EF]" style={{ height: `${(v / max) * 100}%` }} />
         ))}
       </div>
     </Panel>
