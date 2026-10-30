@@ -62,9 +62,9 @@ export function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl: strin
     .toUpperCase();
 
   return (
-    <Avatar className="size-8 rounded-md">
+    <Avatar className="size-8 rounded-full">
       {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-      <AvatarFallback className="rounded-md bg-primary/10 text-xs font-medium text-primary">{initials}</AvatarFallback>
+      <AvatarFallback className="rounded-full bg-[#3538CD] text-xs font-semibold text-white">{initials}</AvatarFallback>
     </Avatar>
   );
 }

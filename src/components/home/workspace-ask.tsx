@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpIcon, SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, HistoryIcon, MessageSquareTextIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ChatPanel, type ChatSummary } from "@/components/chat/chat-panel";
@@ -49,43 +49,45 @@ export function WorkspaceAsk({
 
   return (
     <>
-      <section className="flex flex-col gap-3 rounded-md border border-primary/25 bg-gradient-to-br from-primary/[0.06] to-transparent p-4 shadow-card">
-        <div className="flex items-center gap-2">
-          <SparklesIcon className="size-4 text-primary" />
-          <h2 className="text-sm font-semibold text-foreground">Ask across all your reports</h2>
-          <span className="text-xs text-muted-foreground">· looks at the {Math.min(reportCount, 8)} most recent</span>
-        </div>
+      <section className="overflow-hidden rounded-md border border-border bg-card shadow-card transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/15">
         <form
-          className="flex items-center gap-2 rounded-lg border border-input bg-background p-1.5 shadow-card focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20"
+          className="flex h-14 items-center gap-3 pr-2.5 pl-4"
           onSubmit={(e) => {
             e.preventDefault();
             go(input);
           }}
         >
+          <SparklesIcon className="size-[18px] shrink-0 text-primary" />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask about anything in ${workspaceName}…`}
+            placeholder="Ask Darshak anything about your business…"
             aria-label="Question about all reports"
-            className="min-w-0 flex-1 bg-transparent px-2 py-1 text-sm outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-[#94A3B8]"
           />
-          <Button type="submit" size="icon" className="size-8" aria-label="Ask" disabled={!input.trim()}>
-            <ArrowUpIcon />
+          <Button type="submit" size="sm" disabled={!input.trim()}>
+            Ask
           </Button>
         </form>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="border-t border-border py-1.5">
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => go(s)}
-              className="rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+              className="group flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-foreground dark:text-muted-foreground dark:hover:bg-muted"
             >
-              {s}
+              <MessageSquareTextIcon className="size-4 shrink-0 text-[#94A3B8] group-hover:text-primary" />
+              <span className="min-w-0 flex-1 truncate">{s}</span>
+              <ArrowRightIcon className="size-4 shrink-0 text-[#94A3B8] opacity-0 transition-opacity group-hover:opacity-100" />
             </button>
           ))}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-border bg-[#F8FAFC] px-4 py-2 text-xs text-muted-foreground dark:bg-muted/40">
+          <span>Answers come from your {Math.min(reportCount, 8)} most recent reports</span>
           {chats.length > 0 && (
-            <button type="button" onClick={() => setOpen(true)} className="px-1 text-xs font-medium text-primary hover:underline">
+            <button type="button" onClick={() => setOpen(true)} className="flex shrink-0 items-center gap-1.5 font-medium hover:text-foreground">
+              <HistoryIcon className="size-3.5" />
               Past chats ({chats.length})
             </button>
           )}

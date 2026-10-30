@@ -88,11 +88,16 @@ async function HeaderRight() {
     <>
       <Link
         href="/app/billing"
-        className="hidden rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:inline"
+        className="hidden items-center gap-2 text-xs text-muted-foreground hover:text-foreground sm:flex"
       >
-        {plan.name} plan
+        <span>{plan.name} plan</span>
+        {plan.id === "free" && <span className="font-medium text-primary">Upgrade</span>}
       </Link>
-      <UserAvatar name={user.name} avatarUrl={user.avatarUrl} />
+      <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
+      <div className="flex items-center gap-2">
+        <UserAvatar name={user.name} avatarUrl={user.avatarUrl} />
+        <span className="hidden max-w-40 truncate text-sm font-medium text-foreground md:block">{user.name}</span>
+      </div>
     </>
   );
 }
