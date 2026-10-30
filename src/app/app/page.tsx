@@ -98,19 +98,20 @@ async function Home() {
             <TypeOnce text={`Welcome back, ${firstName}`} speed={40} />
           </h1>
         </div>
-        {editor && <AddDataButton orgId={workspace.id} />}
+        <div className="flex items-center gap-2">
+          {reports.length > 0 && (
+            <WorkspaceAsk
+              orgId={workspace.id}
+              workspaceName={workspace.name}
+              chats={chats ?? []}
+              aiReady={ai !== null}
+              canSetUpAi={canManage}
+            />
+          )}
+          {editor && <AddDataButton orgId={workspace.id} />}
+        </div>
       </div>
 
-      {reports.length > 0 && (
-        <WorkspaceAsk
-          orgId={workspace.id}
-          workspaceName={workspace.name}
-          reportCount={reports.length}
-          chats={chats ?? []}
-          aiReady={ai !== null}
-          canSetUpAi={canManage}
-        />
-      )}
 
       {/* Workspace at a glance */}
       <section aria-label="Workspace overview" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
