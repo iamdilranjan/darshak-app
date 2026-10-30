@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { AcceptInvite } from "@/components/app/accept-invite";
 import { IconTile } from "@/components/icon-tile";
 import { Button } from "@/components/ui/button";
+import { roleLabel, roleText } from "@/lib/invite-roles";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Join a workspace — Darshak" };
@@ -62,11 +63,10 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 
   return (
     <div className="flex flex-col items-center">
-      <IconTile icon={UsersIcon} tone="info" />
+      <IconTile icon={UsersIcon} tone="primary" />
       <h1 className="mt-4 text-lg font-bold text-foreground">Join {invite.org_name}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        {invite.invited_by ?? "A teammate"} invited you as {invite.role === "admin" ? "an admin" : "a member"}. You&apos;ll see the
-        workspace&apos;s reports and can ask the AI about them.
+        {invite.invited_by ?? "A teammate"} invited you as {roleLabel(invite.role)}. {roleText(invite.role)}
       </p>
       <AcceptInvite token={token} />
     </div>
@@ -76,7 +76,7 @@ async function InviteContent({ params }: Pick<PageProps<"/invite/[token]">, "par
 function Message({ icon, title, children }: { icon: typeof UsersIcon; title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center">
-      <IconTile icon={icon} tone="secondary" />
+      <IconTile icon={icon} tone="warning" />
       <h1 className="mt-4 text-lg font-bold text-foreground">{title}</h1>
       <div className="mt-1.5 text-sm text-muted-foreground">{children}</div>
       <Link href="/app" className="mt-5 text-sm font-medium text-primary hover:underline">

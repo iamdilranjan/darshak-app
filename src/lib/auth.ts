@@ -48,11 +48,12 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
 });
 
 // The workspace the user is working in: the one picked in the switcher (cookie), else their first.
+// Someone in no workspace (invited but not joined yet, or removed) goes to /welcome.
 export const getCurrentWorkspace = cache(async (): Promise<Workspace> => {
   const [workspaces, jar] = await Promise.all([getWorkspaces(), cookies()]);
   const picked = jar.get(WORKSPACE_COOKIE)?.value;
   const workspace = workspaces.find((w) => w.id === picked) ?? workspaces[0];
-  if (!workspace) redirect("/login");
+  if (!workspace) redirect("/welcome");
   return workspace;
 });
 

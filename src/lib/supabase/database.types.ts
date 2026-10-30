@@ -440,6 +440,9 @@ isOneToOne: false
 "get_invite":
 { Args: { "p_token": string }; Returns: Json
                            },
+"my_invites":
+{ Args: Record<PropertyKey, never>; Returns: { "token": string; "org_name": string; "role": Database["public"]["Enums"]["member_role"]; "invited_by": string | null; "expires_at": string }[]
+                           },
 "plan_limit":
 { Args: { "p_plan": string,"p_what": string }; Returns: number
                            },
