@@ -15,17 +15,6 @@ const SOFT: Record<Tone, string> = {
   warning: "bg-[#fef8e6] text-[#B98500] border-[#f9b801]",
 };
 
-const BAR: Record<Tone, string> = {
-  primary: "before:bg-[#E41F07]",
-  secondary: "before:bg-[#FFA201]",
-  success: "before:bg-[#1ABE17]",
-  info: "before:bg-[#2F80ED]",
-  indigo: "before:bg-[#3538CD]",
-  teal: "before:bg-[#0E9384]",
-  warning: "before:bg-[#f9b801]",
-};
-
-export const iconTone = (tone: Tone) => SOFT[tone].replace(/border-\[[^\]]+\]/, "");
 
 export function SoftBadge({ tone = "primary", children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
   return (
@@ -46,21 +35,26 @@ export function TCardHeader({ title, action, className }: { title: React.ReactNo
   );
 }
 
-// "ai-insight": white card with a 3px coloured bar on the left.
-export function InsightCard({ tone, className, children }: { tone: Tone; className?: string; children: React.ReactNode }) {
+// Plain white card; the template's coloured left bar is left out to keep the page calm.
+export function InsightCard({ className, children }: { tone?: Tone; className?: string; children: React.ReactNode }) {
   return (
-    <div
-      className={cn(
-        "relative h-full rounded-lg border border-[#E2E8F0] bg-white py-4 pr-4 pl-5 transition-shadow before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-lg hover:shadow-[0px_4px_4px_0px_rgba(219,219,219,0.25)]",
-        BAR[tone],
-        className,
-      )}
-    >
+    <div className={cn("h-full rounded-[5px] border border-[#E2E8F0] bg-white p-5 transition-shadow hover:shadow-[0px_4.4px_12px_-1px_rgba(222,222,222,0.36)]", className)}>
       {children}
     </div>
   );
 }
 
-export function IconBox({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
-  return <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-[18px]", iconTone(tone), className)}>{children}</span>;
+// Neutral icon tile: one look for every icon. "accent" uses the brand red, sparingly.
+export function IconBox({ accent, children, className }: { tone?: Tone; accent?: boolean; children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border [&_svg]:size-[18px]",
+        accent ? "border-[#E41F07]/20 bg-[#fce9e6] text-[#E41F07]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }

@@ -7,15 +7,14 @@ import {
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/connectors/brand-logo";
-import { IconTile, type IconTone } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { cn } from "@/lib/utils";
 
 // Illustrative sample data for the hero mockup — not real customer numbers.
-const kpis: { label: string; value: string; change: string; icon: typeof IndianRupeeIcon; tone: IconTone }[] = [
-  { label: "Revenue", value: "₹48.2L", change: "12.4%", icon: IndianRupeeIcon, tone: "primary" },
-  { label: "Orders", value: "3,912", change: "8.1%", icon: ShoppingBagIcon, tone: "secondary" },
-  { label: "Avg. order", value: "₹1,232", change: "3.9%", icon: TrendingUpIcon, tone: "info" },
+const kpis: { label: string; value: string; change: string; icon: typeof IndianRupeeIcon }[] = [
+  { label: "Revenue", value: "₹48.2L", change: "12.4%", icon: IndianRupeeIcon },
+  { label: "Orders", value: "3,912", change: "8.1%", icon: ShoppingBagIcon },
+  { label: "Avg. order", value: "₹1,232", change: "3.9%", icon: TrendingUpIcon },
 ];
 
 // The last two months are the forecast.
@@ -61,7 +60,7 @@ export function ProductPreview() {
               <div key={kpi.label} className="rounded-md border border-border bg-card p-3 shadow-card">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">{kpi.label}</p>
-                  <IconTile icon={kpi.icon} tone={kpi.tone} size="sm" className="hidden size-7 @xl:flex" />
+                  <span className="hidden size-7 items-center justify-center rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020] @xl:flex"><kpi.icon className="size-3.5" /></span>
                 </div>
                 <p className="mt-1 text-base font-semibold @xl:text-lg">{kpi.value}</p>
                 <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -79,7 +78,7 @@ export function ProductPreview() {
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Monthly revenue</p>
               <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <span className="size-2 rounded-sm border border-dashed border-primary" /> Forecast
+                <span className="size-2 rounded-sm border border-dashed border-[#9D9D9D]" /> Forecast
               </span>
             </div>
             <div className="mt-4 flex h-32 items-end gap-2">
@@ -89,7 +88,7 @@ export function ProductPreview() {
                     <div
                       className={cn(
                         "w-full origin-bottom animate-grow-up rounded-t",
-                        d.f ? "border border-b-0 border-dashed border-primary bg-primary/10" : i === months.length - 3 ? "bg-primary" : "bg-[#FCE9E6]",
+                        d.f ? "border border-b-0 border-dashed border-[#9D9D9D] bg-[#F1F4F7]" : i === months.length - 3 ? "bg-[#E41F07]" : "bg-[#CDCDCD]",
                       )}
                       style={{ height: `${(d.v / max) * 100}%`, animationDelay: `${300 + i * 80}ms` }}
                     />
@@ -108,7 +107,7 @@ export function ProductPreview() {
                   <span className="w-10 text-muted-foreground">{r.name}</span>
                   <div className="h-1.5 flex-1 rounded-full bg-muted">
                     <div
-                      className="h-1.5 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-[#FFA201]"
+                      className="h-1.5 origin-left animate-[grow-x_1s_cubic-bezier(0.22,1,0.36,1)_both] rounded-full bg-[#1F2020]"
                       style={{ width: `${r.share * 2.4}%`, animationDelay: `${600 + regions.indexOf(r) * 120}ms` }}
                     />
                   </div>

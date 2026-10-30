@@ -26,7 +26,7 @@ import { BrandLogo } from "@/components/connectors/brand-logo";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
-import { IconBox, InsightCard, SoftBadge, TCard, TCardHeader, type Tone } from "@/components/marketing/template-ui";
+import { IconBox, InsightCard, SoftBadge, TCard, TCardHeader } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
 import { TypeOnce } from "@/components/motion/type-once";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -47,16 +47,16 @@ const integrations: { brand: string; name: string; kind: string }[] = [
   { brand: "mysql", name: "MySQL", kind: "Database" },
 ];
 
-const features: { icon: React.ComponentType; tone: Tone; tag: string; title: string; text: string }[] = [
-  { icon: SparklesIcon, tone: "primary", tag: "AI", title: "Explains why numbers changed", text: "Ask “Revenue kyun gira?” and see which region, product or channel moved the total." },
-  { icon: TrendingUpIcon, tone: "secondary", tag: "Report", title: "Instant report & forecast", text: "Summary, KPIs with change vs last month, charts and a 3-month forecast with a likely range." },
-  { icon: WorkflowIcon, tone: "info", tag: "Automation", title: "Daily summaries & alerts", text: "Your numbers by email every morning, and an alert the moment sales drop." },
-  { icon: MicIcon, tone: "indigo", tag: "AI", title: "Hindi, English, Hinglish", text: "Type or speak. Answers come with charts you can pin to the report." },
-  { icon: MapIcon, tone: "teal", tag: "Charts", title: "20+ charts, India map", text: "Bars, trends, funnels, waterfalls, heatmaps and a state-wise map of India." },
-  { icon: MergeIcon, tone: "success", tag: "Data", title: "Join two reports", text: "Sales + Products by Product ID — like VLOOKUP, for whole files." },
-  { icon: CalendarClockIcon, tone: "secondary", tag: "Report", title: "Compare any period", text: "This month vs last, vs last year, or any date range. Save views you reuse." },
-  { icon: MessageSquareIcon, tone: "info", tag: "Team", title: "Comments & roles", text: "@mention teammates on a chart. Owner, admin, member and view-only access." },
-  { icon: FileDownIcon, tone: "primary", tag: "Share", title: "PDF, Excel & links", text: "Export any chart or report, or share a read-only link without the raw data." },
+const features: { icon: React.ComponentType; title: string; text: string }[] = [
+  { icon: SparklesIcon, title: "Explains why numbers changed", text: "Ask “Revenue kyun gira?” and see which region, product or channel moved the total." },
+  { icon: TrendingUpIcon, title: "Instant report & forecast", text: "Summary, KPIs with change vs last month, charts and a 3-month forecast with a likely range." },
+  { icon: WorkflowIcon, title: "Daily summaries & alerts", text: "Your numbers by email every morning, and an alert the moment sales drop." },
+  { icon: MicIcon, title: "Hindi, English, Hinglish", text: "Type or speak. Answers come with charts you can pin to the report." },
+  { icon: MapIcon, title: "20+ charts, India map", text: "Bars, trends, funnels, waterfalls, heatmaps and a state-wise map of India." },
+  { icon: MergeIcon, title: "Join two reports", text: "Sales + Products by Product ID — like VLOOKUP, for whole files." },
+  { icon: CalendarClockIcon, title: "Compare any period", text: "This month vs last, vs last year, or any date range. Save views you reuse." },
+  { icon: MessageSquareIcon, title: "Comments & roles", text: "@mention teammates on a chart. Owner, admin, member and view-only access." },
+  { icon: FileDownIcon, title: "PDF, Excel & links", text: "Export any chart or report, or share a read-only link without the raw data." },
 ];
 
 const faqs = [
@@ -102,10 +102,9 @@ export default function Home() {
   );
 }
 
-function SectionTitle({ badge, tone = "primary", title, text, center = true }: { badge: string; tone?: Tone; title: string; text: string; center?: boolean }) {
+function SectionTitle({ title, text, center = true }: { title: string; text: string; center?: boolean }) {
   return (
     <Reveal className={cn("flex max-w-2xl flex-col gap-3", center ? "mx-auto items-center text-center" : "items-start")}>
-      <SoftBadge tone={tone}>{badge}</SoftBadge>
       <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>{title}</h2>
       <p className={cn("text-[15px] leading-relaxed", body)}>{text}</p>
     </Reveal>
@@ -117,11 +116,7 @@ function Hero() {
     <section className="border-b border-[#E2E8F0] bg-white">
       <div className={cn(section, "grid items-center gap-12 py-14 lg:grid-cols-[1fr_1.15fr] lg:py-20")}>
         <div className="flex flex-col items-start">
-          <SoftBadge tone="primary" className="animate-fade-up">
-            <SparklesIcon className="size-3" />
-            AI business analyst for Indian companies
-          </SoftBadge>
-          <h1 style={{ animationDelay: "80ms" }} className={cn("mt-5 animate-fade-up text-4xl leading-[1.12] font-bold tracking-tight sm:text-[46px]", heading)}>
+          <h1 style={{ animationDelay: "80ms" }} className={cn("animate-fade-up text-4xl leading-[1.12] font-bold tracking-tight sm:text-[46px]", heading)}>
             Know what changed in your business — <span className="text-[#E41F07]">and why</span>
           </h1>
           <p style={{ animationDelay: "160ms" }} className={cn("mt-5 max-w-lg animate-fade-up text-base leading-relaxed", body)}>
@@ -170,7 +165,6 @@ function Sources() {
         <TCard>
           <TCardHeader
             title="Connect the data you already have"
-            action={<SoftBadge tone="success">Live sync</SoftBadge>}
           />
           <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 lg:grid-cols-5">
             {integrations.map((i, n) => (
@@ -193,13 +187,13 @@ function Features() {
   return (
     <section id="features" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
       <div className={cn(section, "py-20")}>
-        <SectionTitle badge="Features" title="Everything you'd ask an analyst for" text="One screen per report: summary, KPIs, charts, and an AI that explains them." />
+        <SectionTitle title="Everything you'd ask an analyst for" text="One screen per report: summary, KPIs, charts, and an AI that explains them." />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
             <Reveal key={f.title} delay={(i % 3) * 80}>
-              <InsightCard tone={f.tone}>
+              <InsightCard>
                 <div className="flex items-start gap-3">
-                  <IconBox tone={f.tone}>
+                  <IconBox accent={i === 0}>
                     <f.icon />
                   </IconBox>
                   <div className="min-w-0 flex-1">
@@ -207,9 +201,6 @@ function Features() {
                       <h3 className={cn("text-[15px] font-semibold", heading)}>{f.title}</h3>
                     </div>
                     <p className="mt-1 text-sm leading-relaxed text-[#707070]">{f.text}</p>
-                    <SoftBadge tone={f.tone} className="mt-3">
-                      {f.tag}
-                    </SoftBadge>
                   </div>
                 </div>
               </InsightCard>
@@ -222,18 +213,16 @@ function Features() {
 }
 
 function HowItWorks() {
-  const steps: { icon: React.ComponentType; tone: Tone; label: string; title: string; text: string; border: string }[] = [
-    { icon: UploadCloudIcon, tone: "primary", label: "Step 1 · Add data", title: "Upload or connect", text: "Excel, Google Sheets, Tally, Shopify, Razorpay, Zoho or a database.", border: "border-l-[#E41F07]" },
-    { icon: TrendingUpIcon, tone: "secondary", label: "Step 2 · Report", title: "Get the report in seconds", text: "Summary, KPIs, charts and a forecast — built automatically.", border: "border-l-[#FFA201]" },
-    { icon: SparklesIcon, tone: "info", label: "Step 3 · Act", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share links or PDFs.", border: "border-l-[#2F80ED]" },
+  const steps: { icon: React.ComponentType; label: string; title: string; text: string; border: string }[] = [
+    { icon: UploadCloudIcon, label: "Step 1 · Add data", title: "Upload or connect", text: "Excel, Google Sheets, Tally, Shopify, Razorpay, Zoho or a database.", border: "border-l-[#1F2020]" },
+    { icon: TrendingUpIcon, label: "Step 2 · Report", title: "Get the report in seconds", text: "Summary, KPIs, charts and a forecast — built automatically.", border: "border-l-[#CDCDCD]" },
+    { icon: SparklesIcon, label: "Step 3 · Act", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share links or PDFs.", border: "border-l-[#CDCDCD]" },
   ];
   return (
     <section id="how-it-works" className="scroll-mt-16">
       <div className={cn(section, "grid items-center gap-12 py-20 lg:grid-cols-2")}>
         <SectionTitle
           center={false}
-          badge="How it works"
-          tone="info"
           title="From spreadsheet to decision in three steps"
           text="No setup and no data team. If you can open Excel, you can use Darshak. Most people see their first report in under a minute."
         />
@@ -242,11 +231,11 @@ function HowItWorks() {
             <Reveal key={s.title} delay={i * 100} className="flex flex-col items-center">
               <div className={cn("w-full rounded-lg border border-l-[3px] border-[#E2E8F0] bg-white px-4 py-3.5 shadow-[0px_4px_74px_0px_rgba(208,208,208,0.25)]", s.border)}>
                 <div className="flex items-start gap-3">
-                  <IconBox tone={s.tone}>
+                  <IconBox>
                     <s.icon />
                   </IconBox>
                   <div>
-                    <p className="text-[11px] font-medium tracking-wide text-[#9D9D9D] uppercase">{s.label}</p>
+                    <p className="text-[11px] font-semibold tracking-wide text-[#E41F07] uppercase">{s.label}</p>
                     <p className={cn("text-[15px] font-semibold", heading)}>{s.title}</p>
                     <p className="mt-0.5 text-sm text-[#707070]">{s.text}</p>
                   </div>
@@ -280,7 +269,6 @@ function AiSection() {
                   Ask Darshak
                 </span>
               }
-              action={<SoftBadge tone="indigo">Hinglish</SoftBadge>}
             />
             <div className="flex flex-col gap-4 p-5">
               <div className="ml-auto flex max-w-xs items-center gap-2 rounded-[5px] bg-[#E41F07] px-3.5 py-2 text-sm text-white">
@@ -325,8 +313,6 @@ function AiSection() {
         <div>
           <SectionTitle
             center={false}
-            badge="AI analyst"
-            tone="indigo"
             title="Ask why — get the reason, not just the number"
             text="Darshak runs real calculations on your data and shows its work, in English, Hindi or Hinglish — by typing or by voice."
           />
@@ -338,7 +324,7 @@ function AiSection() {
               "Every chart shows the calculation behind it",
             ].map((t) => (
               <li key={t} className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#e8f9e8] text-[#1ABE17]">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#F7F8F9] text-[#1F2020] ring-1 ring-[#E2E8F0]">
                   <CheckIcon className="size-3" />
                 </span>
                 {t}
@@ -361,7 +347,7 @@ function Automations() {
   return (
     <section id="automations" className="scroll-mt-16">
       <div className={cn(section, "py-20")}>
-        <SectionTitle badge="Automations" tone="secondary" title="Your numbers come to you" text="Set it once. Darshak checks your data and emails your team — no need to open a dashboard." />
+        <SectionTitle title="Your numbers come to you" text="Set it once. Darshak checks your data and emails your team — no need to open a dashboard." />
         <Reveal className="mt-12">
           <TCard>
             <TCardHeader title="Automations" action={<SoftBadge tone="success">4 running</SoftBadge>} />
@@ -381,7 +367,7 @@ function Automations() {
                     <tr key={r.name} className="border-t border-[#E2E8F0]">
                       <td className="px-5 py-3">
                         <span className="flex items-center gap-2.5 font-medium text-[#1F2020]">
-                          <IconBox tone={r.kind === "Alert" ? "secondary" : "info"} className="size-8">
+                          <IconBox className="size-8">
                             {r.kind === "Alert" ? <BellRingIcon /> : <CalendarClockIcon />}
                           </IconBox>
                           {r.name}
@@ -410,17 +396,17 @@ function Pricing() {
   return (
     <section id="pricing" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
       <div className={cn(section, "py-20")}>
-        <SectionTitle badge="Pricing" tone="success" title="Simple plans for every stage" text="Per workspace, billed monthly. Prices exclude GST. Start free — no card needed." />
+        <SectionTitle title="Simple plans for every stage" text="Per workspace, billed monthly. Prices exclude GST. Start free — no card needed." />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {Object.values(PLANS).map((p, i) => {
             const pro = p.id === "pro";
             return (
               <Reveal key={p.id} delay={i * 80}>
-                <TCard className={cn("flex h-full flex-col", pro && "border-t-[3px] border-t-[#E41F07]")}>
+                <TCard className={cn("flex h-full flex-col", pro && "border-[#1F2020] ring-1 ring-[#1F2020]")}>
                   <div className="border-b border-[#E2E8F0] px-6 py-5">
                     <div className="flex items-center justify-between">
                       <h3 className={cn("text-lg font-semibold", heading)}>{p.name}</h3>
-                      {pro && <SoftBadge tone="primary">Most popular</SoftBadge>}
+                      {pro && <span className="rounded-[5px] bg-[#1F2020] px-2 py-0.5 text-[11px] font-medium text-white">Most popular</span>}
                     </div>
                     <p className="mt-1 text-sm text-[#707070]">{p.blurb}</p>
                     <p className={cn("mt-4 text-[34px] font-bold tracking-tight", heading)}>
@@ -431,7 +417,7 @@ function Pricing() {
                   <ul className="flex flex-1 flex-col gap-2.5 px-6 py-5 text-sm text-[#1F2020]">
                     {p.features.map((f) => (
                       <li key={f} className="flex gap-2.5">
-                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#1ABE17]" />
+                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#1F2020]" />
                         {f}
                       </li>
                     ))}
@@ -458,23 +444,23 @@ function Pricing() {
 }
 
 function Security() {
-  const items: { icon: React.ComponentType; tone: Tone; title: string; text: string }[] = [
-    { icon: ShieldCheckIcon, tone: "success", title: "Workspace isolation", text: "Row-level security keeps every workspace's data separate." },
-    { icon: LockIcon, tone: "indigo", title: "Encrypted keys", text: "Database passwords and app keys are encrypted, never shown again." },
-    { icon: EyeIcon, tone: "info", title: "Read-only connections", text: "Darshak only reads from your apps and databases." },
-    { icon: KeyRoundIcon, tone: "secondary", title: "Roles that fit", text: "Owner, admin, member and view-only access." },
-    { icon: LanguagesIcon, tone: "teal", title: "Made for India", text: "₹, lakh & crore, Indian financial year, Hindi answers." },
-    { icon: DatabaseIcon, tone: "primary", title: "Your data stays yours", text: "Delete any report anytime. Never used to train AI." },
+  const items: { icon: React.ComponentType; title: string; text: string }[] = [
+    { icon: ShieldCheckIcon, title: "Workspace isolation", text: "Row-level security keeps every workspace's data separate." },
+    { icon: LockIcon, title: "Encrypted keys", text: "Database passwords and app keys are encrypted, never shown again." },
+    { icon: EyeIcon, title: "Read-only connections", text: "Darshak only reads from your apps and databases." },
+    { icon: KeyRoundIcon, title: "Roles that fit", text: "Owner, admin, member and view-only access." },
+    { icon: LanguagesIcon, title: "Made for India", text: "₹, lakh & crore, Indian financial year, Hindi answers." },
+    { icon: DatabaseIcon, title: "Your data stays yours", text: "Delete any report anytime. Never used to train AI." },
   ];
   return (
     <section id="security" className="scroll-mt-16">
       <div className={cn(section, "py-20")}>
-        <SectionTitle badge="Security & trust" tone="success" title="Built to be trusted with real business data" text="Security from day one, so you can bring your actual numbers with confidence." />
+        <SectionTitle title="Built to be trusted with real business data" text="Security from day one, so you can bring your actual numbers with confidence." />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((s, i) => (
             <Reveal key={s.title} delay={(i % 3) * 80}>
               <TCard className="flex h-full items-start gap-3 p-5">
-                <IconBox tone={s.tone}>
+                <IconBox>
                   <s.icon />
                 </IconBox>
                 <div>
@@ -494,7 +480,7 @@ function Faq() {
   return (
     <section id="faq" className="scroll-mt-16 border-t border-[#E2E8F0] bg-white">
       <div className={cn(section, "grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]")}>
-        <SectionTitle center={false} badge="FAQ" tone="info" title="Questions, answered" text="Can't find what you're looking for? Write to us and we'll reply within a day." />
+        <SectionTitle center={false} title="Questions, answered" text="Can't find what you're looking for? Write to us and we'll reply within a day." />
         <TCard className="px-5">
           <Accordion className="w-full">
             {faqs.map((f) => (
@@ -515,7 +501,7 @@ function Cta() {
     <section className="border-t border-[#E2E8F0]">
       <div className={cn(section, "py-16")}>
         <Reveal>
-          <div className="flex flex-col items-start justify-between gap-6 rounded-[5px] border border-[#E41F07]/25 bg-[#fce9e6] px-6 py-8 sm:px-10 md:flex-row md:items-center">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-[5px] border border-[#E2E8F0] bg-white px-6 py-8 shadow-[0px_4px_4px_0px_rgba(219,219,219,0.25)] sm:px-10 md:flex-row md:items-center">
             <div>
               <h2 className={cn("text-2xl font-bold tracking-tight sm:text-[28px]", heading)}>Start understanding your business today</h2>
               <p className="mt-1.5 text-sm text-[#707070]">Free workspace in under a minute. No credit card, no setup, no data team.</p>
