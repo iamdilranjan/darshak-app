@@ -46,7 +46,7 @@ export function FeatureTabs() {
           <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 rounded-full bg-[#E2E8F0]" />
           <span
             aria-hidden="true"
-            className="absolute top-0 left-0 w-0.5 rounded-full bg-[#E41F07] transition-[height] duration-500 ease-out"
+            className="absolute top-0 left-0 w-0.5 rounded-full bg-[#3538CD] transition-[height] duration-500 ease-out"
             style={{ height: `${((active + 1) / TABS.length) * 100}%` }}
           />
           {TABS.map((t, i) => {
@@ -66,7 +66,7 @@ export function FeatureTabs() {
                   onClick={() => items.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" })}
                   className={cn("pl-7 text-left transition-opacity duration-300", on ? "opacity-100" : "opacity-40 hover:opacity-70")}
                 >
-                  <span className="text-xs font-semibold text-[#E41F07] tabular-nums">0{i + 1}</span>
+                  <span className="text-xs font-semibold text-[#3538CD] tabular-nums">0{i + 1}</span>
                   <p className="mt-1.5 text-xl font-semibold text-[#1F2020]">{t.title}</p>
                   <p className="mt-2 text-[15px] leading-relaxed text-[#707070]">{t.text}</p>
                 </button>
@@ -82,7 +82,7 @@ export function FeatureTabs() {
             </div>
             <div className="mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
               {TABS.map((t, i) => (
-                <span key={t.id} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-[#E41F07]" : "w-1.5 bg-[#F6C3BB]")} />
+                <span key={t.id} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-[#3538CD]" : "w-1.5 bg-[#C9CBF2]")} />
               ))}
             </div>
           </div>
@@ -94,7 +94,7 @@ export function FeatureTabs() {
           const P = PANELS[t.id];
           return (
             <div key={t.id}>
-              <span className="text-xs font-semibold text-[#E41F07]">0{i + 1}</span>
+              <span className="text-xs font-semibold text-[#3538CD]">0{i + 1}</span>
               <p className="mt-1 text-lg font-semibold text-[#1F2020]">{t.title}</p>
               <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#707070]">{t.text}</p>
               <P />
@@ -126,7 +126,7 @@ function WhyPanel() {
     <Panel
       title={
         <span className="flex items-center gap-2">
-          <SparklesIcon className="size-4 text-[#E41F07]" />
+          <SparklesIcon className="size-4 text-[#3538CD]" />
           Ask Darshak
         </span>
       }
@@ -190,10 +190,10 @@ function ReportPanel() {
       </div>
       <div className="mt-4 flex h-28 items-end gap-2 rounded-[5px] border border-[#E2E8F0] p-3">
         {months.map((v, i) => (
-          <div key={i} className={cn("flex-1 rounded-t-[3px]", i === months.length - 1 ? "bg-[#E41F07]" : "bg-[#F6C3BB]")} style={{ height: `${(v / max) * 100}%` }} />
+          <div key={i} className={cn("flex-1 rounded-t-[3px]", i === months.length - 1 ? "bg-[#3538CD]" : "bg-[#C9CBF2]")} style={{ height: `${(v / max) * 100}%` }} />
         ))}
         {[86, 91].map((v) => (
-          <div key={v} className="flex-1 rounded-t-[3px] border border-b-0 border-dashed border-[#E41F07]/60 bg-[#FDF1EF]" style={{ height: `${(v / max) * 100}%` }} />
+          <div key={v} className="flex-1 rounded-t-[3px] border border-b-0 border-dashed border-[#3538CD]/60 bg-[#F3F4FC]" style={{ height: `${(v / max) * 100}%` }} />
         ))}
       </div>
     </Panel>

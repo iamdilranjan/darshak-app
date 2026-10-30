@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export type Tone = "primary" | "secondary" | "success" | "info" | "indigo" | "teal" | "warning";
 
 const SOFT: Record<Tone, string> = {
-  primary: "bg-[#fce9e6] text-[#E41F07] border-[#E41F07]",
+  primary: "bg-[#EAEDF7] text-[#3538CD] border-[#3538CD]",
   secondary: "bg-[#fff6e6] text-[#C77D00] border-[#FFA201]",
   success: "bg-[#e8f9e8] text-[#139411] border-[#1ABE17]",
   info: "bg-[#eaf2fd] text-[#2F80ED] border-[#2F80ED]",
@@ -50,7 +50,7 @@ export function IconBox({ accent, children, className }: { tone?: Tone; accent?:
     <span
       className={cn(
         "inline-flex size-9 shrink-0 items-center justify-center rounded-[5px] border [&_svg]:size-[18px]",
-        accent ? "border-[#E41F07]/20 bg-[#fce9e6] text-[#E41F07]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
+        accent ? "border-[#3538CD]/20 bg-[#EAEDF7] text-[#3538CD]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
         className,
       )}
     >

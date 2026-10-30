@@ -88,7 +88,7 @@ function Hero() {
       <div className={cn(section, "grid items-center gap-12 py-14 lg:grid-cols-[1fr_1.15fr] lg:py-20")}>
         <div className="flex flex-col items-start">
           <h1 style={{ animationDelay: "80ms" }} className={cn("animate-fade-up text-4xl leading-[1.12] font-bold tracking-tight sm:text-[46px]", heading)}>
-            Know what changed in your business — <span className="text-[#E41F07] underline decoration-[#E41F07]/25 decoration-[6px] underline-offset-[10px]">and why</span>
+            Know what changed in your business — <span className="text-[#3538CD] underline decoration-[#3538CD]/25 decoration-[6px] underline-offset-[10px]">and why</span>
           </h1>
           <p style={{ animationDelay: "160ms" }} className={cn("mt-5 max-w-lg animate-fade-up text-base leading-relaxed", body)}>
             Connect Excel, Tally, Shopify or your database. Darshak builds the report, explains every change in plain language, and sends
@@ -103,7 +103,7 @@ function Hero() {
               href="#how-it-works"
               className="inline-flex h-11 items-center justify-center gap-2 rounded-[5px] border border-[#E8E8E8] bg-[#F7F8F9] px-5 text-sm font-medium text-[#1F2020] transition-colors hover:bg-[#EEF2F6]"
             >
-              <PlayIcon className="size-4 text-[#E41F07]" />
+              <PlayIcon className="size-4 text-[#3538CD]" />
               See how it works
             </Link>
           </div>
@@ -124,7 +124,7 @@ function Hero() {
         <div style={{ animationDelay: "200ms" }} className="relative animate-fade-up">
           <div
             aria-hidden="true"
-            className="absolute -inset-4 rounded-[10px] bg-[#FDF1EF] [background-image:radial-gradient(rgba(228,31,7,0.16)_1px,transparent_1px)] [background-size:16px_16px] sm:-inset-6"
+            className="absolute -inset-4 rounded-[10px] bg-[#F3F4FC] [background-image:radial-gradient(rgba(53,56,205,0.16)_1px,transparent_1px)] [background-size:16px_16px] sm:-inset-6"
           />
           <div className="relative">
             <ProductPreview />
@@ -192,7 +192,7 @@ function AlsoIncluded() {
       demo: (
         <span className="flex h-7 items-end gap-1" aria-hidden="true">
           {[40, 65, 50, 85, 60, 100].map((h, i) => (
-            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#E41F07]" : "bg-[#CDCDCD]")} style={{ height: `${h}%` }} />
+            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#3538CD]" : "bg-[#CDCDCD]")} style={{ height: `${h}%` }} />
           ))}
         </span>
       ),
@@ -222,7 +222,7 @@ function AlsoIncluded() {
       text: "@mention teammates; view-only access for clients.",
       demo: (
         <span className={chip}>
-          <b className="text-[#E41F07]">@Rahul</b> why the dip in March?
+          <b className="text-[#3538CD]">@Rahul</b> why the dip in March?
         </span>
       ),
     },
@@ -282,7 +282,7 @@ function HowItWorks() {
             <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>From spreadsheet to decision in three steps</h2>
             <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>No setup and no data team. If you can open Excel, you can use Darshak.</p>
           </div>
-          <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E41F07] hover:underline">
+          <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#3538CD] hover:underline">
             Try it with your data
             <ArrowRightIcon className="size-4" />
           </Link>
@@ -290,7 +290,7 @@ function HowItWorks() {
         <TCard className="mt-10 grid divide-y divide-[#E2E8F0] md:grid-cols-3 md:divide-x md:divide-y-0">
           {steps.map((s) => (
             <div key={s.n} className="flex flex-col p-6 sm:p-7">
-              <span className="text-[44px] leading-none font-bold text-[#F6C3BB] tabular-nums">{s.n}</span>
+              <span className="text-[44px] leading-none font-bold text-[#C9CBF2] tabular-nums">{s.n}</span>
               <h3 className={cn("mt-5 text-lg font-semibold", heading)}>{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#707070]">{s.text}</p>
               <p className="mt-6 flex items-center gap-2 border-t border-dashed border-[#E2E8F0] pt-4 text-[13px] text-[#1F2020]">
@@ -340,7 +340,7 @@ function Pricing() {
                       href="/login"
                       className={cn(
                         "inline-flex h-10 w-full items-center justify-center rounded-[5px] text-sm font-medium transition-colors",
-                        pro ? "bg-[#E41F07] text-white hover:bg-[#c11a06]" : "border border-[#E8E8E8] bg-[#F7F8F9] text-[#1F2020] hover:bg-[#EEF2F6]",
+                        pro ? "bg-[#3538CD] text-white hover:bg-[#2A2DA8]" : "border border-[#E8E8E8] bg-[#F7F8F9] text-[#1F2020] hover:bg-[#EEF2F6]",
                       )}
                     >
                       {p.id === "free" ? "Start free" : `Choose ${p.name}`}
@@ -381,7 +381,7 @@ function Security() {
               </li>
             ))}
           </ul>
-          <Link href="/privacy" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#E41F07] hover:underline">
+          <Link href="/privacy" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#3538CD] hover:underline">
             Read the privacy policy
             <ArrowRightIcon className="size-4" />
           </Link>
@@ -449,7 +449,7 @@ function Cta() {
     <section className="border-t border-[#E2E8F0]">
       <div className={cn(section, "py-16")}>
         <Reveal>
-          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[8px] bg-[#E41F07] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
+          <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[8px] bg-[#3538CD] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
             <div
               aria-hidden="true"
               className="absolute inset-y-0 right-0 w-1/2 [background-image:radial-gradient(rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(90deg,transparent,#000)]"
@@ -458,7 +458,7 @@ function Cta() {
               <h2 className="text-2xl font-bold tracking-tight sm:text-[30px]">Start understanding your business today</h2>
               <p className="mt-1.5 text-sm text-white/80">Free workspace in under a minute. No credit card, no setup, no data team.</p>
             </div>
-            <Link href="/login" className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-[5px] bg-white px-6 text-sm font-semibold text-[#E41F07] transition-colors hover:bg-[#FDF1EF]">
+            <Link href="/login" className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-[5px] bg-white px-6 text-sm font-semibold text-[#3538CD] transition-colors hover:bg-[#F3F4FC]">
               Get started free
               <ArrowRightIcon />
             </Link>

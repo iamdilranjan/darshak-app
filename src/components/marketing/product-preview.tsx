@@ -29,8 +29,8 @@ const months = [
   { m: "Oct", v: 91, f: true },
 ];
 
-// Template chart colours, one per region.
-const REGION_COLORS = ["#E41F07", "#2F80ED", "#FFA201", "#0E9384"];
+// The validated chart palette, one colour per region.
+const REGION_COLORS = ["#3538CD", "#C77D00", "#0E9384", "#E41F07"];
 
 const regions = [
   { name: "West", share: 38 },
@@ -81,7 +81,7 @@ export function ProductPreview() {
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Monthly revenue</p>
               <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                <span className="size-2 rounded-sm border border-dashed border-[#E41F07]/60" /> Forecast
+                <span className="size-2 rounded-sm border border-dashed border-[#3538CD]/60" /> Forecast
               </span>
             </div>
             <div className="mt-4 flex h-32 items-end gap-2">
@@ -91,7 +91,7 @@ export function ProductPreview() {
                     <div
                       className={cn(
                         "w-full origin-bottom animate-grow-up rounded-t",
-                        d.f ? "border border-b-0 border-dashed border-[#E41F07]/60 bg-[#FDF1EF]" : i === months.length - 3 ? "bg-[#E41F07]" : "bg-[#F6C3BB]",
+                        d.f ? "border border-b-0 border-dashed border-[#3538CD]/60 bg-[#F3F4FC]" : i === months.length - 3 ? "bg-[#3538CD]" : "bg-[#C9CBF2]",
                       )}
                       style={{ height: `${(d.v / max) * 100}%`, animationDelay: `${300 + i * 80}ms` }}
                     />

@@ -15,12 +15,12 @@ function shell({ preheader, heading, sub, body, url, footer }: { preheader: stri
 <span style="display:none;max-height:0;overflow:hidden">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;border:1px solid #e6e8eb">
-<tr><td style="padding:20px 24px;border-bottom:1px solid #eef0f2"><span style="display:inline-block;background:#E41F07;color:#fff;font-weight:bold;border-radius:6px;padding:4px 8px;font-size:13px">Darshak</span></td></tr>
+<tr><td style="padding:20px 24px;border-bottom:1px solid #eef0f2"><span style="display:inline-block;background:#3538CD;color:#fff;font-weight:bold;border-radius:6px;padding:4px 8px;font-size:13px">Darshak</span></td></tr>
 <tr><td style="padding:24px">
 <h1 style="margin:0 0 4px;font-size:20px;line-height:1.3">${esc(heading)}</h1>
 <p style="margin:0 0 20px;color:#6b7280;font-size:13px">${esc(sub)}</p>
 ${body}
-<p style="margin:24px 0 0"><a href="${esc(url)}" style="display:inline-block;background:#E41F07;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:10px 16px;border-radius:6px">Open the report</a></p>
+<p style="margin:24px 0 0"><a href="${esc(url)}" style="display:inline-block;background:#3538CD;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:10px 16px;border-radius:6px">Open the report</a></p>
 </td></tr>
 <tr><td style="padding:16px 24px;border-top:1px solid #eef0f2;color:#9ca3af;font-size:11px">${esc(footer)}</td></tr>
 </table></td></tr></table></body></html>`;
@@ -49,7 +49,7 @@ export function digestEmail(input: {
     .map((i) => `<li style="margin:0 0 8px"><strong>${esc(i.title)}</strong><br><span style="color:#6b7280">${esc(i.detail)}</span></li>`)
     .join("");
   const body = [
-    input.aiSummary ? `<p style="margin:0 0 16px;padding:12px;background:#FCE9E6;border-radius:6px;font-size:14px;line-height:1.5">${esc(input.aiSummary)}</p>` : "",
+    input.aiSummary ? `<p style="margin:0 0 16px;padding:12px;background:#EAEDF7;border-radius:6px;font-size:14px;line-height:1.5">${esc(input.aiSummary)}</p>` : "",
     kpiRows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${kpiRows}</table>` : "",
     insights ? `<h2 style="margin:20px 0 8px;font-size:14px">What stands out</h2><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.45">${insights}</ul>` : "",
   ].join("");

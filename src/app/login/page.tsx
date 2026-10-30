@@ -40,14 +40,14 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       </div>
 
-      <aside className="relative hidden overflow-hidden border-l border-[#E2E8F0] bg-[#FDF1EF] lg:flex lg:flex-col lg:justify-center">
+      <aside className="relative hidden overflow-hidden border-l border-[#E2E8F0] bg-[#F3F4FC] lg:flex lg:flex-col lg:justify-center">
         <div
           aria-hidden="true"
-          className="absolute inset-0 [background-image:radial-gradient(rgba(228,31,7,0.16)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]"
+          className="absolute inset-0 [background-image:radial-gradient(rgba(53,56,205,0.16)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]"
         />
         <div className="relative mx-auto w-full max-w-[460px] px-10">
           <h2 className="text-[30px] leading-tight font-bold tracking-tight text-[#1F2020]">
-            Your numbers, explained <span className="text-[#E41F07]">every morning</span>
+            Your numbers, explained <span className="text-[#3538CD]">every morning</span>
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#5A5B5B]">Connect your data once. Darshak builds the report and tells you what changed and why.</p>
 
@@ -67,12 +67,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
               </div>
               <div className="mt-3 flex h-12 items-end gap-1.5">
                 {[42, 48, 45, 58, 62, 71, 68, 82].map((v, i) => (
-                  <span key={i} className={i === 7 ? "flex-1 rounded-t-[2px] bg-[#E41F07]" : "flex-1 rounded-t-[2px] bg-[#F6C3BB]"} style={{ height: `${(v / 82) * 100}%` }} />
+                  <span key={i} className={i === 7 ? "flex-1 rounded-t-[2px] bg-[#3538CD]" : "flex-1 rounded-t-[2px] bg-[#C9CBF2]"} style={{ height: `${(v / 82) * 100}%` }} />
                 ))}
               </div>
             </div>
             <div className="ml-8 rounded-[8px] border border-[#E2E8F0] bg-white p-4 shadow-[0px_4.4px_12px_-1px_rgba(222,222,222,0.36)]">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-[#E41F07]">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-[#3538CD]">
                 <SparklesIcon className="size-3.5" />
                 Darshak
               </p>
@@ -85,7 +85,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <ul className="mt-8 flex flex-col gap-2.5 text-sm text-[#1F2020]">
             {["Excel, Google Sheets, Tally, Shopify and more", "Ask in English, Hindi or Hinglish", "Daily summaries and alerts by email"].map((t) => (
               <li key={t} className="flex items-center gap-2.5">
-                <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#E41F07] ring-1 ring-[#E41F07]/20">
+                <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#3538CD] ring-1 ring-[#3538CD]/20">
                   <CheckIcon className="size-3" />
                 </span>
                 {t}

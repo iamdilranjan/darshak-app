@@ -45,7 +45,7 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
   if (status.kind === "sent") {
     return (
       <div className="flex flex-col items-start">
-        <span className="flex size-12 items-center justify-center rounded-[8px] border border-[#E41F07]/20 bg-[#fce9e6] text-[#E41F07]">
+        <span className="flex size-12 items-center justify-center rounded-[8px] border border-[#3538CD]/20 bg-[#EAEDF7] text-[#3538CD]">
           <MailCheckIcon className="size-6" />
         </span>
         <h1 className="mt-6 text-[26px] font-bold tracking-tight text-[#1F2020]">Check your inbox</h1>
@@ -56,7 +56,7 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
         <div className="mt-6 w-full rounded-[5px] border border-[#E2E8F0] bg-[#F7F8F9] px-4 py-3 text-sm text-[#707070]">
           Not there? Check Spam or Promotions, or wait a minute and try again.
         </div>
-        <button type="button" onClick={() => setStatus({ kind: "idle" })} className="mt-5 text-sm font-medium text-[#E41F07] hover:underline">
+        <button type="button" onClick={() => setStatus({ kind: "idle" })} className="mt-5 text-sm font-medium text-[#3538CD] hover:underline">
           Use a different email
         </button>
       </div>
@@ -98,12 +98,12 @@ export function LoginForm({ next, hasError, googleReady }: { next: string; hasEr
           placeholder="you@company.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="h-11 w-full rounded-[5px] border border-[#E2E8F0] bg-white px-3.5 text-[15px] text-[#1F2020] outline-none placeholder:text-[#9D9D9D] focus:border-[#E41F07] focus:ring-3 focus:ring-[#E41F07]/15"
+          className="h-11 w-full rounded-[5px] border border-[#E2E8F0] bg-white px-3.5 text-[15px] text-[#1F2020] outline-none placeholder:text-[#9D9D9D] focus:border-[#3538CD] focus:ring-3 focus:ring-[#3538CD]/15"
         />
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[#E41F07] text-[15px] font-medium text-white transition-colors hover:bg-[#c11a06] disabled:opacity-60"
+          className="mt-1 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[#3538CD] text-[15px] font-medium text-white transition-colors hover:bg-[#2A2DA8] disabled:opacity-60"
         >
           {status.kind === "loading" && status.via === "email" ? <Loader2Icon className="size-4 animate-spin" /> : null}
           Email me a sign-in link

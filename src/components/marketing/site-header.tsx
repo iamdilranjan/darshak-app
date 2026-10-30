@@ -21,7 +21,7 @@ const links = [
 const lightButton =
   "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] border border-[#E8E8E8] bg-[#F7F8F9] px-3.5 text-sm font-medium text-[#1F2020] transition-colors hover:bg-[#EEF2F6]";
 const primaryButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#E41F07] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#c11a06]";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#3538CD] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#2A2DA8]";
 
 // Template-style topbar: logo, the page's sections in one grouped bar (the one in view is
 // marked), and the two account actions. Gains a soft shadow once the page scrolls.
