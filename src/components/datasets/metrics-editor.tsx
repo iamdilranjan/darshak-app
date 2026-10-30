@@ -84,7 +84,7 @@ export function MetricsEditor({
   return (
     <section className="rounded-md border border-border bg-card shadow-card">
       <div className="border-b border-border px-5 py-3.5">
-        <h2 className="text-base font-semibold text-foreground">Custom metrics</h2>
+        <h2 className="text-sm font-semibold text-foreground">Custom metrics</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Calculated per row from your columns, then usable in any dashboard widget — e.g. Profit = [Revenue] - [Cost].
         </p>
@@ -94,7 +94,7 @@ export function MetricsEditor({
         <ul className="divide-y divide-border">
           {metrics.map((m) => (
             <li key={m.id} className="flex items-center gap-3 px-5 py-3">
-              <IconTile icon={CalculatorIcon} tone="indigo" size="sm" />
+              <IconTile icon={CalculatorIcon}  size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-foreground">{m.name}</p>
                 <p className="truncate font-mono text-xs text-muted-foreground">{m.formula}</p>
@@ -165,7 +165,7 @@ export function MetricsEditor({
             {check === null ? (
               <span className="text-muted-foreground">Use + − × ÷ and ( ). Wrap column names in [brackets].</span>
             ) : check.ok ? (
-              <span className="text-[#179F14]">
+              <span className="text-[#157F12]">
                 ✓ Valid · first row = {formatValue(check.value, format)}
               </span>
             ) : (

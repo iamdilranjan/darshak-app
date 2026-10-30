@@ -104,7 +104,7 @@ export function SheetDialog({ orgId, trigger, ...control }: { orgId: string } & 
     >
       {trigger !== null && (
         <DialogTrigger render={trigger ?? <Button variant="outline" />}>
-          <SheetIcon className="text-[#179F14]" />
+          <SheetIcon className="text-[#157F12]" />
           Google Sheets
         </DialogTrigger>
       )}
@@ -155,7 +155,7 @@ export function SheetDialog({ orgId, trigger, ...control }: { orgId: string } & 
                       )}
                     >
                       <input type="checkbox" checked={selected.includes(t.gid)} onChange={() => toggle(t.gid)} className="size-4 accent-[var(--primary)]" />
-                      <SheetIcon className="size-4 text-[#179F14]" />
+                      <SheetIcon className="size-4 text-[#157F12]" />
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
                     </label>
                   </li>

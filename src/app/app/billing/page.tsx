@@ -36,7 +36,7 @@ async function Billing() {
 
   return (
     <>
-      <PageHeader icon={CreditCardIcon} tone="secondary" title="Plan & billing" description={`${workspace.name} is on the ${current.name} plan.`} />
+      <PageHeader icon={CreditCardIcon} title="Plan & billing" description={`${workspace.name} is on the ${current.name} plan.`} />
 
       <section className={`${cardClass} grid gap-5 p-4 sm:grid-cols-3 sm:p-5`}>
         <Meter label="Reports" used={stats.reports} limit={current.limits.reports} />
@@ -54,7 +54,7 @@ async function Billing() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-foreground">{p.name}</h2>
                   {isCurrent && <span className="rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">Current plan</span>}
-                  {p.id === "pro" && !isCurrent && <span className="rounded bg-[#FFF6E6] px-2 py-0.5 text-[11px] font-medium text-[#D98900]">Popular</span>}
+                  {p.id === "pro" && !isCurrent && <span className="rounded border border-[#3538CD]/20 bg-[#EAEDF7] px-2 py-0.5 text-[11px] font-medium text-[#3538CD]">Popular</span>}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{p.blurb}</p>
               </div>
@@ -65,7 +65,7 @@ async function Billing() {
               <ul className="flex flex-1 flex-col gap-2 text-sm">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2 text-foreground">
-                    <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#179F14]" />
+                    <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#157F12]" />
                     {f}
                   </li>
                 ))}

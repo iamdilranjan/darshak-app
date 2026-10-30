@@ -1,7 +1,7 @@
 import { FileBarChart2Icon, UploadCloudIcon } from "lucide-react";
 import { Suspense } from "react";
 
-import { EmptyState, PageHeader } from "@/components/app/page-header";
+import { EmptyState, PageHeader, pageClass } from "@/components/app/page-header";
 import { AddDataButton } from "@/components/connectors/add-data-button";
 import { ReportsGrid } from "@/components/home/reports-grid";
 import { canEdit, getCurrentWorkspace } from "@/lib/auth";
@@ -11,7 +11,7 @@ export const metadata = { title: "Reports — Darshak" };
 
 export default function ReportsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">
+    <div className={pageClass}>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-muted" />}>
         <Reports />
       </Suspense>
@@ -28,7 +28,6 @@ async function Reports() {
     <>
       <PageHeader
         icon={FileBarChart2Icon}
-        tone="teal"
         title="Reports"
         description="Every file, Google Sheet and database you've added. Open one to see its summary, KPIs, charts and AI."
         action={editor ? <AddDataButton orgId={workspace.id} /> : undefined}

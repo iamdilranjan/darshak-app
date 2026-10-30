@@ -16,20 +16,20 @@ function look(insight: Insight): { icon: typeof InfoIcon; tone: IconTone; label:
   switch (insight.kind) {
     case "trend":
       return insight.tone === "negative"
-        ? { icon: TrendingDownIcon, tone: "primary", label: "Trend" }
+        ? { icon: TrendingDownIcon, tone: "danger", label: "Trend" }
         : { icon: TrendingUpIcon, tone: "success", label: "Trend" };
     case "forecast":
-      return { icon: ChartSplineIcon, tone: "info", label: "Forecast" };
+      return { icon: ChartSplineIcon, tone: "neutral", label: "Forecast" };
     case "top":
-      return { icon: CrownIcon, tone: "secondary", label: "Top performer" };
+      return { icon: CrownIcon, tone: "neutral", label: "Top performer" };
     case "correlation":
-      return { icon: LinkIcon, tone: "indigo", label: "Relationship" };
+      return { icon: LinkIcon, tone: "neutral", label: "Relationship" };
     case "outlier":
-      return { icon: AlertTriangleIcon, tone: "secondary", label: "Outliers" };
+      return { icon: AlertTriangleIcon, tone: "warning", label: "Outliers" };
     case "missing":
-      return { icon: AlertTriangleIcon, tone: "secondary", label: "Data quality" };
+      return { icon: AlertTriangleIcon, tone: "warning", label: "Data quality" };
     default:
-      return { icon: InfoIcon, tone: "info", label: "Overview" };
+      return { icon: InfoIcon, tone: "neutral", label: "Overview" };
   }
 }
 

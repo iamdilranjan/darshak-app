@@ -86,7 +86,7 @@ export function AddDataButton({ orgId, trigger }: { orgId: string; trigger?: Rea
                   <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                     {SOURCE_META[s.id].title}
                     {s.badge && (
-                      <span className="flex items-center gap-1 rounded bg-[#E8F9E8] px-1.5 py-0.5 text-[10px] font-medium text-[#179F14]">
+                      <span className="flex items-center gap-1 rounded bg-[#E8F9E8] px-1.5 py-0.5 text-[10px] font-medium text-[#157F12]">
                         <span className="size-1.5 rounded-full bg-[#179F14]" />
                         {s.badge}
                       </span>

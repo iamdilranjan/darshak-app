@@ -32,7 +32,7 @@ export function DataDetails({ dataset, emailUpdates }: { dataset: Report["datase
               </div>
               <p className="text-xs text-muted-foreground">
                 {col.uniqueCount.toLocaleString("en-IN")} unique ·{" "}
-                <span className={col.nullCount > 0 ? "text-[#D98900]" : undefined}>{col.nullCount.toLocaleString("en-IN")} empty</span>
+                <span className={col.nullCount > 0 ? "text-[#A86A00]" : undefined}>{col.nullCount.toLocaleString("en-IN")} empty</span>
               </p>
               {dataset.analysis?.stats[col.name] ? (
                 <p className="text-xs text-foreground">{describeStats(dataset.analysis.stats[col.name])}</p>

@@ -144,7 +144,7 @@ export function ShareDialog({
                   <div className="flex items-center gap-2">
                     <Input readOnly value={linkFor(s.token)} className="h-8 font-mono text-xs" onFocus={(e) => e.target.select()} />
                     <Button variant="outline" size="icon" className="size-8" aria-label="Copy link" onClick={() => copy(s.token)}>
-                      {copied === s.token ? <CheckIcon className="size-4 text-[#179F14]" /> : <CopyIcon className="size-4" />}
+                      {copied === s.token ? <CheckIcon className="size-4 text-[#157F12]" /> : <CopyIcon className="size-4" />}
                     </Button>
                     <Button variant="ghost" size="icon" className="size-8" aria-label="Revoke link" onClick={() => revoke(s.id)}>
                       <Trash2Icon className="size-4" />

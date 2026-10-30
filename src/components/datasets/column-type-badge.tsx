@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const styles: Record<ColumnType, { label: string; icon: typeof HashIcon; className: string }> = {
   integer: { label: "Integer", icon: HashIcon, className: "bg-[#EAF2FD] text-[#2F80ED]" },
   number: { label: "Number", icon: HashIcon, className: "bg-[#EAEDF7] text-[#3538CD]" },
-  date: { label: "Date", icon: CalendarIcon, className: "bg-[#FFF6E6] text-[#D98900]" },
+  date: { label: "Date", icon: CalendarIcon, className: "bg-[#FFF6E6] text-[#A86A00]" },
   boolean: { label: "Yes/No", icon: ToggleLeftIcon, className: "bg-[#EBF2F1] text-[#0E9384]" },
   text: { label: "Text", icon: TypeIcon, className: "bg-muted text-muted-foreground" },
 };

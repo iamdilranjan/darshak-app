@@ -85,7 +85,7 @@ export function ConnectionsBoard({
         ].map((s) => (
           <div key={s.label} className="flex flex-col gap-0.5 rounded-md border border-border bg-card p-3.5 shadow-card">
             <span className="text-xs font-medium text-muted-foreground">{s.label}</span>
-            <span className={cn("text-2xl font-bold tracking-tight tabular-nums", s.warn ? "text-[#D98900]" : "text-foreground")}>{s.value}</span>
+            <span className={cn("text-2xl font-bold tracking-tight tabular-nums", s.warn ? "text-[#A86A00]" : "text-foreground")}>{s.value}</span>
             <span className="truncate text-[11px] text-muted-foreground">{s.note}</span>
           </div>
         ))}

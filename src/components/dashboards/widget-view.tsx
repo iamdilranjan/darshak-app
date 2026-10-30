@@ -52,7 +52,7 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
               <span
                 className={
                   trend.change >= 0
-                    ? "inline-flex items-center rounded bg-[#E8F9E8] px-1 font-medium text-[#179F14]"
+                    ? "inline-flex items-center rounded bg-[#E8F9E8] px-1 font-medium text-[#157F12]"
                     : "inline-flex items-center rounded bg-[#FDE9E9] px-1 font-medium text-[#D81A1A]"
                 }
               >

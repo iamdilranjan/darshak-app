@@ -47,7 +47,6 @@ async function Team() {
     <>
       <PageHeader
         icon={UsersIcon}
-        tone="info"
         title="Team"
         description={`People in ${workspace.name}. Everyone sees the same reports; AI chats stay private to each person.`}
       />

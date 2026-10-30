@@ -61,7 +61,6 @@ async function Automations({ searchParams }: Pick<PageProps<"/app/automations">,
     <>
       <PageHeader
         icon={WorkflowIcon}
-        tone="indigo"
         title="Automations"
         description="Get a report's summary by email on a schedule, or an alert when a number crosses a line."
       />

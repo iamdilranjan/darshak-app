@@ -90,7 +90,7 @@ export function VisualCard({ visual, onPin }: { visual: Visual; onPin?: (config:
 
         {onPin && visual.pinnable !== false &&
           (pin === "done" ? (
-            <span className="flex items-center gap-1 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]">
+            <span className="flex items-center gap-1 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#157F12]">
               <CheckIcon className="size-3.5" />
               Pinned
             </span>

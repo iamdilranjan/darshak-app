@@ -113,7 +113,6 @@ async function Connections() {
     <>
       <PageHeader
         icon={PlugZapIcon}
-        tone="success"
         title="Connections"
         description="Sheets, databases and business apps that keep your reports up to date."
         action={editor ? <AddDataButton orgId={workspace.id} /> : undefined}

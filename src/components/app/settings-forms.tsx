@@ -39,7 +39,7 @@ function useSave() {
 function Status({ status }: { status: { ok: boolean; text: string } | null }) {
   if (!status) return null;
   return (
-    <p role="status" className={status.ok ? "flex items-center gap-1.5 text-sm text-[#179F14]" : "text-sm text-destructive"}>
+    <p role="status" className={status.ok ? "flex items-center gap-1.5 text-sm text-[#157F12]" : "text-sm text-destructive"}>
       {status.ok && <CheckCircle2Icon className="size-4" />}
       {status.text}
     </p>

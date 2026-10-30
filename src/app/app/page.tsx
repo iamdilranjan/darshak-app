@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { pageClass } from "@/components/app/page-header";
 import { Meter } from "@/components/app/meter";
 import { UserAvatar } from "@/components/app/user-menu";
 import { AddDataButton } from "@/components/connectors/add-data-button";
@@ -36,7 +37,7 @@ const compact = (n: number) =>
 
 export default function HomePage() {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6">
+    <div className={pageClass}>
       <Suspense fallback={<HomeSkeleton />}>
         <Home />
       </Suspense>
@@ -68,12 +69,12 @@ async function Home() {
   const editor = canEdit(workspace.role);
 
   const tiles: { label: string; value: string; note: string; icon: typeof UsersIcon; tone: IconTone; href?: string }[] = [
-    { label: "Reports", value: compact(stats.reports), note: `${stats.charts} charts`, icon: FileSpreadsheetIcon, tone: "teal", href: "/app/reports" },
-    { label: "Rows analysed", value: compact(stats.rows), note: "across all reports", icon: Rows3Icon, tone: "indigo" },
-    { label: "Live sources", value: compact(stats.live), note: `${stats.connections} saved connections`, icon: PlugZapIcon, tone: "success", href: "/app/connections" },
-    { label: "Team", value: compact(stats.members), note: stats.invites ? `${stats.invites} invite pending` : "people in workspace", icon: UsersIcon, tone: "info", href: "/app/team" },
-    { label: "AI answers", value: compact(stats.aiMonth), note: `this month · ${stats.chats} chats`, icon: MessagesSquareIcon, tone: "primary" },
-    { label: "Shared links", value: compact(stats.shares), note: "active", icon: Link2Icon, tone: "secondary", href: "/app/shared" },
+    { label: "Reports", value: compact(stats.reports), note: `${stats.charts} charts`, icon: FileSpreadsheetIcon, tone: "neutral", href: "/app/reports" },
+    { label: "Rows analysed", value: compact(stats.rows), note: "across all reports", icon: Rows3Icon, tone: "neutral" },
+    { label: "Live sources", value: compact(stats.live), note: `${stats.connections} saved connections`, icon: PlugZapIcon, tone: "neutral", href: "/app/connections" },
+    { label: "Team", value: compact(stats.members), note: stats.invites ? `${stats.invites} invite pending` : "people in workspace", icon: UsersIcon, tone: "neutral", href: "/app/team" },
+    { label: "AI answers", value: compact(stats.aiMonth), note: `this month · ${stats.chats} chats`, icon: MessagesSquareIcon, tone: "neutral" },
+    { label: "Shared links", value: compact(stats.shares), note: "active", icon: Link2Icon, tone: "neutral", href: "/app/shared" },
   ];
 
   const steps = [
@@ -162,7 +163,7 @@ async function Home() {
             <ol className="flex flex-col gap-1">
               {steps.map((s) => {
                 const icon = s.done ? (
-                  <CheckCircle2Icon className="size-4 shrink-0 text-[#179F14]" />
+                  <CheckCircle2Icon className="size-4 shrink-0 text-[#157F12]" />
                 ) : (
                   <CircleIcon className="size-4 shrink-0 text-muted-foreground" />
                 );

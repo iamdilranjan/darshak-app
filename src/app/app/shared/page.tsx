@@ -44,7 +44,6 @@ async function Shared() {
     <>
       <PageHeader
         icon={Link2Icon}
-        tone="secondary"
         title="Shared links"
         description="Read-only report links anyone can open without an account. Turn one off and it stops working at once."
       />

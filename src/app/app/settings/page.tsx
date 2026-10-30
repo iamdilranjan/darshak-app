@@ -31,7 +31,7 @@ async function Settings() {
 
   return (
     <>
-      <PageHeader icon={SettingsIcon} tone="indigo" title="Settings" description={`Settings for ${workspace.name} and your account.`} />
+      <PageHeader icon={SettingsIcon} title="Settings" description={`Settings for ${workspace.name} and your account.`} />
 
       <Section icon={Building2Icon} title="Workspace" text="Name and what the AI should know about your business.">
         <WorkspaceForm orgId={workspace.id} name={org?.name ?? workspace.name} aiContext={org?.ai_context ?? ""} canEdit={canEdit} />

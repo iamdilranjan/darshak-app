@@ -88,7 +88,7 @@ async function HeaderRight() {
     <>
       <Link
         href="/app/billing"
-        className="hidden rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14] hover:bg-[#d8f3d8] sm:inline"
+        className="hidden rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:inline"
       >
         {plan.name} plan
       </Link>

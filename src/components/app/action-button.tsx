@@ -129,7 +129,7 @@ export function SyncNowButton({ datasetId }: { datasetId: string }) {
         {busy ? <Loader2Icon className="animate-spin" /> : <RefreshCwIcon />}
         Sync now
       </Button>
-      {note && <span className={note.ok ? "text-xs text-[#179F14]" : "max-w-56 text-right text-xs text-destructive"}>{note.text}</span>}
+      {note && <span className={note.ok ? "text-xs text-[#157F12]" : "max-w-56 text-right text-xs text-destructive"}>{note.text}</span>}
     </span>
   );
 }

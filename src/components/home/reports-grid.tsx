@@ -32,7 +32,7 @@ export function ReportsGrid({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">
+        <h2 className="text-sm font-semibold text-foreground">
           {title} <span className="font-normal text-muted-foreground">({total ?? reports.length})</span>
         </h2>
         {action}

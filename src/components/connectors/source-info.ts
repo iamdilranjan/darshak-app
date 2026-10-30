@@ -6,11 +6,11 @@ import type { DataSource } from "@/lib/connectors/rules";
 
 // How each kind of data source is named and drawn across the app.
 export const SOURCE_INFO: Record<DataSource["kind"], { label: string; icon: LucideIcon; tone: IconTone }> = {
-  upload: { label: "File", icon: FileSpreadsheetIcon, tone: "teal" },
-  gsheet: { label: "Google Sheets", icon: SheetIcon, tone: "success" },
-  database: { label: "Database", icon: DatabaseIcon, tone: "info" },
-  join: { label: "Joined reports", icon: MergeIcon, tone: "indigo" },
-  app: { label: "App", icon: BlocksIcon, tone: "secondary" },
+  upload: { label: "File", icon: FileSpreadsheetIcon, tone: "neutral" },
+  gsheet: { label: "Google Sheets", icon: SheetIcon, tone: "neutral" },
+  database: { label: "Database", icon: DatabaseIcon, tone: "neutral" },
+  join: { label: "Joined reports", icon: MergeIcon, tone: "neutral" },
+  app: { label: "App", icon: BlocksIcon, tone: "neutral" },
 };
 
 // For app sources, `app` names the app (Shopify, Razorpay…).

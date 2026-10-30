@@ -39,7 +39,7 @@ export function SummaryCard({ analysis, filtered }: { analysis: Analysis; filter
           <SparklesIcon className="size-4" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-foreground">Summary</h2>
+          <h2 className="text-sm font-semibold text-foreground">Summary</h2>
           {summary && (
             <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
               <span className="font-medium text-foreground">{summary.title}.</span> {summary.detail}

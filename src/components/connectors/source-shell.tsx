@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 export type SourceKind = "file" | "sheet" | "database" | "app" | "join";
 
 export const SOURCE_META: Record<SourceKind, { icon: typeof UploadCloudIcon; tone: IconTone; title: string; steps: [string, string, string] }> = {
-  file: { icon: UploadCloudIcon, tone: "primary", title: "Upload a file", steps: ["Choose file", "Check columns", "Create report"] },
-  sheet: { icon: SheetIcon, tone: "success", title: "Google Sheets", steps: ["Paste link", "Pick tabs", "Create report"] },
-  database: { icon: DatabaseIcon, tone: "info", title: "Database", steps: ["Connect", "Write query", "Create report"] },
-  app: { icon: BlocksIcon, tone: "secondary", title: "Business apps", steps: ["Pick app", "Connect", "Create report"] },
-  join: { icon: MergeIcon, tone: "indigo", title: "Join two reports", steps: ["Pick reports", "Match columns", "Create report"] },
+  file: { icon: UploadCloudIcon, tone: "neutral", title: "Upload a file", steps: ["Choose file", "Check columns", "Create report"] },
+  sheet: { icon: SheetIcon, tone: "neutral", title: "Google Sheets", steps: ["Paste link", "Pick tabs", "Create report"] },
+  database: { icon: DatabaseIcon, tone: "neutral", title: "Database", steps: ["Connect", "Write query", "Create report"] },
+  app: { icon: BlocksIcon, tone: "neutral", title: "Business apps", steps: ["Pick app", "Connect", "Create report"] },
+  join: { icon: MergeIcon, tone: "neutral", title: "Join two reports", steps: ["Pick reports", "Match columns", "Create report"] },
 };
 
 // Same width for every source dialog.
@@ -129,7 +129,7 @@ export function CreatingReport({ stage }: { stage: 0 | 1 | 2 }) {
       {stages.map((label, i) => (
         <li key={label} className="flex items-center gap-3 text-sm">
           {i < stage ? (
-            <CheckCircle2Icon className="size-4 text-[#179F14]" />
+            <CheckCircle2Icon className="size-4 text-[#157F12]" />
           ) : i === stage ? (
             <Loader2Icon className="size-4 animate-spin text-primary" />
           ) : (

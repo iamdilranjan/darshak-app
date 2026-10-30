@@ -156,7 +156,7 @@ function AutomationRow({ a, canChange, onEdit }: { a: AutomationItem; canChange:
   return (
     <li className={cn("flex flex-col gap-3 rounded-md border border-border bg-card p-4 shadow-card", !a.enabled && "opacity-70")}>
       <div className="flex flex-wrap items-start gap-3">
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", alert ? "bg-[#FFF6E6] text-[#D98900]" : "bg-[#EAF2FD] text-[#2F80ED]")}>
+        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md border", alert ? "border-[#C77D00]/20 bg-[#FFF7E8] text-[#A86A00]" : "border-border bg-[#F8FAFC] text-[#334155] dark:bg-muted dark:text-foreground")}>
           {alert ? <BellRingIcon className="size-4" /> : <CalendarClockIcon className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">
@@ -205,7 +205,7 @@ function AutomationRow({ a, canChange, onEdit }: { a: AutomationItem; canChange:
             Last: {when(a.lastRunAt)} — {a.lastStatus}
           </span>
         )}
-        {note && <span className={note.ok ? "text-[#179F14]" : "text-destructive"}>{note.text}</span>}
+        {note && <span className={note.ok ? "text-[#157F12]" : "text-destructive"}>{note.text}</span>}
       </div>
     </li>
   );
