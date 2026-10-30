@@ -2,11 +2,6 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   CheckIcon,
-  DatabaseIcon,
-  EyeIcon,
-  KeyRoundIcon,
-  LanguagesIcon,
-  LockIcon,
   PlayIcon,
   ShieldCheckIcon,
 } from "lucide-react";
@@ -16,7 +11,7 @@ import { FeatureTabs } from "@/components/marketing/feature-tabs";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
-import { IconBox, TCard, TCardHeader } from "@/components/marketing/template-ui";
+import { TCard, TCardHeader } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
@@ -160,37 +155,110 @@ function Sources() {
 }
 
 function Features() {
-  const more = [
-    { title: "Hindi, English, Hinglish", text: "Type or speak your question." },
-    { title: "20+ charts and an India map", text: "Funnels, waterfalls, heatmaps, state-wise maps." },
-    { title: "Join two reports", text: "Sales + Products by Product ID." },
-    { title: "Compare any period", text: "vs last month, last year or any range." },
-    { title: "Comments and roles", text: "@mentions, owner/admin/member/viewer." },
-    { title: "Ask across all reports", text: "One question, every report at once." },
-  ];
   return (
     <section id="features" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
       <div className={cn(section, "py-20")}>
         <div className="flex max-w-2xl flex-col gap-3">
           <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>Everything you&apos;d ask an analyst for</h2>
-          <p className={cn("text-[15px] leading-relaxed", body)}>Pick a feature to see it the way it looks in Darshak.</p>
+          <p className={cn("text-[15px] leading-relaxed", body)}>Scroll to see each part the way it looks in Darshak.</p>
         </div>
-        <div className="mt-10">
+        <div className="mt-6 lg:mt-0">
           <FeatureTabs />
         </div>
-        <div className="mt-14 border-t border-[#E2E8F0] pt-8">
-          <p className={cn("text-sm font-semibold", heading)}>Also included</p>
-          <dl className="mt-4 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {more.map((m) => (
-              <div key={m.title}>
-                <dt className={cn("text-[15px] font-medium", heading)}>{m.title}</dt>
-                <dd className="mt-0.5 text-sm text-[#707070]">{m.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <AlsoIncluded />
       </div>
     </section>
+  );
+}
+
+// Each extra shown as a tiny piece of the real UI rather than an icon.
+function AlsoIncluded() {
+  const chip = "inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#1F2020] shadow-[0px_1px_2px_rgba(16,24,40,0.05)]";
+  const items: { title: string; text: string; demo: React.ReactNode }[] = [
+    {
+      title: "Hindi, English, Hinglish",
+      text: "Type or speak your question.",
+      demo: <span className={chip}>&ldquo;पिछले हफ्ते की बिक्री?&rdquo;</span>,
+    },
+    {
+      title: "20+ charts and an India map",
+      text: "Funnels, waterfalls, heatmaps, state-wise maps.",
+      demo: (
+        <span className="flex h-7 items-end gap-1" aria-hidden="true">
+          {[40, 65, 50, 85, 60, 100].map((h, i) => (
+            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#E41F07]" : "bg-[#CDCDCD]")} style={{ height: `${h}%` }} />
+          ))}
+        </span>
+      ),
+    },
+    {
+      title: "Join two reports",
+      text: "Sales + Products, matched by Product ID.",
+      demo: (
+        <span className="flex items-center gap-1.5 text-xs">
+          <span className={chip}>Sales</span>
+          <span className="text-[#9D9D9D]">+ Product ID +</span>
+          <span className={chip}>Products</span>
+        </span>
+      ),
+    },
+    {
+      title: "Compare any period",
+      text: "vs last month, last year or any date range.",
+      demo: (
+        <span className={chip}>
+          Mar vs Feb <b className="text-[#139411]">▲ 12.4%</b>
+        </span>
+      ),
+    },
+    {
+      title: "Comments and roles",
+      text: "@mention teammates; view-only access for clients.",
+      demo: (
+        <span className={chip}>
+          <b className="text-[#E41F07]">@Rahul</b> why the dip in March?
+        </span>
+      ),
+    },
+    {
+      title: "Ask across all reports",
+      text: "One question, answered from every report.",
+      demo: (
+        <span className={chip}>
+          Searching <b>8 reports</b>
+          <span className="flex gap-0.5" aria-hidden="true">
+            <span className="size-1 rounded-full bg-[#9D9D9D]" />
+            <span className="size-1 rounded-full bg-[#9D9D9D]" />
+            <span className="size-1 rounded-full bg-[#9D9D9D]" />
+          </span>
+        </span>
+      ),
+    },
+  ];
+  return (
+    <div className="mt-20">
+      <h3 className={cn("text-xl font-semibold", heading)}>Also included in every plan</h3>
+      <TCard className="mt-5 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((m, i) => (
+          <div
+            key={m.title}
+            className={cn(
+              "flex flex-col border-[#E2E8F0] p-6",
+              // Inner grid lines only.
+              i > 0 && "border-t sm:border-t-0",
+              i >= 2 && "sm:border-t lg:border-t-0",
+              i >= 3 && "lg:border-t",
+              i % 2 === 1 && "sm:border-l lg:border-l-0",
+              i % 3 !== 0 && "lg:border-l",
+            )}
+          >
+            <div className="flex h-9 items-center">{m.demo}</div>
+            <p className={cn("mt-4 text-[15px] font-semibold", heading)}>{m.title}</p>
+            <p className="mt-1 text-sm text-[#707070]">{m.text}</p>
+          </div>
+        ))}
+      </TCard>
+    </div>
   );
 }
 
@@ -283,33 +351,68 @@ function Pricing() {
 }
 
 function Security() {
-  const items: { icon: React.ComponentType; title: string; text: string }[] = [
-    { icon: ShieldCheckIcon, title: "Workspace isolation", text: "Row-level security keeps every workspace's data separate." },
-    { icon: LockIcon, title: "Encrypted keys", text: "Database passwords and app keys are encrypted, never shown again." },
-    { icon: EyeIcon, title: "Read-only connections", text: "Darshak only reads from your apps and databases." },
-    { icon: KeyRoundIcon, title: "Roles that fit", text: "Owner, admin, member and view-only access." },
-    { icon: LanguagesIcon, title: "Made for India", text: "₹, lakh & crore, Indian financial year, Hindi answers." },
-    { icon: DatabaseIcon, title: "Your data stays yours", text: "Delete any report anytime. Never used to train AI." },
+  const rows: { label: string; detail: string; value: string; good?: boolean }[] = [
+    { label: "Workspace isolation", detail: "Row-level security in the database", value: "Enabled", good: true },
+    { label: "Passwords & app keys", detail: "Encrypted on the server, never shown again", value: "AES-256", good: true },
+    { label: "Access to your apps & databases", detail: "Darshak never writes or deletes", value: "Read-only", good: true },
+    { label: "Shared links", detail: "KPIs and charts only, never the raw file", value: "Charts only", good: true },
+    { label: "Who can see what", detail: "Owner, admin, member and viewer", value: "4 roles" },
+    { label: "AI training on your data", detail: "Your business data stays yours", value: "Never", good: true },
   ];
   return (
     <section id="security" className="scroll-mt-16">
-      <div className={cn(section, "py-20")}>
-        <SectionTitle title="Built to be trusted with real business data" text="Security from day one, so you can bring your actual numbers with confidence." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((s, i) => (
-            <Reveal key={s.title} delay={(i % 3) * 80}>
-              <TCard className="flex h-full items-start gap-3 p-5">
-                <IconBox>
-                  <s.icon />
-                </IconBox>
-                <div>
-                  <h3 className={cn("text-[15px] font-semibold", heading)}>{s.title}</h3>
-                  <p className="mt-1 text-sm text-[#707070]">{s.text}</p>
-                </div>
-              </TCard>
-            </Reveal>
-          ))}
-        </div>
+      <div className={cn(section, "grid items-center gap-12 py-20 lg:grid-cols-[1fr_1.2fr]")}>
+        <Reveal>
+          <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>Built to be trusted with real business data</h2>
+          <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>
+            Bring your actual sales, ledgers and payments. Every workspace is sealed off from every other, and you decide who sees what.
+          </p>
+          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#1F2020]">
+            {["Delete any report and its file goes with it", "Hosted on trusted cloud infrastructure", "Written for India's DPDP Act, 2023"].map((t) => (
+              <li key={t} className="flex items-start gap-2.5">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#1F2020]" />
+                {t}
+              </li>
+            ))}
+          </ul>
+          <Link href="/privacy" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#E41F07] hover:underline">
+            Read the privacy policy
+            <ArrowRightIcon className="size-4" />
+          </Link>
+        </Reveal>
+
+        <Reveal delay={100}>
+          <TCard>
+            <TCardHeader
+              title={
+                <span className="flex items-center gap-2">
+                  <ShieldCheckIcon className="size-4 text-[#1F2020]" />
+                  Data protection
+                </span>
+              }
+              action={<span className="text-xs text-[#9D9D9D]">Every workspace</span>}
+            />
+            <ul className="divide-y divide-[#E2E8F0]">
+              {rows.map((r) => (
+                <li key={r.label} className="flex items-center gap-4 px-5 py-3.5">
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("text-sm font-medium", heading)}>{r.label}</p>
+                    <p className="text-xs text-[#707070]">{r.detail}</p>
+                  </div>
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2 py-1 text-xs font-medium",
+                      r.good ? "border-[#1ABE17]/25 bg-[#e8f9e8] text-[#139411]" : "border-[#E2E8F0] bg-[#F7F8F9] text-[#1F2020]",
+                    )}
+                  >
+                    {r.good && <CheckIcon className="size-3" />}
+                    {r.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </TCard>
+        </Reveal>
       </div>
     </section>
   );

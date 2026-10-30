@@ -1,7 +1,7 @@
 "use client";
 
 import { BellRingIcon, CalendarClockIcon, CheckIcon, CopyIcon, FileDownIcon, Link2Icon, MicIcon, SparklesIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/connectors/brand-logo";
 import { SoftBadge, TCard, TCardHeader } from "@/components/marketing/template-ui";
@@ -18,48 +18,97 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+// Scroll-driven on large screens: the product panel stays pinned while the list scrolls
+// past, and the feature nearest the middle of the screen is the one shown. Phones get each
+// feature followed by its panel.
 export function FeatureTabs() {
-  const [tab, setTab] = useState<TabId>("why");
+  const [active, setActive] = useState(0);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
+      },
+      // A thin band across the middle of the viewport.
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    items.current.forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const Active = PANELS[TABS[active].id];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10">
-      <div role="tablist" aria-orientation="vertical" aria-label="Features" className="flex flex-col">
-        {TABS.map((t) => {
-          const on = t.id === tab;
+    <>
+      <div className="hidden lg:grid lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-14">
+        <ol className="relative">
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 rounded-full bg-[#E2E8F0]" />
+          <span
+            aria-hidden="true"
+            className="absolute top-0 left-0 w-0.5 rounded-full bg-[#E41F07] transition-[height] duration-500 ease-out"
+            style={{ height: `${((active + 1) / TABS.length) * 100}%` }}
+          />
+          {TABS.map((t, i) => {
+            const on = i === active;
+            return (
+              <li
+                key={t.id}
+                data-index={i}
+                ref={(el) => {
+                  items.current[i] = el;
+                }}
+                className="flex min-h-[42vh] items-center"
+              >
+                <button
+                  type="button"
+                  aria-current={on ? "step" : undefined}
+                  onClick={() => items.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                  className={cn("pl-7 text-left transition-opacity duration-300", on ? "opacity-100" : "opacity-40 hover:opacity-70")}
+                >
+                  <span className="text-xs font-semibold text-[#E41F07] tabular-nums">0{i + 1}</span>
+                  <p className="mt-1.5 text-xl font-semibold text-[#1F2020]">{t.title}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#707070]">{t.text}</p>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="relative">
+          <div className="sticky top-28">
+            <div key={TABS[active].id} className="animate-fade-up">
+              <Active />
+            </div>
+            <div className="mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
+              {TABS.map((t, i) => (
+                <span key={t.id} className={cn("h-1.5 rounded-full transition-all duration-300", i === active ? "w-6 bg-[#1F2020]" : "w-1.5 bg-[#CDCDCD]")} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-12 lg:hidden">
+        {TABS.map((t, i) => {
+          const P = PANELS[t.id];
           return (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={on}
-              aria-controls={`feature-${t.id}`}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                "border-l-2 py-4 pr-2 pl-5 text-left transition-colors",
-                on ? "border-[#E41F07]" : "border-[#E2E8F0] hover:border-[#B5B5B5]",
-              )}
-            >
-              <p className={cn("text-[16px] font-semibold", on ? "text-[#1F2020]" : "text-[#5A5B5B]")}>{t.title}</p>
-              <p className={cn("mt-1 text-sm leading-relaxed text-[#707070]", !on && "hidden lg:block lg:text-[#9D9D9D]")}>{t.text}</p>
-            </button>
+            <div key={t.id}>
+              <span className="text-xs font-semibold text-[#E41F07]">0{i + 1}</span>
+              <p className="mt-1 text-lg font-semibold text-[#1F2020]">{t.title}</p>
+              <p className="mt-1.5 mb-4 text-sm leading-relaxed text-[#707070]">{t.text}</p>
+              <P />
+            </div>
           );
         })}
       </div>
-
-      <div id={`feature-${tab}`} role="tabpanel" className="min-w-0">
-        {tab === "why" && <WhyPanel />}
-        {tab === "report" && <ReportPanel />}
-        {tab === "automate" && <AutomatePanel />}
-        {tab === "connect" && <ConnectPanel />}
-        {tab === "share" && <SharePanel />}
-      </div>
-    </div>
+    </>
   );
 }
 
 function Panel({ title, action, children }: { title: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <TCard className="animate-fade-up">
+    <TCard>
       <TCardHeader title={title} action={action} />
       <div className="p-5">{children}</div>
     </TCard>
@@ -245,3 +294,11 @@ function SharePanel() {
     </Panel>
   );
 }
+
+const PANELS: Record<TabId, () => React.ReactElement> = {
+  why: WhyPanel,
+  report: ReportPanel,
+  automate: AutomatePanel,
+  connect: ConnectPanel,
+  share: SharePanel,
+};
