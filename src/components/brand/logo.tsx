@@ -2,33 +2,25 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-// An eye-shaped mark: "Darshak" means viewer / observer.
-export function LogoMark({ className }: { className?: string }) {
+// A "D" whose bowl holds rising bars: the data inside Darshak ("viewer").
+// Dark tile in light mode, brand red in dark mode so it never sinks into the page.
+export function LogoMark({ className, onDark }: { className?: string; onDark?: boolean }) {
   return (
-    <span
-      className={cn(
-        "inline-flex size-8 items-center justify-center rounded-md bg-gradient-to-b from-[#E41F07] to-[#FF5641] text-white",
-        className,
-      )}
-    >
-      <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true">
-        <path
-          d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <path d="M9 14.5v-2M12 14.5V10M15 14.5v-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 32 32" className={cn("size-8 shrink-0", className)} aria-hidden="true">
+      <rect width="32" height="32" rx="8" className={onDark ? "fill-[#E41F07]" : "fill-[#0A0C0C] dark:fill-[#E41F07]"} />
+      <path d="M8.5 7h7a9 9 0 0 1 0 18h-7z" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
+      <rect x="11.6" y="17" width="2.6" height="5" rx="1.3" className={onDark ? "fill-white" : "fill-[#FF5641] dark:fill-white"} />
+      <rect x="15.4" y="13.5" width="2.6" height="8.5" rx="1.3" className={onDark ? "fill-white" : "fill-[#FF5641] dark:fill-white"} />
+      <rect x="19.2" y="10" width="2.6" height="12" rx="1.3" className={onDark ? "fill-white" : "fill-[#FFB020] dark:fill-white"} />
+    </svg>
   );
 }
 
-export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+export function Logo({ href = "/", className, onDark }: { href?: string; className?: string; onDark?: boolean }) {
   return (
-    <Link href={href} className={cn("flex items-center gap-2.5 font-semibold tracking-tight text-foreground", className)}>
-      <LogoMark />
-      <span className="text-lg">Darshak</span>
+    <Link href={href} className={cn("flex items-center gap-2.5 font-semibold tracking-tight", onDark ? "text-white" : "text-foreground", className)}>
+      <LogoMark onDark={onDark} />
+      <span className="text-lg font-bold tracking-[-0.02em]">Darshak</span>
     </Link>
   );
 }

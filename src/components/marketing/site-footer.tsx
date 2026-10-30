@@ -7,7 +7,8 @@ const columns = [
     title: "Product",
     links: [
       { href: "/#features", label: "Features" },
-      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#integrations", label: "Integrations" },
+      { href: "/#pricing", label: "Pricing" },
       { href: "/#security", label: "Security" },
     ],
   },
@@ -40,7 +41,7 @@ export function SiteFooter() {
         <div className="flex max-w-xs flex-col gap-4">
           <Logo />
           <p className="text-sm text-muted-foreground">
-            Your AI business analyst. Upload data, get insights and build dashboards — no code required.
+            Your AI business analyst. Connect your data, get the report, and know what changed and why — every morning.
           </p>
         </div>
         {columns.map((column) => (

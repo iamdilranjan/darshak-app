@@ -1,12 +1,12 @@
 import {
   ArrowUpRightIcon,
-  DatabaseIcon,
   IndianRupeeIcon,
   ShoppingBagIcon,
   SparklesIcon,
   TrendingUpIcon,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/connectors/brand-logo";
 import { IconTile, type IconTone } from "@/components/icon-tile";
 import { TypeOnce } from "@/components/motion/type-once";
 import { cn } from "@/lib/utils";
@@ -18,15 +18,16 @@ const kpis: { label: string; value: string; change: string; icon: typeof IndianR
   { label: "Avg. order", value: "₹1,232", change: "3.9%", icon: TrendingUpIcon, tone: "info" },
 ];
 
+// The last two months are the forecast.
 const months = [
-  { m: "Jan", v: 42 },
-  { m: "Feb", v: 48 },
   { m: "Mar", v: 45 },
   { m: "Apr", v: 58 },
   { m: "May", v: 62 },
   { m: "Jun", v: 71 },
   { m: "Jul", v: 68 },
   { m: "Aug", v: 82 },
+  { m: "Sep", v: 86, f: true },
+  { m: "Oct", v: 91, f: true },
 ];
 
 const regions = [
@@ -42,12 +43,15 @@ export function ProductPreview() {
   return (
     <div className="@container overflow-hidden rounded-lg border border-border bg-background shadow-card-lg">
       <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
-        <IconTile icon={DatabaseIcon} tone="teal" size="sm" />
+        <BrandLogo brand="shopify" size="sm" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">sales_2026.xlsx</p>
-          <p className="text-xs text-muted-foreground">12,480 rows · 14 columns</p>
+          <p className="truncate text-sm font-medium">Shopify orders</p>
+          <p className="text-xs text-muted-foreground">12,480 rows · synced 2 min ago</p>
         </div>
-        <span className="ml-auto rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]">Analyzed</span>
+        <span className="ml-auto flex items-center gap-1.5 rounded-md bg-[#E8F9E8] px-2 py-1 text-xs font-medium text-[#179F14]">
+          <span className="size-1.5 animate-pulse rounded-full bg-[#179F14]" />
+          Live
+        </span>
       </div>
 
       <div className="grid gap-3 p-3 @lg:p-4 @3xl:grid-cols-[1fr_260px]">
@@ -74,7 +78,9 @@ export function ProductPreview() {
           <div className="rounded-md border border-border bg-card p-4 shadow-card">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Monthly revenue</p>
-              <span className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">2026</span>
+              <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <span className="size-2 rounded-sm border border-dashed border-primary" /> Forecast
+              </span>
             </div>
             <div className="mt-4 flex h-32 items-end gap-2">
               {months.map((d, i) => (
@@ -83,7 +89,7 @@ export function ProductPreview() {
                     <div
                       className={cn(
                         "w-full origin-bottom animate-grow-up rounded-t",
-                        i === months.length - 1 ? "bg-primary" : "bg-[#FCE9E6]",
+                        d.f ? "border border-b-0 border-dashed border-primary bg-primary/10" : i === months.length - 3 ? "bg-primary" : "bg-[#FCE9E6]",
                       )}
                       style={{ height: `${(d.v / max) * 100}%`, animationDelay: `${300 + i * 80}ms` }}
                     />
@@ -120,20 +126,34 @@ export function ProductPreview() {
             Ask Darshak
           </div>
           <div className="ml-6 rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground">
-            <TypeOnce text="Which region grew fastest this quarter?" delay={700} speed={35} />
+            <TypeOnce text="July mein revenue kyun gira?" delay={700} speed={35} />
           </div>
           <div className="mr-4 flex flex-col gap-2 rounded-md bg-muted px-3 py-2.5 text-xs leading-relaxed text-foreground">
             <p className="min-h-[2lh]">
-              <TypeOnce text="West grew fastest at +18.2% QoQ, led by Electronics." delay={2400} speed={22}>
-                <span className="font-semibold">West</span> grew fastest at{" "}
-                <span className="font-semibold text-[#179F14]">+18.2%</span> QoQ, led by Electronics.
+              <TypeOnce text="Revenue fell 4% in July. South (−₹1.1L) and Bags (−₹62K) explain most of it." delay={2400} speed={20}>
+                Revenue fell <span className="font-semibold text-[#D81A1A]">4%</span> in July.{" "}
+                <span className="font-semibold">South</span> (−₹1.1L) and <span className="font-semibold">Bags</span> (−₹62K) explain most
+                of it.
               </TypeOnce>
             </p>
-            <pre style={{ animationDelay: "3.8s" }} className="animate-fade-up overflow-hidden rounded border border-border bg-card px-2 py-1.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
-{`SELECT region, growth
-FROM sales_by_quarter
-ORDER BY growth DESC`}
-            </pre>
+            <div style={{ animationDelay: "4.2s" }} className="flex animate-fade-up flex-col gap-1 rounded border border-border bg-card px-2 py-2">
+              {[
+                { l: "South", v: -62 },
+                { l: "Bags", v: -35 },
+                { l: "West", v: 18 },
+              ].map((r) => (
+                <div key={r.l} className="grid grid-cols-[38px_1fr] items-center gap-2 text-[10px]">
+                  <span className="text-muted-foreground">{r.l}</span>
+                  <div className="relative h-2">
+                    <span className="absolute top-0 left-1/2 h-2 w-px bg-border" />
+                    <span
+                      className={cn("absolute top-0 h-2 rounded-sm", r.v < 0 ? "right-1/2 bg-[#D81A1A]" : "left-1/2 bg-[#179F14]")}
+                      style={{ width: `${Math.abs(r.v) / 2}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
           <div className="mt-auto rounded-md border border-border px-3 py-2 text-xs text-muted-foreground">
             Ask anything about your data…

@@ -231,7 +231,7 @@ export function ChatPanel({
                 </div>
               ) : (
                 <div key={m.id} className="flex gap-2">
-                  <LogoMark className="size-6 shrink-0 [&_svg]:size-3.5" />
+                  <LogoMark className="size-6" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                     {m.content && (
                       <div className="prose-chat text-sm leading-relaxed text-foreground">
