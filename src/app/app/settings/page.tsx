@@ -80,7 +80,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`${cardClass} scroll-mt-20 grid gap-4 p-4 sm:p-5 md:grid-cols-[220px_1fr]`}>
+    <section id={id} className={`${cardClass} scroll-mt-20 grid gap-4 p-4 sm:p-5 md:grid-cols-[240px_minmax(0,720px)] md:gap-x-10`}>
       <div>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <Icon className="size-4 text-primary" />

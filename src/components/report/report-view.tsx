@@ -193,7 +193,7 @@ export function ReportView({
   return (
     <div className="flex h-[calc(100svh-3.5rem)] min-h-0 print:block print:h-auto">
       <div className="min-w-0 flex-1 overflow-y-auto print:overflow-visible">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-4 sm:p-6">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 p-4 sm:p-6 lg:px-8">
           <Link href="/app/reports" className="-mb-2 flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary print:hidden">
             <ChevronLeftIcon className="size-3.5" />
             All reports

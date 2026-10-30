@@ -39,5 +39,5 @@ export function EmptyState({ icon, title, text, action }: { icon: LucideIcon; ti
   );
 }
 
-export const pageClass = "mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6";
+export const pageClass = "mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 sm:p-6 lg:px-8";
 export const cardClass = "rounded-md border border-border bg-card shadow-card";
