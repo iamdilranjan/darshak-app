@@ -68,7 +68,7 @@ async function Automations({ searchParams }: Pick<PageProps<"/app/automations">,
       {!emailConfigured() && isManager(workspace.role) && (
         <p className="flex items-start gap-2 rounded-md bg-[#FFF6E6] px-3 py-2 text-sm text-[#8A5700]">
           <MailWarningIcon className="mt-0.5 size-4 shrink-0" />
-          Email sending isn&apos;t set up on the server yet (RESEND_API_KEY). You can create automations now; they start sending once it&apos;s added.
+          Email sending isn&apos;t set up on the server yet (SMTP or Resend settings). You can create automations now; they start sending once it&apos;s added.
         </p>
       )}
       <AutomationsBoard
