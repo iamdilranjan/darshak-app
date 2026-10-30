@@ -14,13 +14,13 @@ const links = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-// "dark" sits over the landing page's dark hero: translucent, white text.
+// "dark" for a dark page section: translucent, white text.
 export function SiteHeader({ dark = false }: { dark?: boolean }) {
   return (
     <header
       className={cn(
         "sticky top-0 z-40 border-b backdrop-blur-xl",
-        dark ? "border-white/10 bg-[#07080A]/75 text-white" : "border-border bg-card/90",
+        dark ? "border-white/10 bg-[#07080A]/75 text-white" : "border-[#E2E8F0] bg-white/95",
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
