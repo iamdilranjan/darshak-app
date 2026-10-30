@@ -1,16 +1,20 @@
 // Uploads the branded sign-in emails in supabase/templates to the Supabase project.
 //
-//   1. Create a personal access token: https://supabase.com/dashboard/account/tokens
-//   2. Run:  SUPABASE_ACCESS_TOKEN=sbp_... node scripts/push-auth-emails.mjs
-//      (PowerShell:  $env:SUPABASE_ACCESS_TOKEN="sbp_..."; node scripts/push-auth-emails.mjs)
+//   1. Log in once:  npx supabase login   (or set SUPABASE_ACCESS_TOKEN to a personal
+//      access token from https://supabase.com/dashboard/account/tokens)
+//   2. Run:  node scripts/push-auth-emails.mjs
 //
 // The project is read from NEXT_PUBLIC_SUPABASE_URL in .env.local. Only the email
 // subjects and bodies change; SMTP and every other auth setting stay as they are.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
-const token = process.env.SUPABASE_ACCESS_TOKEN;
+// The token from the environment, or the one `npx supabase login` saved.
+const saved = join(homedir(), ".supabase", "access-token");
+const token = process.env.SUPABASE_ACCESS_TOKEN || (existsSync(saved) ? readFileSync(saved, "utf8").trim() : "");
 if (!token) {
-  console.error("Set SUPABASE_ACCESS_TOKEN first (see the comment at the top of this file).");
+  console.error("No Supabase access token. Run `npx supabase login` once, or set SUPABASE_ACCESS_TOKEN.");
   process.exit(1);
 }
 
