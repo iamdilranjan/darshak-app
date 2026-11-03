@@ -12,9 +12,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+const description =
+  "Connect Excel, Tally, Shopify or your database. Darshak builds the report, explains every change in plain language, and emails your team a summary every morning.";
+
 export const metadata: Metadata = {
-  title: "Darshak — AI Business Analyst",
-  description: "Upload your data, get instant insights and chat with it using AI.",
+  metadataBase: new URL(siteUrl),
+  title: { default: "Darshak — AI Business Analyst", template: "%s" },
+  description,
+  applicationName: "Darshak",
+  keywords: ["AI business analyst", "Tally reports", "Shopify analytics", "Excel dashboard", "sales report India", "business intelligence"],
+  openGraph: {
+    type: "website",
+    siteName: "Darshak",
+    title: "Darshak — Know what changed in your business, and why",
+    description,
+    url: "/",
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image", title: "Darshak — AI Business Analyst", description },
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

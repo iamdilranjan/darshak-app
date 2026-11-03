@@ -1,9 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
+  BriefcaseBusinessIcon,
   CheckIcon,
+  LandmarkIcon,
   PlayIcon,
   ShieldCheckIcon,
+  ShoppingBagIcon,
+  UsersIcon,
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/connectors/brand-logo";
@@ -11,7 +15,7 @@ import { FeatureTabs } from "@/components/marketing/feature-tabs";
 import { ProductPreview } from "@/components/marketing/product-preview";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
-import { TCard, TCardHeader } from "@/components/marketing/template-ui";
+import { IconBox, TCard, TCardHeader } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
@@ -31,6 +35,33 @@ const integrations: { brand: string; name: string; kind: string }[] = [
   { brand: "mysql", name: "MySQL", kind: "Database" },
 ];
 
+
+const audiences = [
+  {
+    icon: BriefcaseBusinessIcon,
+    who: "Founders and owners",
+    ask: "Why is profit down this month?",
+    get: "A morning summary of what moved, and the one or two reasons behind it.",
+  },
+  {
+    icon: LandmarkIcon,
+    who: "Finance and accounts",
+    ask: "Which customers are overdue more than 60 days?",
+    get: "Tally and Zoho Books numbers as clean reports, in lakhs and crores.",
+  },
+  {
+    icon: ShoppingBagIcon,
+    who: "D2C and online sellers",
+    ask: "Kaunsa product sabse zyada return ho raha hai?",
+    get: "Shopify, WooCommerce and Razorpay in one place, with alerts when sales dip.",
+  },
+  {
+    icon: UsersIcon,
+    who: "Sales and operations teams",
+    ask: "Compare regions this quarter vs last quarter",
+    get: "One shared report for the team, with comments and a link for clients.",
+  },
+];
 
 const faqs = [
   { q: "Do I need to know SQL, formulas or coding?", a: "No. Add your data and ask in plain English, Hindi or Hinglish. Every chart shows the calculation behind it, so you can check it." },
@@ -61,6 +92,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <Sources />
+        <Audiences />
         <Features />
         <HowItWorks />
         <Pricing />
@@ -107,6 +139,14 @@ function Hero() {
               See how it works
             </Link>
           </div>
+          <ul style={{ animationDelay: "280ms" }} className="mt-4 flex animate-fade-up flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-[#64748B]">
+            {["Free plan, no credit card", "Ready in 2 minutes", "English, Hindi or Hinglish"].map((s) => (
+              <li key={s} className="flex items-center gap-1.5">
+                <CheckIcon className="size-3.5 text-[#3538CD]" />
+                {s}
+              </li>
+            ))}
+          </ul>
           <div style={{ animationDelay: "320ms" }} className="mt-8 grid w-full max-w-md animate-fade-up grid-cols-3 divide-x divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC]">
             {[
               { v: "10", l: "data sources" },
@@ -155,6 +195,37 @@ function Sources() {
             ))}
           </div>
         </TCard>
+      </div>
+    </section>
+  );
+}
+
+function Audiences() {
+  return (
+    <section aria-labelledby="audiences-title" className="pb-16">
+      <div className={section}>
+        <div className="flex max-w-2xl flex-col gap-3">
+          <h2 id="audiences-title" className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>
+            Built for people who run the business, not data teams
+          </h2>
+          <p className={cn("text-[15px] leading-relaxed", body)}>Ask the question you already have. Darshak does the spreadsheet work.</p>
+        </div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {audiences.map((a, i) => (
+            <Reveal key={a.who} delay={i * 60}>
+              <TCard className="flex h-full flex-col p-5">
+                <IconBox>
+                  <a.icon />
+                </IconBox>
+                <h3 className={cn("mt-4 text-[15px] font-semibold", heading)}>{a.who}</h3>
+                <p className="mt-3 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#334155]">
+                  &ldquo;{a.ask}&rdquo;
+                </p>
+                <p className={cn("mt-3 text-[13px] leading-relaxed", body)}>{a.get}</p>
+              </TCard>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
