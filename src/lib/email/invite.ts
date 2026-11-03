@@ -11,8 +11,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 async function signInLink(email: string, next: string, origin: string) {
   if (!process.env.SUPABASE_SECRET_KEY) return `${origin}${next}`;
   const admin = createAdminClient();
-  let res = await admin.auth.admin.generateLink({ type: "invite", email });
-  if (res.error) res = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  let res = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  if (res.error) res = await admin.auth.admin.generateLink({ type: "invite", email });
   const props = res.data?.properties;
   if (res.error || !props?.hashed_token) return `${origin}${next}`;
   const q = new URLSearchParams({ token_hash: props.hashed_token, type: props.verification_type, next });

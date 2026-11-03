@@ -61,9 +61,13 @@ async function readCsv(file: File): Promise<RawTable> {
   return { headers, rows };
 }
 
+const EXCEL_ROW_LIMIT = 500_000;
+
 async function readExcel(file: File): Promise<RawTable> {
   const XLSX = await import("xlsx");
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+  // Only the first sheet, and at most EXCEL_ROW_LIMIT rows: a small .xlsx can unpack into
+  // millions of cells and run the server out of memory.
+  const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true, sheets: 0, sheetRows: EXCEL_ROW_LIMIT + 1, dense: true });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
   if (!sheet) throw new Error("The workbook has no sheets.");
   const data = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: null, blankrows: false });

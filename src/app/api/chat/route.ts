@@ -9,6 +9,7 @@ import { loadServerTable } from "@/lib/datasets/server-table";
 import { driverSteps, findDrivers } from "@/lib/query/drivers";
 import { defaultConfig, fieldsOf, runQuery, type Filter, type Metric, type QueryResult, type Table, type WidgetConfig } from "@/lib/query/engine";
 import { planOf } from "@/lib/plans";
+import { RATE_LIMITED, withinLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -107,10 +108,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "AI isn't set up yet. An admin can add a Groq API key in Settings → AI." }, { status: 503 });
   }
 
+  if (!(await withinLimit(supabase, "chat"))) {
+    return Response.json({ error: RATE_LIMITED }, { status: 429 });
+  }
+
+  // Counts this answer before the model runs (and can't be undone by deleting chats).
   const plan = planOf(org?.plan);
   const dailyLimit = ai.own ? OWN_KEY_DAILY_LIMIT : plan.limits.aiDaily;
-  const { data: usedToday } = await supabase.rpc("ai_answers_today", { p_org_id: orgId });
-  if ((usedToday ?? 0) >= dailyLimit) {
+  const { data: allowed } = await supabase.rpc("use_ai_answer", { p_org_id: orgId, p_limit: dailyLimit });
+  if (!allowed) {
     return Response.json(
       {
         error: ai.own

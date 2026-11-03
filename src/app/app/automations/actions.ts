@@ -2,6 +2,7 @@
 
 import { cleanCondition, cleanSchedule, nextRun } from "@/lib/automations/rules";
 import { runAutomation } from "@/lib/automations/run";
+import { RATE_LIMITED, withinLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -75,6 +76,9 @@ export async function testAutomation(id: string): Promise<Result> {
   const supabase = await createClient();
   const { data: a } = await supabase.from("automations").select("*").eq("id", id).maybeSingle();
   if (!a) return { error: "Automation not found." };
+  const { data: canEdit } = await supabase.rpc("can_edit_org", { p_org_id: a.org_id });
+  if (!canEdit) return { error: "Viewers can't send automations." };
+  if (!(await withinLimit(supabase, "automationTest"))) return { error: RATE_LIMITED };
   const res = await runAutomation(supabase, a, { test: true });
   return res.status === "failed" ? { error: res.message } : { message: res.message };
 }

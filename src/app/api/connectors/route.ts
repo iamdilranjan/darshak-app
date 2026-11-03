@@ -5,6 +5,7 @@ import { appInfo, type AppId } from "@/lib/connectors/apps/catalog";
 import { fetchApp } from "@/lib/connectors/apps/fetch";
 import { appCsv, joinReports, loadDb, syncDataset } from "@/lib/connectors/sync";
 import type { SheetTab } from "@/lib/connectors/rules";
+import { RATE_LIMITED, withinLimit, type Bucket } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -21,6 +22,21 @@ type Body =
   | { action: "app-test"; app: string; config: Record<string, string>; secrets: Record<string, string> }
   | { action: "app-save"; orgId: string; app: string; name: string; config: Record<string, string>; secrets: Record<string, string> }
   | { action: "app-import"; orgId: string; connectionId: string; resource: string; name?: string };
+
+// The workspace an action touches: undefined when it touches none (testing a login),
+// null when the referenced row isn't visible to this person.
+async function workspaceOf(supabase: Awaited<ReturnType<typeof createClient>>, body: Body): Promise<string | null | undefined> {
+  if ("orgId" in body) return typeof body.orgId === "string" ? body.orgId : null;
+  if (body.action === "preview") {
+    const { data } = await supabase.from("connections").select("org_id").eq("id", body.connectionId).maybeSingle();
+    return data?.org_id ?? null;
+  }
+  if (body.action === "sync") {
+    const { data } = await supabase.from("datasets").select("org_id").eq("id", body.datasetId).maybeSingle();
+    return data?.org_id ?? null;
+  }
+  return undefined;
+}
 
 type DbInput = {
   engine: string;
@@ -42,6 +58,20 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as Body | null;
   if (!body?.action) return Response.json({ error: "Bad request." }, { status: 400 });
+
+  // Trying credentials and hosts is limited harder than running saved sources.
+  const bucket: Bucket = ["test", "save-connection", "preview", "sheet-tabs", "app-test", "app-save"].includes(body.action)
+    ? "connectorTest"
+    : "connectorRun";
+  if (!(await withinLimit(supabase, bucket))) return Response.json({ error: RATE_LIMITED }, { status: 429 });
+
+  // Everything that reads or saves workspace data needs edit rights in that workspace.
+  const orgId = await workspaceOf(supabase, body);
+  if (orgId === null) return Response.json({ error: "Not found." }, { status: 404 });
+  if (orgId) {
+    const { data: canEdit } = await supabase.rpc("can_edit_org", { p_org_id: orgId });
+    if (!canEdit) return Response.json({ error: "Viewers can't do this. Ask an owner or admin for edit access." }, { status: 403 });
+  }
 
   try {
     switch (body.action) {
@@ -74,7 +104,7 @@ export async function POST(request: Request) {
       }
 
       case "preview": {
-        const data = await runSelect(await loadDb(supabase, body.connectionId), body.query, 20);
+        const data = await runSelect(await loadDb(supabase, body.connectionId, orgId!), body.query, 20);
         return Response.json({ columns: data.columns, rows: data.rows.map((r) => r.map(display)) });
       }
 
@@ -109,7 +139,7 @@ export async function POST(request: Request) {
       }
 
       case "import-db": {
-        const data = await runSelect(await loadDb(supabase, body.connectionId), body.query);
+        const data = await runSelect(await loadDb(supabase, body.connectionId, body.orgId), body.query);
         const id = await saveCsvDataset(supabase, {
           orgId: body.orgId,
           name: (body.name?.trim() || "Database query").slice(0, 200),
@@ -145,7 +175,7 @@ export async function POST(request: Request) {
         const info = appInfo(conn.app);
         const resource = info?.resources.find((r) => r.id === body.resource);
         if (!info || !resource) return Response.json({ error: "Choose what to import." }, { status: 400 });
-        const csv = await appCsv(supabase, body.connectionId, resource.id);
+        const csv = await appCsv(supabase, body.connectionId, resource.id, body.orgId);
         const id = await saveCsvDataset(supabase, {
           orgId: body.orgId,
           name: (body.name?.trim() || `${info.name} ${resource.label}`).slice(0, 200),
@@ -159,7 +189,7 @@ export async function POST(request: Request) {
         if (body.leftId === body.rightId) return Response.json({ error: "Pick two different reports." }, { status: 400 });
         const how = body.how === "inner" ? "inner" : "left";
         const spec = { leftId: body.leftId, rightId: body.rightId, leftKey: body.leftKey, rightKey: body.rightKey, how } as const;
-        const joined = await joinReports(supabase, spec);
+        const joined = await joinReports(supabase, spec, body.orgId);
         if (!joined.matched) return Response.json({ error: "No rows matched. Check that the two columns hold the same IDs or names." }, { status: 400 });
         const id = await saveCsvDataset(supabase, {
           orgId: body.orgId,

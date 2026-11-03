@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
 
 import { saveCsvDataset } from "@/lib/connectors/ingest";
 import { toCsv, type DataSource } from "@/lib/connectors/rules";
 import { parseFile, type ColumnInfo } from "@/lib/datasets/parse";
+import { sameSecret } from "@/lib/secret-compare";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -21,7 +21,7 @@ type InboundEmail = {
 
 // The inbound-email provider (Postmark's JSON format) calls this for every email sent
 // to <token>@INBOUND_EMAIL_DOMAIN. Protected by INBOUND_SECRET as the basic-auth
-// password or ?key=. Always answers 200 so the provider doesn't retry rejected mail.
+// password. Always answers 200 so the provider doesn't retry rejected mail.
 export async function POST(request: Request) {
   if (!authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const email = (await request.json().catch(() => null)) as InboundEmail | null;
@@ -72,10 +72,8 @@ export async function POST(request: Request) {
 function authorized(request: Request) {
   const secret = process.env.INBOUND_SECRET;
   if (!secret) return false;
-  const url = new URL(request.url);
+  // Basic auth only: a secret in the URL ends up in access logs.
   const basic = /^Basic (.+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
-  const given = url.searchParams.get("key") ?? (basic ? Buffer.from(basic, "base64").toString().split(":").slice(1).join(":") : "");
-  const a = Buffer.from(given);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const given = basic ? Buffer.from(basic, "base64").toString().split(":").slice(1).join(":") : "";
+  return given.length > 0 && sameSecret(given, secret);
 }

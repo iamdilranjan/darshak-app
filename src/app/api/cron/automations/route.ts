@@ -1,4 +1,5 @@
 import { runAutomation } from "@/lib/automations/run";
+import { cronAuthorized } from "@/lib/secret-compare";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
@@ -8,8 +9,7 @@ const BATCH = 20;
 // Runs every automation that is due. Call it often (every 15 minutes is ideal) with
 // "Authorization: Bearer $CRON_SECRET" — from Vercel Cron, or any cron service.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

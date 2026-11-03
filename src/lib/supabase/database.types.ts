@@ -443,6 +443,12 @@ isOneToOne: false
 "my_invites":
 { Args: Record<PropertyKey, never>; Returns: { "token": string; "org_name": string; "role": Database["public"]["Enums"]["member_role"]; "invited_by": string | null; "expires_at": string }[]
                            },
+"take_rate_limit":
+{ Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"use_ai_answer":
+{ Args: { "p_org_id": string,"p_limit": number }; Returns: boolean
+                           },
 "plan_limit":
 { Args: { "p_plan": string,"p_what": string }; Returns: number
                            },

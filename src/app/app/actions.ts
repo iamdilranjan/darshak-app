@@ -8,6 +8,7 @@ import { checkGroqKey } from "@/lib/ai/key";
 import { WORKSPACE_COOKIE } from "@/lib/auth";
 import { encryptSecret } from "@/lib/connectors/crypto";
 import { sendInviteEmail } from "@/lib/email/invite";
+import { RATE_LIMITED, withinLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 // Workspace admin actions. Each runs as the signed-in user, so RLS and the
@@ -30,7 +31,13 @@ async function user() {
 }
 
 async function rememberWorkspace(orgId: string) {
-  (await cookies()).set(WORKSPACE_COOKIE, orgId, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  (await cookies()).set(WORKSPACE_COOKIE, orgId, {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 365,
+  });
 }
 
 export async function switchWorkspace(orgId: string): Promise<Result> {
@@ -69,9 +76,13 @@ export async function updateWorkspace(input: { orgId: string; name: string; aiCo
 export async function saveAiKey(input: { orgId: string; apiKey: string; model: string }): Promise<Result> {
   const apiKey = input.apiKey.trim();
   const model = input.model.trim().slice(0, 100);
+  const { supabase } = await user();
+  // Check rights and pace before contacting Groq, so this isn't a free key checker.
+  const { data: manager } = await supabase.rpc("has_org_role", { p_org_id: input.orgId, p_roles: ["owner", "admin"] });
+  if (!manager) return { error: "Only owners and admins can change the AI key." };
+  if (!(await withinLimit(supabase, "aiKey"))) return { error: RATE_LIMITED };
   const problem = await checkGroqKey(apiKey);
   if (problem) return { error: problem };
-  const { supabase } = await user();
   let encrypted: string;
   try {
     encrypted = encryptSecret(apiKey);
@@ -104,6 +115,7 @@ export async function inviteMember(input: {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
   if (!ROLES.includes(input.role)) return { error: "Choose a role." };
   const { supabase, user: me } = await user();
+  if (!(await withinLimit(supabase, "invite"))) return { error: "You've sent a lot of invites today. Try again tomorrow." };
   // A fresh invite to the same email replaces the old link.
   await supabase.from("invites").delete().eq("org_id", input.orgId).eq("email", email);
   const { data, error } = await supabase

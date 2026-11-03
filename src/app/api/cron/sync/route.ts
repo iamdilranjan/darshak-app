@@ -1,4 +1,5 @@
 import { syncDataset } from "@/lib/connectors/sync";
+import { cronAuthorized } from "@/lib/secret-compare";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
@@ -10,8 +11,7 @@ const BATCH = 25;
 // Keeps live reports fresh even when nobody has them open. Vercel Cron calls
 // this with "Authorization: Bearer $CRON_SECRET" (see vercel.json).
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

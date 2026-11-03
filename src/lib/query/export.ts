@@ -44,9 +44,11 @@ export function resultToSheet(config: WidgetConfig, result: QueryResult): Sheet 
   }
 }
 
+// Text starting with = + - @ (or tab/CR) would run as a formula in Excel, so it gets a
+// leading apostrophe. Numbers are left alone.
 const csvCell = (v: string | number | null) => {
   if (v === null) return "";
-  const s = String(v);
+  const s = typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
