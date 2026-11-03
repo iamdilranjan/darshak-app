@@ -2,7 +2,14 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   BriefcaseBusinessIcon,
+  CalendarRangeIcon,
+  ChartColumnIcon,
   CheckIcon,
+  DownloadIcon,
+  LanguagesIcon,
+  Link2Icon,
+  MergeIcon,
+  MessageSquareTextIcon,
   LandmarkIcon,
   PlayIcon,
   ShieldCheckIcon,
@@ -290,91 +297,35 @@ function Features() {
 
 // Each extra shown as a tiny piece of the real UI rather than an icon.
 function AlsoIncluded() {
-  const chip = "inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#0F172A] shadow-[0px_1px_2px_rgba(16,24,40,0.05)]";
-  const items: { title: string; text: string; demo: React.ReactNode }[] = [
-    {
-      title: "Hindi, English, Hinglish",
-      text: "Type or speak your question.",
-      demo: <span className={chip}>&ldquo;पिछले हफ्ते की बिक्री?&rdquo;</span>,
-    },
-    {
-      title: "20+ charts and an India map",
-      text: "Funnels, waterfalls, heatmaps, state-wise maps.",
-      demo: (
-        <span className="flex h-7 items-end gap-1" aria-hidden="true">
-          {[40, 65, 50, 85, 60, 100].map((h, i) => (
-            <span key={i} className={cn("w-2.5 rounded-t-[2px]", i === 5 ? "bg-[#3538CD]" : "bg-[#CBD5E1]")} style={{ height: `${h}%` }} />
-          ))}
-        </span>
-      ),
-    },
-    {
-      title: "Join two reports",
-      text: "Sales + Products, matched by Product ID.",
-      demo: (
-        <span className="flex items-center gap-1.5 text-xs">
-          <span className={chip}>Sales</span>
-          <span className="text-[#7C8698]">+ Product ID +</span>
-          <span className={chip}>Products</span>
-        </span>
-      ),
-    },
-    {
-      title: "Compare any period",
-      text: "vs last month, last year or any date range.",
-      demo: (
-        <span className={chip}>
-          Mar vs Feb <b className="text-[#139411]">▲ 12.4%</b>
-        </span>
-      ),
-    },
-    {
-      title: "Comments and roles",
-      text: "@mention teammates; view-only access for clients.",
-      demo: (
-        <span className={chip}>
-          <b className="text-[#3538CD]">@Rahul</b> why the dip in March?
-        </span>
-      ),
-    },
-    {
-      title: "Ask across all reports",
-      text: "One question, answered from every report.",
-      demo: (
-        <span className={chip}>
-          Searching <b>8 reports</b>
-          <span className="flex gap-0.5" aria-hidden="true">
-            <span className="size-1 rounded-full bg-[#7C8698]" />
-            <span className="size-1 rounded-full bg-[#7C8698]" />
-            <span className="size-1 rounded-full bg-[#7C8698]" />
-          </span>
-        </span>
-      ),
-    },
+  const items: { icon: typeof CheckIcon; title: string; text: string }[] = [
+    { icon: LanguagesIcon, title: "Hindi, English, Hinglish", text: "Type or speak your question the way you'd say it." },
+    { icon: ChartColumnIcon, title: "20+ charts and an India map", text: "Funnels, waterfalls, heatmaps and state-wise maps." },
+    { icon: MergeIcon, title: "Join two reports", text: "Sales + Products, matched on a shared column." },
+    { icon: CalendarRangeIcon, title: "Compare any period", text: "Against last month, last year or any date range." },
+    { icon: MessageSquareTextIcon, title: "Comments and @mentions", text: "Discuss a number right where it's shown." },
+    { icon: ShieldCheckIcon, title: "Roles and view-only access", text: "Owner, admin, member or viewer for each person." },
+    { icon: DownloadIcon, title: "Excel and CSV export", text: "Take any chart's numbers into a spreadsheet." },
+    { icon: Link2Icon, title: "Read-only share links", text: "Send a client the charts, never the raw file." },
   ];
   return (
-    <div className="mt-20">
-      <h3 className={cn("text-xl font-semibold", heading)}>Also included in every plan</h3>
-      <TCard className="mt-5 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-20 grid gap-10 border-t border-[#E2E8F0] pt-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div>
+        <h3 className={cn("text-xl font-semibold", heading)}>Also in every plan</h3>
+        <p className={cn("mt-2 text-sm leading-relaxed", body)}>No add-ons and no per-feature pricing. The free plan gets all of it too.</p>
+      </div>
+      <ul className="grid gap-x-10 sm:grid-cols-2">
         {items.map((m, i) => (
-          <div
-            key={m.title}
-            className={cn(
-              "flex flex-col border-[#E2E8F0] p-6",
-              // Inner grid lines only.
-              i > 0 && "border-t sm:border-t-0",
-              i >= 2 && "sm:border-t lg:border-t-0",
-              i >= 3 && "lg:border-t",
-              i % 2 === 1 && "sm:border-l lg:border-l-0",
-              i % 3 !== 0 && "lg:border-l",
-            )}
-          >
-            <div className="flex h-9 items-center">{m.demo}</div>
-            <p className={cn("mt-4 text-[15px] font-semibold", heading)}>{m.title}</p>
-            <p className="mt-1 text-sm text-[#64748B]">{m.text}</p>
-          </div>
+          <li key={m.title} className="border-t border-[#E2E8F0]">
+            <Reveal delay={(i % 2) * 60} className="flex gap-3 py-4">
+              <m.icon className="mt-0.5 size-[18px] shrink-0 text-[#3538CD]" aria-hidden="true" />
+              <div>
+                <p className={cn("text-[15px] font-semibold", heading)}>{m.title}</p>
+                <p className="mt-0.5 text-sm text-[#64748B]">{m.text}</p>
+              </div>
+            </Reveal>
+          </li>
         ))}
-      </TCard>
+      </ul>
     </div>
   );
 }
