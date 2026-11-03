@@ -265,7 +265,7 @@ export function UploadDialog({ orgId, trigger, ...control }: { orgId: string } &
                         <td className="hidden max-w-56 truncate px-3 py-2 text-xs text-muted-foreground sm:table-cell">
                           {col.sample.slice(0, 3).join(", ") || "—"}
                         </td>
-                        <td className="w-40 px-3 py-2">
+                        <td className="w-44 min-w-44 px-3 py-2">
                           <NativeSelect
                             aria-label={`Type of ${col.name}`}
                             value={checked.types[col.name]}

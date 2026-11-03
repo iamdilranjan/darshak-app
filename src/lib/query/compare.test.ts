@@ -49,6 +49,13 @@ describe("KPI comparisons", () => {
     expect(t.change).toBeCloseTo((1000 - 100) / 100);
   });
 
+  it("names the month it couldn't compare with when last year's data is missing", () => {
+    const t = trendOf(
+      kpi({ filters: [{ field: "Date", op: "gte", value: "2026-01-01" }], compare: { dateField: "Date", mode: "last-year-month" } }),
+    );
+    expect([t.change, t.previous, t.missing]).toEqual([null, null, "2025-03"]);
+  });
+
   it("compares a date range with the period just before it, ignoring the range filter", () => {
     const config = kpi({
       filters: [

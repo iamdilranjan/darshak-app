@@ -63,7 +63,9 @@ export function WidgetView({ config, result }: { config: WidgetConfig; result: Q
           ) : (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-sm" style={{ background: color }} />
-              {measureLabel(config)} · {result.rows.toLocaleString("en-IN")} rows
+              {trend?.missing
+                ? `No ${bucketLabel(trend.missing)} data to compare`
+                : `${measureLabel(config)} · ${result.rows.toLocaleString("en-IN")} rows`}
             </p>
           )}
         </div>

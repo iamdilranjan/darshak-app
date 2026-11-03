@@ -63,6 +63,12 @@ export function sheetExportUrl(link: string): string | null {
 // Blocks loopback, private, link-local and other non-public addresses so a
 // connection can't be pointed at our own network (SSRF).
 export function isPrivateAddress(ip: string): boolean {
+  // ::ffff:7f00:1 is 127.0.0.1 written in hex.
+  const mappedHex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(ip);
+  if (mappedHex) {
+    const [h, l] = [parseInt(mappedHex[1], 16), parseInt(mappedHex[2], 16)];
+    ip = `${h >> 8}.${h & 255}.${l >> 8}.${l & 255}`;
+  }
   const v4 = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(ip.replace(/^::ffff:/i, ""));
   if (v4) {
     const [a, b] = [Number(v4[1]), Number(v4[2])];
@@ -80,7 +86,14 @@ export function isPrivateAddress(ip: string): boolean {
     );
   }
   const v6 = ip.toLowerCase();
-  return v6 === "::" || v6 === "::1" || v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe80") || v6.startsWith("ff");
+  return (
+    v6 === "::" ||
+    v6 === "::1" ||
+    /^f[cd]/.test(v6) || // unique local
+    /^fe[89a-f]/.test(v6) || // link-local and old site-local
+    v6.startsWith("ff") || // multicast
+    v6.startsWith("64:ff9b:") // NAT64 can reach private IPv4
+  );
 }
 
 // Only a single read-only SELECT (optionally WITH ... SELECT). Comments are stripped first.

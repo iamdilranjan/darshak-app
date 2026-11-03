@@ -45,6 +45,11 @@ describe("sheetExportUrl", () => {
 });
 
 describe("isPrivateAddress", () => {
+  it("blocks hex-mapped IPv4, site-local and NAT64 IPv6", () => {
+    for (const ip of ["::ffff:7f00:1", "::ffff:a9fe:a9fe", "fec0::1", "feb0::1", "64:ff9b::a00:1"]) expect(isPrivateAddress(ip)).toBe(true);
+    expect(isPrivateAddress("2606:4700::1111")).toBe(false);
+  });
+
   it("blocks internal ranges and allows public ones", () => {
     for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.5", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1"]) {
       expect(isPrivateAddress(ip), ip).toBe(true);

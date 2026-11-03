@@ -1,7 +1,10 @@
 import "server-only";
 
 import { createSign } from "node:crypto";
+import { lookup as dnsLookup } from "node:dns";
 import { lookup } from "node:dns/promises";
+
+import { Agent, fetch } from "undici";
 
 import type { AppId } from "@/lib/connectors/apps/catalog";
 import { ga4Rows, razorpay, shopify, tallyLedgers, tallyVouchers, woocommerce, zohoBooks, type Rows } from "@/lib/connectors/apps/map";
@@ -31,8 +34,25 @@ async function publicUrl(raw: string, what: string): Promise<URL> {
   return url;
 }
 
-async function request(url: string, init: RequestInit & { what: string }): Promise<Response> {
-  const res = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(TIMEOUT) }).catch((e: unknown) => {
+// Checks the address actually being connected to, not just an earlier DNS answer, so a
+// host can't pass the check and then re-resolve to a private address (DNS rebinding).
+const publicOnly = new Agent({
+  connect: {
+    lookup(hostname, options, callback) {
+      dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+        if (err) return callback(err, addresses);
+        const list = addresses as { address: string; family: number }[];
+        if (list.some((a) => isPrivateAddress(a.address))) {
+          return callback(new AppError("That address points to a private network, which Darshak can't reach."), list);
+        }
+        callback(null, list);
+      });
+    },
+  },
+});
+
+async function request(url: string, init: { headers?: Record<string, string>; method?: string; body?: string | URLSearchParams; what: string }) {
+  const res = await fetch(url, { ...init, redirect: "error", dispatcher: publicOnly, signal: AbortSignal.timeout(TIMEOUT) }).catch((e: unknown) => {
     throw new AppError(e instanceof Error && e.name === "TimeoutError" ? `${init.what} didn't answer in time.` : `Couldn't reach ${init.what}.`);
   });
   if (res.status === 401 || res.status === 403) throw new AppError(`${init.what} rejected the key. Check it and its permissions.`);
@@ -45,7 +65,8 @@ async function request(url: string, init: RequestInit & { what: string }): Promi
   return res;
 }
 
-const json = async (res: Response) => (await res.json()) as Obj;
+type Res = Awaited<ReturnType<typeof request>>;
+const json = async (res: Res) => (await res.json()) as Obj;
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]) : []);
 const need = (v: string | undefined, label: string) => {
   if (!v?.trim()) throw new AppError(`${label} is required.`);

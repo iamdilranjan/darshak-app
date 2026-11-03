@@ -22,17 +22,20 @@ import { buttonVariants } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
-const integrations: { brand: string; name: string; kind: string }[] = [
-  { brand: "upload", name: "Excel & CSV", kind: "File" },
-  { brand: "gsheet", name: "Google Sheets", kind: "Live" },
-  { brand: "tally", name: "Tally", kind: "Accounting" },
-  { brand: "zoho_books", name: "Zoho Books", kind: "Accounting" },
-  { brand: "shopify", name: "Shopify", kind: "Store" },
-  { brand: "woocommerce", name: "WooCommerce", kind: "Store" },
-  { brand: "razorpay", name: "Razorpay", kind: "Payments" },
-  { brand: "google_analytics", name: "Google Analytics", kind: "Website" },
-  { brand: "postgres", name: "PostgreSQL", kind: "Database" },
-  { brand: "mysql", name: "MySQL", kind: "Database" },
+// Sources grouped the way a business thinks about them.
+const integrationGroups: { group: string; items: { brand: string; name: string }[] }[] = [
+  { group: "Files and sheets", items: [{ brand: "upload", name: "Excel & CSV" }, { brand: "gsheet", name: "Google Sheets" }] },
+  { group: "Accounting", items: [{ brand: "tally", name: "Tally" }, { brand: "zoho_books", name: "Zoho Books" }] },
+  {
+    group: "Sales and payments",
+    items: [
+      { brand: "shopify", name: "Shopify" },
+      { brand: "woocommerce", name: "WooCommerce" },
+      { brand: "razorpay", name: "Razorpay" },
+    ],
+  },
+  { group: "Website", items: [{ brand: "google_analytics", name: "Google Analytics" }] },
+  { group: "Databases", items: [{ brand: "postgres", name: "PostgreSQL" }, { brand: "mysql", name: "MySQL" }] },
 ];
 
 
@@ -178,22 +181,46 @@ function Hero() {
 function Sources() {
   return (
     <section id="integrations" className="scroll-mt-16">
-      <div className={cn(section, "py-16")}>
-        <TCard>
-          <TCardHeader
-            title="Connect the data you already have"
-          />
-          <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 lg:grid-cols-5">
-            {integrations.map((i, n) => (
-              <Reveal key={i.name} delay={(n % 5) * 50} className="flex items-center gap-3 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                <BrandLogo brand={i.brand} size="sm" />
-                <div className="min-w-0">
-                  <p className={cn("truncate text-sm font-medium", heading)}>{i.name}</p>
-                  <p className="text-[11px] text-[#7C8698]">{i.kind}</p>
-                </div>
-              </Reveal>
+      <div className={cn(section, "grid items-center gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14")}>
+        <Reveal className="flex flex-col items-start">
+          <p className="text-xs font-semibold tracking-wide text-[#3538CD] uppercase">Integrations</p>
+          <h2 className={cn("mt-2 text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>
+            Works with the tools you already use
+          </h2>
+          <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>
+            Upload a file once, or connect a source and your reports refresh on their own. No exports, no copy-paste.
+          </p>
+          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#334155]">
+            {[
+              "Connected reports refresh every hour",
+              "Read-only access: Darshak never changes your data",
+              "Email a file to a report's address to update it",
+            ].map((s) => (
+              <li key={s} className="flex items-start gap-2">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#3538CD]" />
+                {s}
+              </li>
             ))}
-          </div>
+          </ul>
+        </Reveal>
+
+        <TCard className="divide-y divide-[#E2E8F0]">
+          {integrationGroups.map((g, n) => (
+            <Reveal key={g.group} delay={n * 60} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+              <p className="w-32 shrink-0 text-xs font-medium text-[#64748B]">{g.group}</p>
+              <div className="flex flex-wrap gap-2">
+                {g.items.map((i) => (
+                  <span
+                    key={i.name}
+                    className={cn("inline-flex items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-white py-1 pr-3 pl-1 text-sm font-medium", heading)}
+                  >
+                    <BrandLogo brand={i.brand} size="sm" className="size-7 border-0 [&_svg]:size-[18px]" />
+                    {i.name}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
+          ))}
         </TCard>
       </div>
     </section>

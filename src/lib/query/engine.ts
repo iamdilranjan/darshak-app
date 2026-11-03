@@ -73,6 +73,8 @@ export type KpiTrend = {
   previous: string | null;
   // Set for date-range comparisons, where current/previous aren't single months.
   labels?: { current: string; previous: string };
+  // The month we wanted to compare with but the data doesn't reach (e.g. a year back).
+  missing?: string;
 };
 
 export type BoxStats = { label: string; min: number; q1: number; median: number; q3: number; max: number; outliers: number; n: number };
@@ -422,6 +424,7 @@ function monthlyTrend(
     change: prevValue ? (last - prevValue) / Math.abs(prevValue) : null,
     current,
     previous: prevValue === null ? null : previous,
+    ...(prevValue === null && previous ? { missing: previous } : {}),
   };
 }
 

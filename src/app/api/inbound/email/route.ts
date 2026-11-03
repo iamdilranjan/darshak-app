@@ -2,6 +2,7 @@
 import { saveCsvDataset } from "@/lib/connectors/ingest";
 import { toCsv, type DataSource } from "@/lib/connectors/rules";
 import { parseFile, type ColumnInfo } from "@/lib/datasets/parse";
+import { senderVerified } from "@/lib/email/sender-auth";
 import { sameSecret } from "@/lib/secret-compare";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,6 +18,7 @@ type InboundEmail = {
   ToFull?: { Email?: string }[];
   To?: string;
   Attachments?: Attachment[];
+  Headers?: { Name?: string; Value?: string }[];
 };
 
 // The inbound-email provider (Postmark's JSON format) calls this for every email sent
@@ -46,6 +48,10 @@ export async function POST(request: Request) {
   const { data: people } = editors.length ? await supabase.from("profiles").select("email").in("id", editors) : { data: [] };
   if (!sender || !(people ?? []).some((p) => p.email.toLowerCase() === sender)) {
     return Response.json({ ok: false, reason: "Sender is not an editor in this workspace." });
+  }
+  // The From header is easy to fake; the sender's domain must have passed SPF, DKIM or DMARC.
+  if (!senderVerified(sender, email.Headers)) {
+    return Response.json({ ok: false, reason: "Couldn't verify the sender (SPF/DKIM/DMARC)." });
   }
 
   const file = (email.Attachments ?? []).find((a) => a.Name && FILE_TYPES.test(a.Name) && a.Content);
