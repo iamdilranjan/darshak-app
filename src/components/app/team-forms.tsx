@@ -10,13 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
-export const ROLE_TEXT = {
-  owner: "Owner — everything, including billing",
-  admin: "Admin — invite people, settings, AI key",
-  member: "Member — add data, edit reports, share, AI",
-  viewer: "Viewer — only views reports and asks the AI",
-} as const;
-
 type InvitableRole = "admin" | "member" | "viewer";
 
 export function InviteForm({ orgId, workspaceName, full }: { orgId: string; workspaceName: string; full: boolean }) {

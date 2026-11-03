@@ -24,11 +24,12 @@ export async function ensureReport({
   columns: ColumnInfo[];
 }): Promise<Dashboard> {
   const supabase = createClient();
+  // ignoreDuplicates: a second caller gets no row back (not a 409) and reads the existing one.
   const { data: created, error } = await supabase
     .from("dashboards")
-    .insert({ org_id: orgId, dataset_id: datasetId, name })
+    .upsert({ org_id: orgId, dataset_id: datasetId, name }, { onConflict: "dataset_id", ignoreDuplicates: true })
     .select("id")
-    .single();
+    .maybeSingle();
 
   if (error || !created) {
     const { data: existing } = await supabase
