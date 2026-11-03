@@ -237,22 +237,35 @@ function Audiences() {
           </h2>
           <p className={cn("text-[15px] leading-relaxed", body)}>Ask the question you already have. Darshak does the spreadsheet work.</p>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {audiences.map((a, i) => (
-            <Reveal key={a.who} delay={i * 60}>
-              <TCard className="flex h-full flex-col p-5">
-                <IconBox>
-                  <a.icon />
-                </IconBox>
-                <h3 className={cn("mt-4 text-[15px] font-semibold", heading)}>{a.who}</h3>
-                <p className="mt-3 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#334155]">
-                  &ldquo;{a.ask}&rdquo;
-                </p>
-                <p className={cn("mt-3 text-[13px] leading-relaxed", body)}>{a.get}</p>
-              </TCard>
-            </Reveal>
-          ))}
-        </div>
+        {/* Each row reads as a short conversation: who asks, what they ask, what they get. */}
+        <TCard className="mt-8 overflow-hidden">
+          <div className="hidden grid-cols-[220px_1fr_1fr] gap-6 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5 text-xs font-medium text-[#64748B] md:grid">
+            <span>Who</span>
+            <span>They ask</span>
+            <span>Darshak gives them</span>
+          </div>
+          <ul className="divide-y divide-[#E2E8F0]">
+            {audiences.map((a, i) => (
+              <li key={a.who}>
+                <Reveal delay={i * 60} className="grid gap-3 px-5 py-4 md:grid-cols-[220px_1fr_1fr] md:items-center md:gap-6">
+                  <div className="flex items-center gap-3">
+                    <IconBox>
+                      <a.icon />
+                    </IconBox>
+                    <h3 className={cn("text-[15px] font-semibold", heading)}>{a.who}</h3>
+                  </div>
+                  <p className="w-fit max-w-full rounded-[10px] rounded-bl-[2px] bg-[#EAEDF7] px-3.5 py-2 text-[14px] text-[#26289A]">
+                    {a.ask}
+                  </p>
+                  <p className={cn("flex items-start gap-2 text-[14px] leading-relaxed", body)}>
+                    <ArrowRightIcon className="mt-1 size-3.5 shrink-0 text-[#3538CD]" />
+                    {a.get}
+                  </p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </TCard>
       </div>
     </section>
   );
