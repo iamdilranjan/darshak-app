@@ -73,6 +73,18 @@ const audiences = [
   },
 ];
 
+const plans = Object.values(PLANS);
+// One line per difference; true shows a tick.
+const pricingRows: { label: string; value: (p: (typeof plans)[number]) => string | true }[] = [
+  { label: "Reports", value: (p) => p.limits.reports.toLocaleString("en-IN") },
+  { label: "People in the workspace", value: (p) => p.limits.members.toLocaleString("en-IN") },
+  { label: "AI answers a day", value: (p) => p.limits.aiDaily.toLocaleString("en-IN") },
+  { label: "Files, Sheets, databases and apps", value: () => true },
+  { label: "Automations and alerts", value: () => true },
+  { label: "Share links and PDF export", value: () => true },
+  { label: "Support", value: (p) => (p.id === "free" ? "Email" : p.id === "pro" ? "Priority email" : "Onboarding help") },
+];
+
 const faqs = [
   { q: "Do I need to know SQL, formulas or coding?", a: "No. Add your data and ask in plain English, Hindi or Hinglish. Every chart shows the calculation behind it, so you can check it." },
   {
@@ -388,47 +400,68 @@ function Pricing() {
           title="Simple plans for every stage"
           text="Per workspace, billed monthly. Prices exclude GST. Start free, no card needed."
         />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {Object.values(PLANS).map((p, i) => {
-            const pro = p.id === "pro";
-            return (
-              <Reveal key={p.id} delay={i * 80}>
-                <TCard className={cn("flex h-full flex-col", pro && "border-[#0F172A] ring-1 ring-[#0F172A]")}>
-                  <div className="border-b border-[#E2E8F0] px-6 py-5">
-                    <div className="flex items-center justify-between">
-                      <h3 className={cn("text-lg font-semibold", heading)}>{p.name}</h3>
-                      {pro && <span className="rounded-[5px] bg-[#0F172A] px-2 py-0.5 text-[11px] font-medium text-white">Most popular</span>}
-                    </div>
-                    <p className="mt-1 text-sm text-[#64748B]">{p.blurb}</p>
-                    <p className={cn("mt-4 text-[34px] font-bold tracking-tight", heading)}>
-                      {p.price}
-                      <span className="text-sm font-normal text-[#64748B]"> / month</span>
-                    </p>
-                  </div>
-                  <ul className="flex flex-1 flex-col gap-2.5 px-6 py-5 text-sm text-[#0F172A]">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex gap-2.5">
-                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#0F172A]" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="px-6 pb-6">
-                    <Link
-                      href="/login"
-                      className={cn(
-                        "inline-flex h-10 w-full items-center justify-center rounded-[5px] text-sm font-medium transition-colors",
-                        pro ? "bg-[#3538CD] text-white hover:bg-[#2A2DA8]" : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#F1F5F9]",
-                      )}
+        <Reveal>
+          <TCard className="mt-12 overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-sm">
+              <caption className="sr-only">Darshak plans compared</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="w-[28%] px-6 pt-6 pb-5 text-left align-bottom font-normal">
+                    <span className="text-xs font-medium text-[#64748B]">Prices per workspace, per month</span>
+                  </th>
+                  {plans.map((p) => (
+                    <th
+                      key={p.id}
+                      scope="col"
+                      className={cn("relative px-6 pt-6 pb-5 text-left align-top font-normal", p.id === "pro" && "bg-[#F5F6FD]")}
                     >
-                      {p.id === "free" ? "Start free" : `Choose ${p.name}`}
-                    </Link>
-                  </div>
-                </TCard>
-              </Reveal>
-            );
-          })}
-        </div>
+                      {p.id === "pro" && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-[#3538CD]" />}
+                      <span className="flex items-center gap-2">
+                        <span className={cn("text-base font-semibold", heading)}>{p.name}</span>
+                        {p.id === "pro" && <span className="rounded-[4px] bg-[#3538CD] px-1.5 py-0.5 text-[10px] font-semibold text-white">Popular</span>}
+                      </span>
+                      <span className="mt-1 block min-h-10 text-[13px] leading-snug text-[#64748B]">{p.blurb}</span>
+                      <span className={cn("mt-3 block text-[30px] font-bold tracking-tight", heading)}>
+                        {p.price}
+                        <span className="text-sm font-normal text-[#64748B]"> / month</span>
+                      </span>
+                      <Link
+                        href="/login"
+                        className={cn(
+                          "mt-4 inline-flex h-10 w-full items-center justify-center rounded-[5px] text-sm font-medium transition-colors",
+                          p.id === "pro" ? "bg-[#3538CD] text-white hover:bg-[#2A2DA8]" : "border border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9]",
+                        )}
+                      >
+                        {p.id === "free" ? "Start free" : `Choose ${p.name}`}
+                      </Link>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {pricingRows.map((row) => (
+                  <tr key={row.label} className="border-t border-[#E2E8F0]">
+                    <th scope="row" className="px-6 py-3.5 text-left font-normal text-[#334155]">
+                      {row.label}
+                    </th>
+                    {plans.map((p) => {
+                      const v = row.value(p);
+                      return (
+                        <td key={p.id} className={cn("px-6 py-3.5", p.id === "pro" && "bg-[#F5F6FD]")}>
+                          {v === true ? (
+                            <CheckIcon className="size-4 text-[#3538CD]" aria-label="Included" />
+                          ) : (
+                            <span className={cn("font-medium", heading)}>{v}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TCard>
+        </Reveal>
       </div>
     </section>
   );
