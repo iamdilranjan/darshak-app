@@ -350,19 +350,30 @@ function HowItWorks() {
             <ArrowRightIcon className="size-4" />
           </Link>
         </div>
-        <TCard className="mt-10 grid divide-y divide-[#E2E8F0] md:grid-cols-3 md:divide-x md:divide-y-0">
-          {steps.map((s) => (
-            <div key={s.n} className="flex flex-col p-6 sm:p-7">
-              <span className="text-[44px] leading-none font-bold text-[#C9CBF2] tabular-nums">{s.n}</span>
-              <h3 className={cn("mt-5 text-lg font-semibold", heading)}>{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">{s.text}</p>
-              <p className="mt-6 flex items-center gap-2 border-t border-dashed border-[#E2E8F0] pt-4 text-[13px] text-[#0F172A]">
-                <CheckIcon className="size-4 shrink-0 text-[#139411]" />
-                {s.proof}
-              </p>
-            </div>
+        {/* A timeline: numbered stops on one line (a vertical line on phones). */}
+        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+          <span aria-hidden="true" className="absolute top-5 bottom-5 left-5 w-px bg-[#E2E8F0] md:top-5 md:right-[calc(33.333%-2.6rem)] md:bottom-auto md:left-5 md:h-px md:w-auto" />
+          {steps.map((s, i) => (
+            <li key={s.n} className="relative pl-16 md:pl-0">
+              <Reveal delay={i * 100}>
+                <span
+                  className={cn(
+                    "absolute top-0 left-0 flex size-10 items-center justify-center rounded-full border text-sm font-semibold ring-[6px] ring-white md:relative",
+                    i === steps.length - 1 ? "border-[#3538CD] bg-[#3538CD] text-white" : "border-[#C9CBF2] bg-white text-[#3538CD]",
+                  )}
+                >
+                  {s.n}
+                </span>
+                <h3 className={cn("text-lg font-semibold md:mt-6", heading)}>{s.title}</h3>
+                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[#64748B]">{s.text}</p>
+                <p className="mt-4 inline-flex items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px] text-[#0F172A]">
+                  <CheckIcon className="size-3.5 shrink-0 text-[#139411]" />
+                  {s.proof}
+                </p>
+              </Reveal>
+            </li>
           ))}
-        </TCard>
+        </ol>
       </div>
     </section>
   );
