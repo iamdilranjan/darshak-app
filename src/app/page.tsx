@@ -115,14 +115,20 @@ export default function Home() {
   );
 }
 
-function SectionTitle({ title, text, center = true }: { title: string; text: string; center?: boolean }) {
+// Every section opens the same way: a small label, the title, one line of context.
+function SectionHeading({ eyebrow, title, text, className }: { eyebrow: string; title: string; text: string; className?: string }) {
   return (
-    <Reveal className={cn("flex max-w-2xl flex-col gap-3", center ? "mx-auto items-center text-center" : "items-start")}>
-      <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>{title}</h2>
-      <p className={cn("text-[15px] leading-relaxed", body)}>{text}</p>
-    </Reveal>
+    <div className={cn("flex max-w-2xl flex-col items-start", className)}>
+      <p className="text-xs font-semibold tracking-wide text-[#3538CD] uppercase">{eyebrow}</p>
+      <h2 className={cn("mt-2 text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>{title}</h2>
+      <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>{text}</p>
+    </div>
   );
 }
+
+// Sections alternate grey (the page) and white (banded with hairlines), all with the same padding.
+const band = "scroll-mt-16 border-y border-[#E2E8F0] bg-white";
+const pad = "py-20";
 
 function Hero() {
   return (
@@ -188,15 +194,13 @@ function Hero() {
 function Sources() {
   return (
     <section id="integrations" className="scroll-mt-16">
-      <div className={cn(section, "grid items-center gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14")}>
+      <div className={cn(section, pad, "grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14")}>
         <Reveal className="flex flex-col items-start">
-          <p className="text-xs font-semibold tracking-wide text-[#3538CD] uppercase">Integrations</p>
-          <h2 className={cn("mt-2 text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>
-            Works with the tools you already use
-          </h2>
-          <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>
-            Upload a file once, or connect a source and your reports refresh on their own. No exports, no copy-paste.
-          </p>
+          <SectionHeading
+            eyebrow="Integrations"
+            title="Works with the tools you already use"
+            text="Upload a file once, or connect a source and your reports refresh on their own. No exports, no copy-paste."
+          />
           <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#334155]">
             {[
               "Connected reports refresh every hour",
@@ -236,14 +240,13 @@ function Sources() {
 
 function Audiences() {
   return (
-    <section aria-labelledby="audiences-title" className="pb-16">
-      <div className={section}>
-        <div className="flex max-w-2xl flex-col gap-3">
-          <h2 id="audiences-title" className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>
-            Built for people who run the business, not data teams
-          </h2>
-          <p className={cn("text-[15px] leading-relaxed", body)}>Ask the question you already have. Darshak does the spreadsheet work.</p>
-        </div>
+    <section className={band}>
+      <div className={cn(section, pad)}>
+        <SectionHeading
+          eyebrow="Who it's for"
+          title="Built for people who run the business, not data teams"
+          text="Ask the question you already have. Darshak does the spreadsheet work."
+        />
         {/* Each row reads as a short conversation: who asks, what they ask, what they get. */}
         <TCard className="mt-8 overflow-hidden">
           <div className="hidden grid-cols-[220px_1fr_1fr] gap-6 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5 text-xs font-medium text-[#64748B] md:grid">
@@ -280,12 +283,9 @@ function Audiences() {
 
 function Features() {
   return (
-    <section id="features" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
-      <div className={cn(section, "py-20")}>
-        <div className="flex max-w-2xl flex-col gap-3">
-          <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>Everything you&apos;d ask an analyst for</h2>
-          <p className={cn("text-[15px] leading-relaxed", body)}>Scroll to see each part the way it looks in Darshak.</p>
-        </div>
+    <section id="features" className="scroll-mt-16">
+      <div className={cn(section, pad)}>
+        <SectionHeading eyebrow="Features" title="Everything you'd ask an analyst for" text="Scroll to see each part the way it looks in Darshak." />
         <div className="mt-6 lg:mt-0">
           <FeatureTabs />
         </div>
@@ -337,13 +337,14 @@ function HowItWorks() {
     { n: "3", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share a link or a PDF with your team.", proof: "Summary emailed · 9:00 AM" },
   ];
   return (
-    <section id="how-it-works" className="scroll-mt-16">
-      <div className={cn(section, "py-20")}>
+    <section id="how-it-works" className={band}>
+      <div className={cn(section, pad)}>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>From spreadsheet to decision in three steps</h2>
-            <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>No setup and no data team. If you can open Excel, you can use Darshak.</p>
-          </div>
+          <SectionHeading
+            eyebrow="How it works"
+            title="From spreadsheet to decision in three steps"
+            text="No setup and no data team. If you can open Excel, you can use Darshak."
+          />
           <Link href="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#3538CD] hover:underline">
             Try it with your data
             <ArrowRightIcon className="size-4" />
@@ -369,9 +370,13 @@ function HowItWorks() {
 
 function Pricing() {
   return (
-    <section id="pricing" className="scroll-mt-16 border-y border-[#E2E8F0] bg-white">
-      <div className={cn(section, "py-20")}>
-        <SectionTitle title="Simple plans for every stage" text="Per workspace, billed monthly. Prices exclude GST. Start free — no card needed." />
+    <section id="pricing" className="scroll-mt-16">
+      <div className={cn(section, pad)}>
+        <SectionHeading
+          eyebrow="Pricing"
+          title="Simple plans for every stage"
+          text="Per workspace, billed monthly. Prices exclude GST. Start free, no card needed."
+        />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {Object.values(PLANS).map((p, i) => {
             const pro = p.id === "pro";
@@ -428,13 +433,14 @@ function Security() {
     { label: "AI training on your data", detail: "Your business data stays yours", value: "Never", good: true },
   ];
   return (
-    <section id="security" className="scroll-mt-16">
-      <div className={cn(section, "grid items-center gap-12 py-20 lg:grid-cols-[1fr_1.2fr]")}>
+    <section id="security" className={band}>
+      <div className={cn(section, pad, "grid items-center gap-12 lg:grid-cols-[1fr_1.2fr]")}>
         <Reveal>
-          <h2 className={cn("text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>Built to be trusted with real business data</h2>
-          <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>
-            Bring your actual sales, ledgers and payments. Every workspace is sealed off from every other, and you decide who sees what.
-          </p>
+          <SectionHeading
+            eyebrow="Security"
+            title="Built to be trusted with real business data"
+            text="Bring your actual sales, ledgers and payments. Every workspace is sealed off from every other, and you decide who sees what."
+          />
           <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#0F172A]">
             {["Delete any report and its file goes with it", "Hosted on trusted cloud infrastructure", "Written for India's DPDP Act, 2023"].map((t) => (
               <li key={t} className="flex items-start gap-2.5">
@@ -488,9 +494,9 @@ function Security() {
 
 function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-[#E2E8F0] bg-white">
-      <div className={cn(section, "grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]")}>
-        <SectionTitle center={false} title="Questions, answered" text="Can't find what you're looking for? Write to us and we'll reply within a day." />
+    <section id="faq" className="scroll-mt-16">
+      <div className={cn(section, pad, "grid gap-10 lg:grid-cols-[1fr_1.5fr]")}>
+        <SectionHeading eyebrow="FAQ" title="Questions, answered" text="Can't find what you're looking for? Write to us and we'll reply within a day." />
         <TCard className="px-5">
           <Accordion className="w-full">
             {faqs.map((f) => (
@@ -508,8 +514,8 @@ function Faq() {
 
 function Cta() {
   return (
-    <section className="border-t border-[#E2E8F0]">
-      <div className={cn(section, "py-16")}>
+    <section className="border-t border-[#E2E8F0] bg-white">
+      <div className={cn(section, pad)}>
         <Reveal>
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[8px] bg-[#3538CD] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
             <div
