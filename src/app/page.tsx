@@ -2,49 +2,22 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   BriefcaseBusinessIcon,
-  CalendarRangeIcon,
-  ChartColumnIcon,
   CheckIcon,
-  DownloadIcon,
-  LanguagesIcon,
-  Link2Icon,
-  MergeIcon,
-  MessageSquareTextIcon,
   LandmarkIcon,
-  PlayIcon,
   ShieldCheckIcon,
   ShoppingBagIcon,
   UsersIcon,
 } from "lucide-react";
 
-import { BrandLogo } from "@/components/connectors/brand-logo";
-import { FeatureTabs } from "@/components/marketing/feature-tabs";
-import { ProductPreview } from "@/components/marketing/product-preview";
+import { ProductTour } from "@/components/marketing/product-tour";
+import { Hero } from "@/components/marketing/hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { IconBox, TCard, TCardHeader } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-
-// Sources grouped the way a business thinks about them.
-const integrationGroups: { group: string; items: { brand: string; name: string }[] }[] = [
-  { group: "Files and sheets", items: [{ brand: "upload", name: "Excel & CSV" }, { brand: "gsheet", name: "Google Sheets" }] },
-  { group: "Accounting", items: [{ brand: "tally", name: "Tally" }, { brand: "zoho_books", name: "Zoho Books" }] },
-  {
-    group: "Sales and payments",
-    items: [
-      { brand: "shopify", name: "Shopify" },
-      { brand: "woocommerce", name: "WooCommerce" },
-      { brand: "razorpay", name: "Razorpay" },
-    ],
-  },
-  { group: "Website", items: [{ brand: "google_analytics", name: "Google Analytics" }] },
-  { group: "Databases", items: [{ brand: "postgres", name: "PostgreSQL" }, { brand: "mysql", name: "MySQL" }] },
-];
-
 
 const audiences = [
   {
@@ -113,9 +86,8 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
-        <Sources />
-        <Audiences />
         <Features />
+        <Audiences />
         <HowItWorks />
         <Pricing />
         <Security />
@@ -142,111 +114,27 @@ function SectionHeading({ eyebrow, title, text, className }: { eyebrow: string; 
 const band = "scroll-mt-16 border-y border-[#E2E8F0] bg-white";
 const pad = "py-20";
 
-function Hero() {
+function MoreFeatures() {
+  const items = [
+    { title: "Ask in your language", text: "Type or speak in English, Hindi or Hinglish." },
+    { title: "Morning summaries", text: "Daily, weekly or monthly emails with KPIs and a short note." },
+    { title: "Alerts", text: "Hear about it when a number crosses a line or moves sharply." },
+    { title: "Join two reports", text: "Sales and Products together, matched on a shared column." },
+    { title: "Comments and roles", text: "@mention teammates; give clients view-only access." },
+    { title: "Email a file in", text: "Send a spreadsheet to a report's address to update it." },
+  ];
   return (
-    <section className="border-b border-[#E2E8F0] bg-white">
-      <div className={cn(section, "grid items-center gap-12 py-14 lg:grid-cols-[1fr_1.15fr] lg:py-20")}>
-        <div className="flex flex-col items-start">
-          <h1 style={{ animationDelay: "80ms" }} className={cn("animate-fade-up text-4xl leading-[1.12] font-bold tracking-tight sm:text-[46px]", heading)}>
-            Know what changed in your business — <span className="text-[#3538CD] underline decoration-[#3538CD]/25 decoration-[6px] underline-offset-[10px]">and why</span>
-          </h1>
-          <p style={{ animationDelay: "160ms" }} className={cn("mt-5 max-w-lg animate-fade-up text-base leading-relaxed", body)}>
-            Connect Excel, Tally, Shopify or your database. Darshak builds the report, explains every change in plain language, and sends
-            your team a summary every morning.
-          </p>
-          <div style={{ animationDelay: "240ms" }} className="mt-8 flex w-full animate-fade-up flex-col gap-3 sm:w-auto sm:flex-row">
-            <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-[5px] px-5")}>
-              Start free
-              <ArrowRightIcon />
-            </Link>
-            <Link
-              href="#how-it-works"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9]"
-            >
-              <PlayIcon className="size-4 text-[#3538CD]" />
-              See how it works
-            </Link>
+    <div className="mt-20 border-t border-[#E2E8F0] pt-12">
+      <h3 className={cn("text-lg font-semibold", heading)}>Also in every plan</h3>
+      <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((m) => (
+          <div key={m.title}>
+            <dt className={cn("text-[15px] font-semibold", heading)}>{m.title}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-[#64748B]">{m.text}</dd>
           </div>
-          <ul style={{ animationDelay: "280ms" }} className="mt-4 flex animate-fade-up flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-[#64748B]">
-            {["Free plan, no credit card", "Ready in 2 minutes", "English, Hindi or Hinglish"].map((s) => (
-              <li key={s} className="flex items-center gap-1.5">
-                <CheckIcon className="size-3.5 text-[#3538CD]" />
-                {s}
-              </li>
-            ))}
-          </ul>
-          <div style={{ animationDelay: "320ms" }} className="mt-8 grid w-full max-w-md animate-fade-up grid-cols-3 divide-x divide-[#E2E8F0] rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC]">
-            {[
-              { v: "10", l: "data sources" },
-              { v: "20+", l: "chart types" },
-              { v: "₹ L / Cr", l: "Indian format" },
-            ].map((s) => (
-              <div key={s.l} className="px-3 py-2.5">
-                <p className={cn("text-base font-bold", heading)}>{s.v}</p>
-                <p className="text-xs text-[#64748B]">{s.l}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ animationDelay: "200ms" }} className="relative animate-fade-up">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-4 rounded-[10px] bg-[#F3F4FC] [background-image:radial-gradient(rgba(53,56,205,0.16)_1px,transparent_1px)] [background-size:16px_16px] sm:-inset-6"
-          />
-          <div className="relative">
-            <ProductPreview />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Sources() {
-  return (
-    <section id="integrations" className="scroll-mt-16">
-      <div className={cn(section, pad, "grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14")}>
-        <Reveal className="flex flex-col items-start">
-          <SectionHeading
-            eyebrow="Integrations"
-            title="Works with the tools you already use"
-            text="Upload a file once, or connect a source and your reports refresh on their own. No exports, no copy-paste."
-          />
-          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#334155]">
-            {[
-              "Connected reports refresh every hour",
-              "Read-only access: Darshak never changes your data",
-              "Email a file to a report's address to update it",
-            ].map((s) => (
-              <li key={s} className="flex items-start gap-2">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#3538CD]" />
-                {s}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <TCard className="divide-y divide-[#E2E8F0]">
-          {integrationGroups.map((g, n) => (
-            <Reveal key={g.group} delay={n * 60} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
-              <p className="w-32 shrink-0 text-xs font-medium text-[#64748B]">{g.group}</p>
-              <div className="flex flex-wrap gap-2">
-                {g.items.map((i) => (
-                  <span
-                    key={i.name}
-                    className={cn("inline-flex items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-white py-1 pr-3 pl-1 text-sm font-medium", heading)}
-                  >
-                    <BrandLogo brand={i.brand} size="sm" className="size-7 border-0 [&_svg]:size-[18px]" />
-                    {i.name}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          ))}
-        </TCard>
-      </div>
-    </section>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -297,48 +185,15 @@ function Features() {
   return (
     <section id="features" className="scroll-mt-16">
       <div className={cn(section, pad)}>
-        <SectionHeading eyebrow="Features" title="Everything you'd ask an analyst for" text="Scroll to see each part the way it looks in Darshak." />
-        <div className="mt-6 lg:mt-0">
-          <FeatureTabs />
-        </div>
-        <AlsoIncluded />
+        <SectionHeading
+          eyebrow="Product"
+          title="Everything you'd ask an analyst for"
+          text="These are real Darshak screens, shown with sample sales data."
+        />
+        <ProductTour />
+        <MoreFeatures />
       </div>
     </section>
-  );
-}
-
-// Each extra shown as a tiny piece of the real UI rather than an icon.
-function AlsoIncluded() {
-  const items: { icon: typeof CheckIcon; title: string; text: string }[] = [
-    { icon: LanguagesIcon, title: "Hindi, English, Hinglish", text: "Type or speak your question the way you'd say it." },
-    { icon: ChartColumnIcon, title: "20+ charts and an India map", text: "Funnels, waterfalls, heatmaps and state-wise maps." },
-    { icon: MergeIcon, title: "Join two reports", text: "Sales + Products, matched on a shared column." },
-    { icon: CalendarRangeIcon, title: "Compare any period", text: "Against last month, last year or any date range." },
-    { icon: MessageSquareTextIcon, title: "Comments and @mentions", text: "Discuss a number right where it's shown." },
-    { icon: ShieldCheckIcon, title: "Roles and view-only access", text: "Owner, admin, member or viewer for each person." },
-    { icon: DownloadIcon, title: "Excel and CSV export", text: "Take any chart's numbers into a spreadsheet." },
-    { icon: Link2Icon, title: "Read-only share links", text: "Send a client the charts, never the raw file." },
-  ];
-  return (
-    <div className="mt-20 grid gap-10 border-t border-[#E2E8F0] pt-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
-      <div>
-        <h3 className={cn("text-xl font-semibold", heading)}>Also in every plan</h3>
-        <p className={cn("mt-2 text-sm leading-relaxed", body)}>No add-ons and no per-feature pricing. The free plan gets all of it too.</p>
-      </div>
-      <ul className="grid gap-x-10 sm:grid-cols-2">
-        {items.map((m, i) => (
-          <li key={m.title} className="border-t border-[#E2E8F0]">
-            <Reveal delay={(i % 2) * 60} className="flex gap-3 py-4">
-              <m.icon className="mt-0.5 size-[18px] shrink-0 text-[#3538CD]" aria-hidden="true" />
-              <div>
-                <p className={cn("text-[15px] font-semibold", heading)}>{m.title}</p>
-                <p className="mt-0.5 text-sm text-[#64748B]">{m.text}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -349,7 +204,7 @@ function HowItWorks() {
     { n: "3", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share a link or a PDF with your team.", proof: "Summary emailed · 9:00 AM" },
   ];
   return (
-    <section id="how-it-works" className={band}>
+    <section id="how-it-works" className="scroll-mt-16">
       <div className={cn(section, pad)}>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <SectionHeading
@@ -393,7 +248,7 @@ function HowItWorks() {
 
 function Pricing() {
   return (
-    <section id="pricing" className="scroll-mt-16">
+    <section id="pricing" className={band}>
       <div className={cn(section, pad)}>
         <SectionHeading
           eyebrow="Pricing"
@@ -477,7 +332,7 @@ function Security() {
     { label: "AI training on your data", detail: "Your business data stays yours", value: "Never", good: true },
   ];
   return (
-    <section id="security" className={band}>
+    <section id="security" className="scroll-mt-16">
       <div className={cn(section, pad, "grid items-center gap-12 lg:grid-cols-[1fr_1.2fr]")}>
         <Reveal>
           <SectionHeading
@@ -538,7 +393,7 @@ function Security() {
 
 function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16">
+    <section id="faq" className={band}>
       <div className={cn(section, pad, "grid gap-10 lg:grid-cols-[1fr_1.5fr]")}>
         <SectionHeading eyebrow="FAQ" title="Questions, answered" text="Can't find what you're looking for? Write to us and we'll reply within a day." />
         <TCard className="px-5">
@@ -558,14 +413,10 @@ function Faq() {
 
 function Cta() {
   return (
-    <section className="border-t border-[#E2E8F0] bg-white">
+    <section>
       <div className={cn(section, pad)}>
         <Reveal>
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[8px] bg-[#3538CD] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
-            <div
-              aria-hidden="true"
-              className="absolute inset-y-0 right-0 w-1/2 [background-image:radial-gradient(rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:linear-gradient(90deg,transparent,#000)]"
-            />
             <div className="relative">
               <h2 className="text-2xl font-bold tracking-tight sm:text-[30px]">Start understanding your business today</h2>
               <p className="mt-1.5 text-sm text-white/80">Free workspace in under a minute. No credit card, no setup, no data team.</p>
