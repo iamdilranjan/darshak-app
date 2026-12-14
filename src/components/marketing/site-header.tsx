@@ -19,12 +19,13 @@ const links = [
 ];
 
 const lightButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F1F5F9]";
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-[#E2E8F0] bg-white px-4 text-[15px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]";
 const primaryButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#3538CD] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#2A2DA8]";
+  "inline-flex h-10 items-center justify-center gap-1.5 rounded-[6px] bg-[#3538CD] px-4 text-[15px] font-medium text-white transition-colors hover:bg-[#2A2DA8]";
 
-// Template-style topbar: logo, the page's sections in one grouped bar (the one in view is
-// marked), and the two account actions. Gains a soft shadow once the page scrolls.
+// Topbar: logo, the page's sections as plain links (the one in view underlined), and the
+// account actions. On the home page it sits on the hero's tint until the page scrolls,
+// then turns white with a hairline.
 export function SiteHeader() {
   const onHome = usePathname() === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -55,14 +56,14 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b bg-white transition-shadow",
-        scrolled ? "border-[#E2E8F0] shadow-[0px_4px_4px_0px_rgba(219,219,219,0.25)]" : "border-transparent",
+        "sticky top-0 z-40 border-b transition-colors duration-200",
+        scrolled || !onHome ? "border-[#E2E8F0] bg-white/95 backdrop-blur" : "border-transparent bg-[#F1F2FD]",
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center gap-8 px-4 sm:px-6">
         <Logo />
 
-        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] p-1 md:flex">
+        <nav aria-label="Main" className="hidden h-full items-center gap-7 md:flex">
           {links.map((l) => {
             const current = onHome && active === l.id;
             return (
@@ -71,8 +72,9 @@ export function SiteHeader() {
                 href={`/#${l.id}`}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "rounded-[4px] px-3 py-1.5 text-sm font-medium transition-colors",
-                  current ? "bg-white text-[#0F172A] shadow-[0px_1px_2px_rgba(16,24,40,0.08)]" : "text-[#64748B] hover:text-[#0F172A]",
+                  "relative flex h-full items-center text-[15px] font-medium transition-colors",
+                  "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors",
+                  current ? "text-[#0F172A] after:bg-[#3538CD]" : "text-[#475569] after:bg-transparent hover:text-[#0F172A]",
                 )}
               >
                 {l.label}
@@ -81,8 +83,8 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 md:ml-0 md:flex">
-          <Link href="/login" className={lightButton}>
+        <div className="ml-auto hidden items-center gap-5 md:flex">
+          <Link href="/login" className="text-[15px] font-medium text-[#0F172A] transition-colors hover:text-[#3538CD]">
             Log in
           </Link>
           <Link href="/login" className={primaryButton}>
