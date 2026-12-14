@@ -163,6 +163,12 @@
   }
 }
 
+/* The app runs on a compact 14px base (set on <html>); the public landing page reads
+   better at the browser's normal 16px, so every rem-based size there scales up. */
+html:has(.marketing-page) {
+  font-size: 16px;
+}
+
 /* Loading placeholders: a soft light sweep across slate blocks */
 .skeleton {
   position: relative;

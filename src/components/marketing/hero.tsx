@@ -37,33 +37,33 @@ export function Hero() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div>
             <p className="text-sm font-medium text-[#3538CD]">For businesses that run on Excel, Tally and Shopify</p>
-            <h1 className="mt-4 text-[38px] leading-[1.08] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[52px]">
+            <h1 className="mt-4 text-[42px] leading-[1.08] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[62px]">
               Know what changed in your business, and why.
             </h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-[#475569]">
+            <p className="mt-5 max-w-xl text-[19px] leading-relaxed text-[#475569]">
               Add your data once. Darshak builds the report, explains every change in plain language, and emails your team a summary each
               morning.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-[6px] px-5 text-[15px]")}>
+              <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-[6px] px-5 text-base")}>
                 Start free
                 <ArrowRightIcon />
               </Link>
               <Link
                 href="#how-it-works"
-                className="inline-flex h-11 items-center justify-center rounded-[6px] border border-[#CBD0F3] bg-white px-5 text-[15px] font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                className="inline-flex h-11 items-center justify-center rounded-[6px] border border-[#CBD0F3] bg-white px-5 text-base font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
               >
                 See how it works
               </Link>
             </div>
-            <p className="mt-3 text-[13px] text-[#64748B]">Free plan. No credit card.</p>
+            <p className="mt-3 text-sm text-[#475569]">Free plan. No credit card.</p>
 
             <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-[#D6DAF5] border-t border-[#D6DAF5] pt-6">
               {facts.map((f) => (
                 <div key={f.label} className="px-4 first:pl-0">
                   <dt className="sr-only">{f.label}</dt>
                   <dd className="text-xl font-bold tracking-tight text-[#0F172A]">{f.value}</dd>
-                  <dd className="mt-1 text-xs leading-snug text-[#64748B]">{f.label}</dd>
+                  <dd className="mt-1 text-xs leading-snug text-[#475569]">{f.label}</dd>
                 </div>
               ))}
             </dl>

@@ -42,8 +42,8 @@ export function ProductTour() {
         <Reveal key={r.title} className={cn("grid items-center gap-8", !r.wide && "lg:grid-cols-[0.8fr_1.2fr] lg:gap-14")}>
           <div className={cn(r.wide ? "grid gap-x-14 gap-y-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-end" : i % 2 === 1 && "lg:order-2")}>
             <div>
-              <h3 className="text-[22px] leading-snug font-semibold tracking-tight text-[#0F172A]">{r.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-[#475569]">{r.text}</p>
+              <h3 className="text-[28px] leading-snug font-semibold tracking-tight text-[#0F172A]">{r.title}</h3>
+              <p className="mt-3 text-[17px] leading-relaxed text-[#475569]">{r.text}</p>
             </div>
             <ul className={cn("flex flex-col gap-2.5 text-sm text-[#334155]", !r.wide && "mt-5")}>
               {r.points.map((p) => (

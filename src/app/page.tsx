@@ -77,12 +77,12 @@ const faqs = [
 ];
 
 const heading = "text-[#0F172A]";
-const body = "text-[#64748B]";
+const body = "text-[#475569]";
 const section = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col bg-[#F8FAFC]">
+    <div className="marketing-page flex flex-1 flex-col bg-[#F8FAFC]">
       <SiteHeader />
       <main className="flex-1">
         <Hero />
@@ -103,9 +103,9 @@ export default function Home() {
 function SectionHeading({ eyebrow, title, text, className }: { eyebrow: string; title: string; text: string; className?: string }) {
   return (
     <div className={cn("flex max-w-2xl flex-col items-start", className)}>
-      <p className="text-xs font-semibold tracking-wide text-[#3538CD] uppercase">{eyebrow}</p>
-      <h2 className={cn("mt-2 text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]", heading)}>{title}</h2>
-      <p className={cn("mt-3 text-[15px] leading-relaxed", body)}>{text}</p>
+      <p className="text-sm font-semibold tracking-wide text-[#3538CD] uppercase">{eyebrow}</p>
+      <h2 className={cn("mt-3 text-[34px] leading-[1.1] font-bold tracking-[-0.025em] sm:text-[44px]", heading)}>{title}</h2>
+      <p className={cn("mt-3 text-[17px] leading-relaxed", body)}>{text}</p>
     </div>
   );
 }
@@ -129,8 +129,8 @@ function MoreFeatures() {
       <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((m) => (
           <div key={m.title}>
-            <dt className={cn("text-[15px] font-semibold", heading)}>{m.title}</dt>
-            <dd className="mt-1 text-sm leading-relaxed text-[#64748B]">{m.text}</dd>
+            <dt className={cn("text-[17px] font-semibold", heading)}>{m.title}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-[#475569]">{m.text}</dd>
           </div>
         ))}
       </dl>
@@ -149,7 +149,7 @@ function Audiences() {
         />
         {/* Each row reads as a short conversation: who asks, what they ask, what they get. */}
         <TCard className="mt-8 overflow-hidden">
-          <div className="hidden grid-cols-[220px_1fr_1fr] gap-6 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5 text-xs font-medium text-[#64748B] md:grid">
+          <div className="hidden grid-cols-[220px_1fr_1fr] gap-6 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5 text-xs font-medium text-[#475569] md:grid">
             <span>Who</span>
             <span>They ask</span>
             <span>Darshak gives them</span>
@@ -162,12 +162,12 @@ function Audiences() {
                     <IconBox>
                       <a.icon />
                     </IconBox>
-                    <h3 className={cn("text-[15px] font-semibold", heading)}>{a.who}</h3>
+                    <h3 className={cn("text-[17px] font-semibold", heading)}>{a.who}</h3>
                   </div>
-                  <p className="w-fit max-w-full rounded-[10px] rounded-bl-[2px] bg-[#EAEDF7] px-3.5 py-2 text-[14px] text-[#26289A]">
+                  <p className="w-fit max-w-full rounded-[10px] rounded-bl-[2px] bg-[#EAEDF7] px-3.5 py-2 text-[15px] text-[#26289A]">
                     {a.ask}
                   </p>
-                  <p className={cn("flex items-start gap-2 text-[14px] leading-relaxed", body)}>
+                  <p className={cn("flex items-start gap-2 text-[15px] leading-relaxed", body)}>
                     <ArrowRightIcon className="mt-1 size-3.5 shrink-0 text-[#3538CD]" />
                     {a.get}
                   </p>
@@ -232,8 +232,8 @@ function HowItWorks() {
                   {s.n}
                 </span>
                 <h3 className={cn("text-lg font-semibold md:mt-6", heading)}>{s.title}</h3>
-                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[#64748B]">{s.text}</p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px] text-[#0F172A]">
+                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-[#475569]">{s.text}</p>
+                <p className="mt-4 inline-flex items-center gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-sm text-[#0F172A]">
                   <CheckIcon className="size-3.5 shrink-0 text-[#139411]" />
                   {s.proof}
                 </p>
@@ -262,7 +262,7 @@ function Pricing() {
               <thead>
                 <tr>
                   <th scope="col" className="w-[28%] px-6 pt-6 pb-5 text-left align-bottom font-normal">
-                    <span className="text-xs font-medium text-[#64748B]">Prices per workspace, per month</span>
+                    <span className="text-xs font-medium text-[#475569]">Prices per workspace, per month</span>
                   </th>
                   {plans.map((p) => (
                     <th
@@ -275,10 +275,10 @@ function Pricing() {
                         <span className={cn("text-base font-semibold", heading)}>{p.name}</span>
                         {p.id === "pro" && <span className="rounded-[4px] bg-[#3538CD] px-1.5 py-0.5 text-[10px] font-semibold text-white">Popular</span>}
                       </span>
-                      <span className="mt-1 block min-h-10 text-[13px] leading-snug text-[#64748B]">{p.blurb}</span>
-                      <span className={cn("mt-3 block text-[30px] font-bold tracking-tight", heading)}>
+                      <span className="mt-1 block min-h-10 text-sm leading-snug text-[#475569]">{p.blurb}</span>
+                      <span className={cn("mt-3 block text-[34px] font-bold tracking-tight", heading)}>
                         {p.price}
-                        <span className="text-sm font-normal text-[#64748B]"> / month</span>
+                        <span className="text-sm font-normal text-[#475569]"> / month</span>
                       </span>
                       <Link
                         href="/login"
@@ -370,7 +370,7 @@ function Security() {
                 <li key={r.label} className="flex items-center gap-4 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className={cn("text-sm font-medium", heading)}>{r.label}</p>
-                    <p className="text-xs text-[#64748B]">{r.detail}</p>
+                    <p className="text-xs text-[#475569]">{r.detail}</p>
                   </div>
                   <span
                     className={cn(
@@ -400,8 +400,8 @@ function Faq() {
           <Accordion className="w-full">
             {faqs.map((f) => (
               <AccordionItem key={f.q} value={f.q}>
-                <AccordionTrigger className="py-4 text-left text-[15px] font-medium text-[#0F172A]">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-[#64748B]">{f.a}</AccordionContent>
+                <AccordionTrigger className="py-4 text-left text-[17px] font-medium text-[#0F172A]">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-[#475569]">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -418,7 +418,7 @@ function Cta() {
         <Reveal>
           <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[8px] bg-[#3538CD] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center">
             <div className="relative">
-              <h2 className="text-2xl font-bold tracking-tight sm:text-[30px]">Start understanding your business today</h2>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-[34px]">Start understanding your business today</h2>
               <p className="mt-1.5 text-sm text-white/80">Free workspace in under a minute. No credit card, no setup, no data team.</p>
             </div>
             <Link href="/login" className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-[5px] bg-white px-6 text-sm font-semibold text-[#3538CD] transition-colors hover:bg-[#F3F4FC]">
