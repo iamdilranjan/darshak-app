@@ -1,50 +1,18 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  BriefcaseBusinessIcon,
   CheckIcon,
-  LandmarkIcon,
-  ShieldCheckIcon,
-  ShoppingBagIcon,
-  UsersIcon,
 } from "lucide-react";
 
 import { ProductTour } from "@/components/marketing/product-tour";
 import { Hero } from "@/components/marketing/hero";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
-import { IconBox, TCard, TCardHeader } from "@/components/marketing/template-ui";
+import { TCard } from "@/components/marketing/template-ui";
 import { Reveal } from "@/components/motion/reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-
-const audiences = [
-  {
-    icon: BriefcaseBusinessIcon,
-    who: "Founders and owners",
-    ask: "Why is profit down this month?",
-    get: "A morning summary of what moved, and the one or two reasons behind it.",
-  },
-  {
-    icon: LandmarkIcon,
-    who: "Finance and accounts",
-    ask: "Which customers are overdue more than 60 days?",
-    get: "Tally and Zoho Books numbers as clean reports, in lakhs and crores.",
-  },
-  {
-    icon: ShoppingBagIcon,
-    who: "D2C and online sellers",
-    ask: "Kaunsa product sabse zyada return ho raha hai?",
-    get: "Shopify, WooCommerce and Razorpay in one place, with alerts when sales dip.",
-  },
-  {
-    icon: UsersIcon,
-    who: "Sales and operations teams",
-    ask: "Compare regions this quarter vs last quarter",
-    get: "One shared report for the team, with comments and a link for clients.",
-  },
-];
 
 const plans = Object.values(PLANS);
 // One line per difference; true shows a tick.
@@ -87,10 +55,8 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <Features />
-        <Audiences />
         <HowItWorks />
         <Pricing />
-        <Security />
         <Faq />
         <Cta />
       </main>
@@ -114,73 +80,6 @@ function SectionHeading({ eyebrow, title, text, className }: { eyebrow: string; 
 const band = "scroll-mt-16 border-y border-[#E2E8F0] bg-white";
 const pad = "py-20";
 
-function MoreFeatures() {
-  const items = [
-    { title: "Ask in your language", text: "Type or speak in English, Hindi or Hinglish." },
-    { title: "Morning summaries", text: "Daily, weekly or monthly emails with KPIs and a short note." },
-    { title: "Alerts", text: "Hear about it when a number crosses a line or moves sharply." },
-    { title: "Join two reports", text: "Sales and Products together, matched on a shared column." },
-    { title: "Comments and roles", text: "@mention teammates; give clients view-only access." },
-    { title: "Email a file in", text: "Send a spreadsheet to a report's address to update it." },
-  ];
-  return (
-    <div className="mt-20 border-t border-[#E2E8F0] pt-12">
-      <h3 className={cn("text-lg font-semibold", heading)}>Also in every plan</h3>
-      <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((m) => (
-          <div key={m.title}>
-            <dt className={cn("text-[17px] font-semibold", heading)}>{m.title}</dt>
-            <dd className="mt-1 text-sm leading-relaxed text-[#475569]">{m.text}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-function Audiences() {
-  return (
-    <section className={band}>
-      <div className={cn(section, pad)}>
-        <SectionHeading
-          eyebrow="Who it's for"
-          title="Built for people who run the business, not data teams"
-          text="Ask the question you already have. Darshak does the spreadsheet work."
-        />
-        {/* Each row reads as a short conversation: who asks, what they ask, what they get. */}
-        <TCard className="mt-8 overflow-hidden">
-          <div className="hidden grid-cols-[220px_1fr_1fr] gap-6 border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-2.5 text-xs font-medium text-[#475569] md:grid">
-            <span>Who</span>
-            <span>They ask</span>
-            <span>Darshak gives them</span>
-          </div>
-          <ul className="divide-y divide-[#E2E8F0]">
-            {audiences.map((a, i) => (
-              <li key={a.who}>
-                <Reveal delay={i * 60} className="grid gap-3 px-5 py-4 md:grid-cols-[220px_1fr_1fr] md:items-center md:gap-6">
-                  <div className="flex items-center gap-3">
-                    <IconBox>
-                      <a.icon />
-                    </IconBox>
-                    <h3 className={cn("text-[17px] font-semibold", heading)}>{a.who}</h3>
-                  </div>
-                  <p className="w-fit max-w-full rounded-[10px] rounded-bl-[2px] bg-[#EAEDF7] px-3.5 py-2 text-[15px] text-[#26289A]">
-                    {a.ask}
-                  </p>
-                  <p className={cn("flex items-start gap-2 text-[15px] leading-relaxed", body)}>
-                    <ArrowRightIcon className="mt-1 size-3.5 shrink-0 text-[#3538CD]" />
-                    {a.get}
-                  </p>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </TCard>
-      </div>
-    </section>
-  );
-}
-
 function Features() {
   return (
     <section id="features" className="scroll-mt-16">
@@ -191,7 +90,6 @@ function Features() {
           text="These are real Darshak screens, shown with sample sales data."
         />
         <ProductTour />
-        <MoreFeatures />
       </div>
     </section>
   );
@@ -204,7 +102,7 @@ function HowItWorks() {
     { n: "3", title: "Ask, automate, share", text: "Ask the AI, schedule summaries and alerts, share a link or a PDF with your team.", proof: "Summary emailed · 9:00 AM" },
   ];
   return (
-    <section id="how-it-works" className="scroll-mt-16">
+    <section id="how-it-works" className={band}>
       <div className={cn(section, pad)}>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <SectionHeading
@@ -248,7 +146,7 @@ function HowItWorks() {
 
 function Pricing() {
   return (
-    <section id="pricing" className={band}>
+    <section id="pricing" className="scroll-mt-16">
       <div className={cn(section, pad)}>
         <SectionHeading
           eyebrow="Pricing"
@@ -315,75 +213,6 @@ function Pricing() {
                 ))}
               </tbody>
             </table>
-          </TCard>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-function Security() {
-  const rows: { label: string; detail: string; value: string; good?: boolean }[] = [
-    { label: "Workspace isolation", detail: "Row-level security in the database", value: "Enabled", good: true },
-    { label: "Passwords & app keys", detail: "Encrypted on the server, never shown again", value: "AES-256", good: true },
-    { label: "Access to your apps & databases", detail: "Darshak never writes or deletes", value: "Read-only", good: true },
-    { label: "Shared links", detail: "KPIs and charts only, never the raw file", value: "Charts only", good: true },
-    { label: "Who can see what", detail: "Owner, admin, member and viewer", value: "4 roles" },
-    { label: "AI training on your data", detail: "Your business data stays yours", value: "Never", good: true },
-  ];
-  return (
-    <section id="security" className="scroll-mt-16">
-      <div className={cn(section, pad, "grid items-center gap-12 lg:grid-cols-[1fr_1.2fr]")}>
-        <Reveal>
-          <SectionHeading
-            eyebrow="Security"
-            title="Built to be trusted with real business data"
-            text="Bring your actual sales, ledgers and payments. Every workspace is sealed off from every other, and you decide who sees what."
-          />
-          <ul className="mt-6 flex flex-col gap-2.5 text-sm text-[#0F172A]">
-            {["Delete any report and its file goes with it", "Hosted on trusted cloud infrastructure", "Written for India's DPDP Act, 2023"].map((t) => (
-              <li key={t} className="flex items-start gap-2.5">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-[#0F172A]" />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link href="/privacy" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#3538CD] hover:underline">
-            Read the privacy policy
-            <ArrowRightIcon className="size-4" />
-          </Link>
-        </Reveal>
-
-        <Reveal delay={100}>
-          <TCard>
-            <TCardHeader
-              title={
-                <span className="flex items-center gap-2">
-                  <ShieldCheckIcon className="size-4 text-[#0F172A]" />
-                  Data protection
-                </span>
-              }
-              action={<span className="text-xs text-[#7C8698]">Every workspace</span>}
-            />
-            <ul className="divide-y divide-[#E2E8F0]">
-              {rows.map((r) => (
-                <li key={r.label} className="flex items-center gap-4 px-5 py-3.5">
-                  <div className="min-w-0 flex-1">
-                    <p className={cn("text-sm font-medium", heading)}>{r.label}</p>
-                    <p className="text-xs text-[#475569]">{r.detail}</p>
-                  </div>
-                  <span
-                    className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border px-2 py-1 text-xs font-medium",
-                      r.good ? "border-[#1ABE17]/25 bg-[#e8f9e8] text-[#139411]" : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]",
-                    )}
-                  >
-                    {r.good && <CheckIcon className="size-3" />}
-                    {r.value}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </TCard>
         </Reveal>
       </div>

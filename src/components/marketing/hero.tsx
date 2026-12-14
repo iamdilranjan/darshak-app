@@ -6,7 +6,6 @@ import { BrandLogo } from "@/components/connectors/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import kpiCard from "@/assets/landing/kpi-card.webp";
 import reportShot from "@/assets/landing/report.webp";
 
 const sources = [
@@ -22,54 +21,30 @@ const sources = [
   { brand: "mysql", name: "MySQL" },
 ];
 
-const facts = [
-  { value: "10+", label: "data sources" },
-  { value: "₹ L / Cr", label: "Indian number format" },
-  { value: "Hinglish", label: "plus English and Hindi" },
-];
-
-// Split hero on a flat indigo tint: words on the left, the real product on the right
-// (screenshots of a Darshak report with sample data), running off the edge.
+// Split hero on a flat indigo tint: words on the left, a real Darshak report (sample data)
+// on the right, running off the edge.
 export function Hero() {
   return (
     <section className="overflow-hidden bg-white">
       <div className="border-b border-[#E2E8F0] bg-[#F1F2FD]">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div>
-            <p className="text-sm font-medium text-[#3538CD]">For businesses that run on Excel, Tally and Shopify</p>
-            <h1 className="mt-4 text-[42px] leading-[1.08] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[62px]">
+            <h1 className="text-[42px] leading-[1.08] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[62px]">
               Know what changed in your business, and why.
             </h1>
             <p className="mt-5 max-w-xl text-[19px] leading-relaxed text-[#475569]">
-              Add your data once. Darshak builds the report, explains every change in plain language, and emails your team a summary each
-              morning.
+              Add your Excel, Tally or Shopify data. Darshak builds the report and explains every change in plain language.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "h-11 rounded-[6px] px-5 text-base")}>
                 Start free
                 <ArrowRightIcon />
               </Link>
-              <Link
-                href="#how-it-works"
-                className="inline-flex h-11 items-center justify-center rounded-[6px] border border-[#CBD0F3] bg-white px-5 text-base font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-              >
-                See how it works
-              </Link>
+              <p className="text-sm text-[#475569] sm:ml-2">Free plan. No credit card.</p>
             </div>
-            <p className="mt-3 text-sm text-[#475569]">Free plan. No credit card.</p>
-
-            <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-[#D6DAF5] border-t border-[#D6DAF5] pt-6">
-              {facts.map((f) => (
-                <div key={f.label} className="px-4 first:pl-0">
-                  <dt className="sr-only">{f.label}</dt>
-                  <dd className="text-xl font-bold tracking-tight text-[#0F172A]">{f.value}</dd>
-                  <dd className="mt-1 text-xs leading-snug text-[#475569]">{f.label}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
-          <figure className="relative">
+          <figure>
             {/* The full report, wider than its column so it runs off the right edge on large screens. */}
             <div className="overflow-hidden rounded-[10px] border border-[#D6DAF5] bg-white shadow-[0_24px_60px_-28px_rgba(30,27,75,0.35)] lg:w-[135%]">
               <Image
@@ -80,11 +55,7 @@ export function Hero() {
                 className="h-auto w-full"
               />
             </div>
-            {/* One KPI card from the same report, lifted forward. */}
-            <div className="absolute -bottom-8 -left-4 hidden w-[46%] overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)] sm:block lg:-left-10">
-              <Image src={kpiCard} alt="" sizes="320px" className="h-auto w-full" />
-            </div>
-            <figcaption className="sr-only">Screenshots of a Darshak report built from sample sales data.</figcaption>
+            <figcaption className="sr-only">Screenshot of a Darshak report built from sample sales data.</figcaption>
           </figure>
         </div>
       </div>
